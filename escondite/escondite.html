@@ -350,6 +350,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js"></script>
 <script src="parts/galgo.js"></script>
 <script src="parts/galgo-rig.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -478,7 +479,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   /* ---------- 3D ---------- */
   var gl = typeof THREE !== "undefined", renderer;
   var canvas = document.getElementById("scene");
-  if (gl) { try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }); } catch (e) { gl = false; } }
+  if (gl) { try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: "high-performance" }); } catch (e) { gl = false; } }
   if (!gl) { document.getElementById("nogl").style.display = "flex"; }
 
   var scene, camera, objects = [], hitBoxes = [], raycaster, rain, dust, clock, composer, bloom, grade, splashes = [];
@@ -583,15 +584,20 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   // Model space: faces +X, seated, ~1 unit tall, hips around x -.17 / y -.19.
   // Motion is done in the vertex shader (no rig): breathing on the chest + a slow rock from the hips.
   var rainnTime = { value: 0 };
+  var loads = { pending: 0 };
   function loadGLTF(urls, done) {
     if (!THREE.GLTFLoader) return;
-    (function tryLoad(k) { new THREE.GLTFLoader().load(urls[k], done, undefined, function () { if (k + 1 < urls.length) tryLoad(k + 1); }); })(0);
+    loads.pending++;
+    (function tryLoad(k) {
+      var l = new THREE.GLTFLoader(); if (window.MeshoptDecoder) l.setMeshoptDecoder(window.MeshoptDecoder);
+      l.load(urls[k], function (g) { loads.pending--; g.scene.traverse(function (o) { o.userData.noMerge = true; }); done(g); }, undefined, function () { if (k + 1 < urls.length) tryLoad(k + 1); else loads.pending--; });
+    })(0);
   }
   function loadRainn(parent) {
     if (!THREE.GLTFLoader) return;
     // .glb on the real site; .json (same model, embedded) where .glb files are not served.
     var urls = ["rainn/rainn-v3.glb", "rainn/rainn-v3.json", "rainn/rainn-hd.glb", "rainn/rainn-hd.json", "rainn/rainn-orando-final.glb", "rainn/rainn-orando-final.json"];
-    (function tryLoad(k) { new THREE.GLTFLoader().load(urls[k], onModel, undefined, function () { if (k + 1 < urls.length) tryLoad(k + 1); }); })(0);
+    loadGLTF(urls, onModel);
     function onModel(gltf) {
       parent.children.forEach(function (c) { if (c.userData.block) c.visible = false; });
       var m = gltf.scene, S = 2.3;
@@ -830,7 +836,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   // glowing bubble tubes
   var innerPts = archPts(Wd - .14, Y0 + .5, 40); innerPts.forEach(function (p) { p.z += .03; });
   var inner = new THREE.CatmullRomCurve3(innerPts, false, "centripetal");
-  var tubeLight = Std({ color: 0x2a1405, emissive: 0xff8a2a, emissiveIntensity: 2.4, roughness: .3 });
+  var tubeLight = Std({ color: 0x2a1405, emissive: 0xff8a2a, emissiveIntensity: 2.4, roughness: .3 }); tubeLight.userData.live = true;
   juke.add(new THREE.Mesh(new THREE.TubeGeometry(inner, 160, .042, 12, false), tubeLight));
   juke.add(new THREE.Mesh(new THREE.TubeGeometry(inner, 160, .058, 12, false), new THREE.MeshPhysicalMaterial({ color: 0xffd9a8, roughness: .05, transparent: true, opacity: .22, clearcoat: 1, depthWrite: false })));
   var bubbles = [], bubbleMat = new THREE.MeshBasicMaterial({ color: 0xfff1d6, toneMapped: false });
@@ -1543,7 +1549,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       g.children.forEach(function (c) { if (!c.userData.skipBox) bb.expandByObject(c); });
       bb.getSize(size); bb.getCenter(ctr);
       var hit = new THREE.Mesh(new THREE.BoxGeometry(size.x + .6, size.y + .6, size.z + .6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-      hit.position.copy(ctr); hit.userData.idx = i; scene.add(hit); hitBoxes.push(hit);
+      hit.position.copy(ctr); hit.userData.idx = i; hit.visible = false; scene.add(hit); hitBoxes.push(hit);
       var sp = new THREE.SpotLight(0xe6eeff, LAMP, 16, .42, .4, 1.5); if (SHADOW_IDS.indexOf(s.id) >= 0 && !isTouch) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.0002; sp.shadow.normalBias = .03; }
       sp.position.set(p[0], y + 9.5, p[1]); sp.target.position.set(p[0], y, p[1]);
       scene.add(sp); scene.add(sp.target);
@@ -1574,12 +1580,12 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     scene.add(at(box(.02, 11.5 - ly, .02, new THREE.MeshBasicMaterial({ color: 0x111111 })), lx, (11.5 + ly) / 2, lz));
     var cage = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, .34, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: .8, roughness: .4, wireframe: true }));
     cage.position.set(lx, ly - .15, lz); scene.add(cage);
-    life.bulb = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff1d6 }));
+    life.bulb = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff1d6 })); life.bulb.material.userData.live = true;
     life.bulb.position.set(lx, ly - .2, lz); scene.add(life.bulb);
     life.lamp = new THREE.SpotLight(0xffe7c4, 9, 14, .62, .5, 1.3); life.lamp.position.set(lx, ly - .25, lz); life.lamp.target.position.set(lx, 0, lz); scene.add(life.lamp); scene.add(life.lamp.target);
     // high windows on the back wall: dark blue at night, white when lightning hits
     for (var wi = -2; wi <= 2; wi++) {
-      var win = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8), new THREE.MeshBasicMaterial({ color: 0x0d1626 }));
+      var win = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8), new THREE.MeshBasicMaterial({ color: 0x0d1626 })); win.material.userData.live = true;
       win.position.set(wi * 7.5, 8.6, -21.66); scene.add(win); life.wins.push(win);
       var bar = new THREE.MeshBasicMaterial({ color: 0x050608 });
       scene.add(at(box(.08, 2.8, .05, bar), wi * 7.5, 8.6, -21.62)); scene.add(at(box(2.4, .08, .05, bar), wi * 7.5, 8.6, -21.62));
@@ -2135,15 +2141,137 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   }
 
 
+  /* ---------- merge static meshes ----------
+     The coded models are made of hundreds of small pieces (~700 draw calls). Once everything has
+     loaded, we watch the scene for a few seconds; whatever never moves or blinks gets merged,
+     per material, into one mesh per object. Same look, far fewer draw calls. */
+  var mergeState = { phase: 0, t0: 0, snap: null, moved: null, checks: 0 };
+  function objSig(o) { var e = o.matrix.elements, s = o.visible ? "v" : "h"; o.updateMatrix(); for (var i = 0; i < 16; i++) s += "," + Math.round(o.matrix.elements[i] * 1e4); return s; }
+  function hx(c) { return c ? c.getHexString() : "-"; }
+  function matSig(m) { return hx(m.color) + hx(m.emissive) + (m.emissiveIntensity || 0) + "/" + m.opacity + "/" + (m.map ? m.map.uuid : "") + (m.visible ? "" : "h"); }
+  function matKey(m) {
+    if (m.userData.live || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial || m.isMeshLambertMaterial)) return null;
+    var tx = function (t) { return t ? t.uuid : "-"; };
+    return [m.type, hx(m.color), hx(m.emissive), m.emissiveIntensity, m.roughness, m.metalness, m.clearcoat, m.clearcoatRoughness, m.envMapIntensity, m.opacity, m.transparent, m.side, m.flatShading, m.vertexColors, m.wireframe, m.fog, m.toneMapped, m.depthWrite, m.depthTest, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.alphaTest, m.blending,
+      tx(m.map), tx(m.emissiveMap), tx(m.roughnessMap), tx(m.metalnessMap), tx(m.normalMap), m.normalScale ? m.normalScale.x + "," + m.normalScale.y : "", tx(m.bumpMap), m.bumpScale, tx(m.aoMap), tx(m.alphaMap), tx(m.lightMap), m.userData.matte ? 1 : 0, m.visible].join("|");
+  }
+  function mergeWatch() {
+    var M = mergeState, now = performance.now();
+    if (M.phase === 0) { if (loads.pending > 0 || !introDone) return; M.phase = 1; M.t0 = now; M.snap = new Map(); M.moved = new Set(); M.msnap = new Map();
+      scene.traverse(function (o) { M.snap.set(o, objSig(o)); if (o.material && !Array.isArray(o.material)) M.msnap.set(o.material, matSig(o.material)); }); return; }
+    if (M.phase === 1) {
+      if (++M.checks % 3) return;
+      M.snap.forEach(function (sig, o) { if (!M.moved.has(o) && objSig(o) !== sig) M.moved.add(o); });
+      M.msnap.forEach(function (sig, m) { if (!m.userData.live && matSig(m) !== sig) m.userData.live = true; });
+      if (now - M.t0 > 4500 && M.checks > 30) { M.phase = 2; mergeNow(M.moved, M.snap); }
+    }
+  }
+  function mergeNow(moved, snap) {
+    var groups = new Map(), inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), canon = new Map(), stats = {};
+    scene.updateMatrixWorld(true);
+    // identical materials (made one per piece) become one shared material, so more pieces can merge
+    scene.traverse(function (o) {
+      if (!o.isMesh || Array.isArray(o.material) || o.userData.noMerge || !snap.has(o)) return;
+      var k = matKey(o.material); if (!k) return;
+      var c = canon.get(k); if (!c) canon.set(k, o.material); else if (c !== o.material) o.material = c;
+    });
+    scene.children.forEach(function (root) {
+      root.traverse(function (o) {
+        if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o === root || !snap.has(o)) return;
+        var g = o.geometry, m = o.material;
+        var why = Array.isArray(m) ? "multi" : m.transparent ? "transp" : o.userData.noMerge ? "glb" : o.userData.spin ? "spin" : o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender ? "obr" : (!g.attributes.position || g.attributes.position.count > 6000) ? "big" : "";
+        if (!why) for (var a = o; a && a !== root; a = a.parent) { if (moved.has(a)) { why = "moved"; break; } if (!a.visible) { why = "hidden"; break; } }
+        if (why) { stats[why] = (stats[why] || 0) + 1; return; }
+        var attrs = Object.keys(g.attributes).sort().map(function (k) { var at = g.attributes[k]; return k + at.itemSize + (at.normalized ? "n" : "") + (at.isInterleavedBufferAttribute ? "i" : ""); }).join("|");
+        if (attrs.indexOf("i") >= 0 && /\di/.test(attrs)) return;
+        var key = root.uuid + "/" + m.uuid + "/" + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + "/" + o.renderOrder + "/" + o.layers.mask + "/" + attrs;
+        if (!groups.has(key)) groups.set(key, { root: root, mat: m, list: [] });
+        groups.get(key).list.push(o);
+      });
+    });
+    var merged = 0, removed = 0;
+    var singles = 0;
+    groups.forEach(function (G) {
+      if (G.list.length < 2) { singles++; return; }
+      var root = G.root, names = Object.keys(G.list[0].geometry.attributes), nv = 0, ni = 0;
+      G.list.forEach(function (o) { var g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; });
+      var out = new THREE.BufferGeometry(), arrs = {}, idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+      names.forEach(function (k) { var a = G.list[0].geometry.attributes[k]; arrs[k] = new a.array.constructor(nv * a.itemSize); });
+      inv.copy(root.matrixWorld).invert();
+      var vo = 0, io = 0, v = new THREE.Vector3(), nm = new THREE.Matrix3();
+      G.list.forEach(function (o) {
+        var g = o.geometry, n = g.attributes.position.count;
+        rel.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(rel);
+        names.forEach(function (k) {
+          var a = g.attributes[k], dst = arrs[k], sz = a.itemSize;
+          if (k === "position") for (var i = 0; i < n; i++) { v.fromBufferAttribute(a, i).applyMatrix4(rel); dst[(vo + i) * 3] = v.x; dst[(vo + i) * 3 + 1] = v.y; dst[(vo + i) * 3 + 2] = v.z; }
+          else if (k === "normal") for (var j = 0; j < n; j++) { v.fromBufferAttribute(a, j).applyMatrix3(nm).normalize(); dst[(vo + j) * 3] = v.x; dst[(vo + j) * 3 + 1] = v.y; dst[(vo + j) * 3 + 2] = v.z; }
+          else dst.set(a.array.subarray(0, n * sz), vo * sz);
+        });
+        if (g.index) { var ia = g.index.array, c = g.index.count; for (var q = 0; q < c; q++) idx[io + q] = ia[q] + vo; io += c; }
+        else { for (var r = 0; r < n; r++) idx[io + r] = vo + r; io += n; }
+        vo += n;
+      });
+      names.forEach(function (k) { var a = G.list[0].geometry.attributes[k]; out.setAttribute(k, new THREE.BufferAttribute(arrs[k], a.itemSize, a.normalized)); });
+      out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere(); out.computeBoundingBox();
+      var mesh = new THREE.Mesh(out, G.mat); var o0 = G.list[0];
+      mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.renderOrder = o0.renderOrder; mesh.layers.mask = o0.layers.mask;
+      mesh.userData.merged = true; root.add(mesh);
+      G.list.forEach(function (o) { o.parent.remove(o); removed++; });
+      merged++;
+    });
+    renderer.shadowMap.needsUpdate = true;
+    if (window.__esc) window.__esc.merge = { merged: merged, removed: removed, skipped: stats, singles: singles };
+  }
+
   /* ---------- render ---------- */
-  // Phones start sharper (1.5x) and drop to 1x on their own if the frame rate suffers.
-  var prCap = isTouch ? 1.5 : 1.5, perf = { n: 0, sum: 0, done: !isTouch };
+  // Calidad automática: empieza alta y baja un escalón cada vez que el frame rate se cae.
+  // 3 alta · 2 media · 1 baja · 0 mínima (sin brillo glossy ni bloom).
+  var prCap = 1.5, Q = { level: isTouch ? 2 : 3, n: 0, sum: 0, skip: 90, lastChange: 0, frame: 0, shadowEvery: 2, bloomK: .5 };
+  var LEVELS = [
+    { pr: .8,  shadows: false, points: false, shadowEvery: 0, bloom: false, bloomK: .25, gloss: false },
+    { pr: 1,   shadows: false, points: false, shadowEvery: 0, bloom: true,  bloomK: .25, gloss: true },
+    { pr: 1.25, shadows: true, points: true,  shadowEvery: 4, bloom: true,  bloomK: .35, gloss: true },
+    { pr: 1.5, shadows: true,  points: true,  shadowEvery: 2, bloom: true,  bloomK: .5,  gloss: true }
+  ];
+  var plain = new Map();  // physical → standard copies for the lowest level
+  function setGloss(on) {
+    scene.traverse(function (o) {
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      if (!on && o.material.isMeshPhysicalMaterial) {
+        var m = o.material, s = plain.get(m);
+        if (!s) { s = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(s, m); s.defines = { STANDARD: "" }; s.onBeforeCompile = m.onBeforeCompile; s.customProgramCacheKey = m.customProgramCacheKey; s.userData.gloss = m; plain.set(m, s); }
+        o.material = s;
+      } else if (on && o.material.userData.gloss) o.material = o.material.userData.gloss;
+    });
+  }
+  function applyQuality(l) {
+    var L = LEVELS[l], was = LEVELS[Q.level]; Q.level = l;
+    prCap = L.pr; Q.shadowEvery = L.shadowEvery; Q.bloomK = L.bloomK; bloom.enabled = L.bloom;
+    var shadows = L.shadows && !isTouch, points = L.points && !isTouch;
+    scene.traverse(function (o) { if (o.isPointLight && !o.userData.always) o.visible = points; });
+    if (renderer.shadowMap.enabled !== shadows) {
+      renderer.shadowMap.enabled = shadows;
+      scene.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (m) { m.needsUpdate = true; }); });
+    }
+    if (L.gloss !== was.gloss) setGloss(L.gloss);
+    Q.lastChange = performance.now(); Q.n = 0; Q.sum = 0; Q.skip = 60;  // shaders recompile: ignore the next frames
+    resize();
+  }
+  // Every ~1.5 s: if the average frame is slower than ~45 fps, drop one level (never goes back up, so it doesn't flicker).
+  function watchFps(raw) {
+    if (!introDone || Q.level === 0 || document.hidden) return;
+    if (Q.skip > 0) { Q.skip--; return; }
+    if (raw > .25) return;  // tab switch / hitch
+    Q.n++; Q.sum += raw;
+    if (Q.n >= 90) { var avg = Q.sum / Q.n; Q.n = 0; Q.sum = 0; if (avg > 1 / 45 && performance.now() - Q.lastChange > 2500) applyQuality(Q.level - 1); }
+  }
   function resize() {
     if (!gl) return;
     var w = innerWidth, h = innerHeight;
     var pr = Math.min(devicePixelRatio || 1, prCap);
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
-    if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); }
+    if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr * Q.bloomK * 2, h * pr * Q.bloomK * 2); }
     camera.aspect = w / h;
     camera.fov = w < h ? 64 : 50;
     orbit.radius = w < h ? 20 : (isTouch ? 19 : 17);
@@ -2153,7 +2281,9 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   function frame() {
     var raw = clock.getDelta(), dt = Math.min(raw, .05), t = clock.elapsedTime;
-    if (!perf.done && introDone) { perf.n++; if (perf.n > 20) perf.sum += raw; if (perf.n === 110) { perf.done = true; if (perf.sum / 90 > 1 / 40) { prCap = 1; resize(); } } }
+    watchFps(raw); Q.frame++; if (mergeState.phase < 2) mergeWatch();
+    // shadows only re-render every few frames (the static scene doesn't need them every frame)
+    if (renderer.shadowMap.enabled && Q.shadowEvery && Q.frame % Q.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
     if (activeIdx < 0 && !tween) {
       orbit.theta += (orbit.target - orbit.theta) * Math.min(1, dt * 6);
       if (!reduceMotion && performance.now() - lastAction > 9000) orbit.target += dt * .04;
@@ -2188,7 +2318,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     }
     if (!hintShown && activeIdx < 0 && performance.now() - lastAction > 6000 && introDone) showHint();
     grade.uniforms.uTime.value = t % 10; composer.render();
-    drawMap();
+    if (Q.frame % 2 === 0) drawMap();
     requestAnimationFrame(frame);
   }
 
@@ -2209,7 +2339,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       raycaster = new THREE.Raycaster();
       clock = new THREE.Clock();
       renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-      renderer.shadowMap.enabled = !isTouch; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.enabled = !isTouch; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
       maxAniso = renderer.capabilities.getMaxAnisotropy();
       (function () {
         var env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: 0x07090c, side: THREE.BackSide })));
@@ -2231,8 +2361,13 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
         fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - .5; float v = smoothstep(.9, .3, length(d)); c.rgb *= mix(.5, 1.0, v); c.rgb += (h(vUv * 800.0) - .5) * .03; c.rgb = mix(c.rgb, c.rgb * vec3(.92,.97,1.06), .5); gl_FragColor = c; }" });
       composer.addPass(grade);
       orbitPose(0, camState);
-      resize(); resize();
+      // tiny props don't need to cast shadows (each one is drawn again for every shadow light)
+      var sph = new THREE.Sphere(), wsc = new THREE.Vector3();
+      scene.traverse(function (o) { if (o.isMesh && o.castShadow && o.geometry) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.updateWorldMatrix(true, false); wsc.setFromMatrixScale(o.matrixWorld); if (o.geometry.boundingSphere.radius * Math.max(wsc.x, wsc.y, wsc.z) < .14) o.castShadow = false; } });
+      var startQ = Q.level; Q.level = 3; applyQuality(startQ);
+      resize();
       window.addEventListener("resize", resize);
+      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality };
       requestAnimationFrame(frame);
     } else { bar.style.width = "100%"; introDone = true; }
     var seen = false; try { seen = localStorage.getItem("rainn-escondite-visto") === "1"; } catch (e) {}

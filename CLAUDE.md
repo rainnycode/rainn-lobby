@@ -98,6 +98,13 @@ Intentos en Higgsfield (todo en su cuenta):
 - Scripts útiles en `pruebas/visor/`: `views.js`-style visor `glb.html`, `topdown.html` (orientación desde arriba), `cut.py`, `piel.py`, `rainn-hd-build.py`, `ojos-cerrados.py`, `sombra-cara.py`.
 - Créditos Higgsfield aprox. al 24 nov: ~560.
 
+## Rendimiento (29 nov)
+- **Calidad automática** (`Q`, `LEVELS`, `applyQuality`, `watchFps` en escondite.html): 3 alta (PC) · 2 media (celular) · 1 baja · 0 mínima. Si el promedio baja de ~45 fps, baja un escalón (nunca sube). Escalones: nitidez (pixel ratio 1.5→1.25→1→0.8), sombras (cada 2 o 4 cuadros, luego apagadas), luces puntuales, resolución del bloom, y en 0 sin glossy ni bloom.
+- **Piezas unidas:** ~4.5 s después de cargar todo, `mergeWatch` mira qué piezas nunca se mueven/parpadean y las une por material (`mergeNow`; materiales idénticos se comparten con `matKey`). ~850 → ~365 draw calls por cuadro. Materiales que cambian por código llevan `userData.live = true`; lo cargado por GLTF lleva `userData.noMerge`.
+- Sin MSAA en el canvas (el composer no lo usa), hitboxes invisibles, objetos chiquitos sin sombra, minimapa cada 2 cuadros.
+- **Modelos IA comprimidos con gltfpack** (`-c -vpf -kn -km -ke`: meshopt, posiciones en float para que los shaders de respiración sigan igual): 13 MB → 6 MB. Necesitan `MeshoptDecoder` (`vendor/meshopt_decoder.js`; jsDelivr `meshoptimizer@0.22.0` en el fragmento). Para modelos nuevos: `npx gltfpack@0.22.0 -i in.glb -o out.glb -c -vpf -kn -km -ke` y luego el .json embebido.
+- Depuración: abrir con `?debug` → `window.__esc` (renderer, scene, `Q`, `setQ(n)`, `merge`).
+
 ## Próximo: sistema de "gotas" (moneda del juego) — idea aprobada por Rubén
 - Moneda: **gotas**. Se ganan con misiones/easter eggs: Diego ("perdí mi teléfono, necesito saber si Sebs está bien" → encontrar el teléfono → +30), pasar SALVAME KIM! (+50), escuchar las oraciones, objetos escondidos.
 - **Tienda:** reemplaza los 5 monitores de "Los números" en el mezzanine (a Rubén no le gusta esa sección ahí). Estilo inspirado en una máquina de mejoras retro de videojuego (ref. Pack-a-Punch de CoD) pero **diseño y nombre propios**, no copia.
