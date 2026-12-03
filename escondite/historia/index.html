@@ -6,153 +6,203 @@
 <title>Manga · rainn</title>
 <meta name="description" content="El manga de rainn: el arco Nepo, acto por acto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap">
 <style>
+/* Retro-futurista: todo lo "tecnológico" se ve como una pantalla vieja de expedientes —
+   ventanas con barra de título, cuadrícula de plano, neón suave, líneas de CRT. */
 :root {
-  --bg: #050608; --panel: #0b0d11; --line: #23272f; --fg: #f1f1f1; --muted: #b3b8c2; --dim: #7d838e;
-  --red: #ff2338; --red-soft: #ff5c6c; --old: #b9a98c; --old-dim: #6f6656;
+  --room: #030405;
+  --scr: #061317; --scr-2: #0a1d23;
+  --cyan: #72e4ff; --mint: #8dffc9; --pink: #ff8ad9; --yel: #f2ff8f; --red: #ff2338;
+  --txt: #d7f6ff; --muted: #8fb3bf; --dim: #4e6c76;
+  --old: #c8b893;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --display: "Inter Tight", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  --dot: "Doto", "Share Tech Mono", monospace; --tech: "Share Tech Mono", ui-monospace, monospace; --body: "Inter", system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; min-height: 100%; overflow-x: clip; }
-body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { background: var(--room); color: var(--txt); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; }
-#rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: .5; }
-main { position: relative; z-index: 2; overflow-x: clip; max-width: 1180px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); }
 
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-decoration: none; border: 1px solid var(--line); background: rgba(10,12,16,.6); transition: color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out); }
+.wrap { max-width: 1220px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; font-family: var(--tech); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-decoration: none; border: 1px solid #1c2a30; transition: color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out); }
 .back:active { transform: scale(.97); }
-@media (hover: hover) and (pointer: fine) { .back:hover { color: var(--fg); border-color: var(--dim); } }
-.brand { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.brand b { font-family: var(--display); font-size: 22px; letter-spacing: -.03em; text-transform: none; color: var(--fg); margin-right: 8px; }
+@media (hover: hover) and (pointer: fine) { .back:hover { color: var(--txt); border-color: var(--dim); } }
+.brand { font-family: var(--tech); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
 
-/* hero: NEPO */
-.hero { position: relative; margin: 40px 0 34px; min-height: 340px; display: flex; flex-direction: column; justify-content: center; }
-.mira { position: absolute; right: -40px; top: 50%; width: min(520px, 70vw); aspect-ratio: 1; transform: translateY(-50%); opacity: .9; pointer-events: none; }
-.mira circle, .mira line { fill: none; stroke: var(--red); }
-.mira { animation: aim 9s ease-in-out infinite alternate; }
-@keyframes aim { from { transform: translate(0, -50%) rotate(0deg); } to { transform: translate(-14px, -47%) rotate(6deg); } }
-.eb { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
-.eb .live { display: inline-flex; align-items: center; gap: 7px; color: #fff; background: var(--red); padding: 5px 9px; font-weight: 700; }
-.eb .live i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .25; } }
-h1 { position: relative; margin: 14px 0 14px; font-family: var(--display); font-weight: 900; font-size: clamp(96px, 22vw, 260px); letter-spacing: -.06em; line-height: .8; text-transform: uppercase; text-shadow: 0 0 60px rgba(255,35,56,.25); }
-.hero p { position: relative; margin: 0; max-width: 460px; color: var(--muted); font-size: 18px; }
+/* the screen */
+.screen { position: relative; border-radius: 18px; padding: 10px; background: linear-gradient(#22282d, #12161a); box-shadow: 0 0 0 1px #2c343a, 0 30px 80px rgba(0,0,0,.7), 0 0 120px rgba(114,228,255,.07); }
+.glass { position: relative; overflow: hidden; border-radius: 10px; background:
+    linear-gradient(rgba(114,228,255,.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(114,228,255,.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 50% 30%, var(--scr-2), var(--scr) 70%);
+  padding: 18px 18px 0; min-height: 70vh; display: flex; flex-direction: column; }
+.glass::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.55)); }
+
+/* windows */
+.win { position: relative; border: 1.5px solid var(--c, var(--cyan)); background: rgba(6,22,28,.82); box-shadow: 0 0 18px color-mix(in srgb, var(--c, var(--cyan)) 18%, transparent), inset 0 0 24px color-mix(in srgb, var(--c, var(--cyan)) 6%, transparent); display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px 5px 10px; background: color-mix(in srgb, var(--c, var(--cyan)) 16%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--c, var(--cyan)) 55%, transparent); font-family: var(--tech); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c, var(--cyan)); }
+.bar .bt { display: flex; gap: 4px; }
+.bar .bt i { width: 10px; height: 10px; border: 1px solid currentColor; opacity: .7; }
+.body { position: relative; padding: 14px; flex: 1; }
+
+.grid-top { display: grid; grid-template-columns: 1fr 210px; gap: 14px; }
+
+/* hero window */
+.hero .body { display: grid; grid-template-columns: 1fr minmax(180px, 300px); align-items: center; gap: 10px; min-height: 300px; }
+.tagline { display: flex; align-items: center; gap: 10px; font-family: var(--tech); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.live { display: inline-flex; align-items: center; gap: 7px; color: #071a12; background: var(--mint); padding: 3px 8px; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #071a12; animation: blink 1.4s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+h1 { margin: 10px 0 10px; font-family: var(--dot); font-weight: 900; font-size: clamp(76px, 15vw, 190px); line-height: .9; letter-spacing: .02em; color: #fff; text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 28px rgba(255,35,56,.55); }
+.hero p { margin: 0; max-width: 440px; color: var(--muted); font-size: 16px; }
+.target { position: relative; aspect-ratio: 1; width: 100%; }
+.target svg { width: 100%; height: 100%; display: block; }
+.target circle, .target line { fill: none; stroke: var(--red); }
+.target .lbl { position: absolute; font-family: var(--tech); font-size: 11px; letter-spacing: .1em; color: var(--red); }
+
+/* stats window: bars like the reference */
+.stats .body { display: flex; flex-direction: column; gap: 12px; }
+.bars { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 0 4px; border-bottom: 1px solid rgba(114,228,255,.25); }
+.bars span { flex: 1; background: linear-gradient(to top, var(--cyan), var(--mint) 45%, var(--yel) 75%, var(--pink)); opacity: .9; box-shadow: 0 0 10px rgba(141,255,201,.3); }
+.bars span.off { background: repeating-linear-gradient(to top, rgba(114,228,255,.25) 0 2px, transparent 2px 6px); box-shadow: none; }
+.kv { font-family: var(--tech); font-size: 13px; letter-spacing: .06em; color: var(--muted); display: grid; gap: 4px; }
+.kv b { color: var(--txt); font-weight: 400; }
 
 /* acts */
-.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.act { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.act { --c: var(--cyan); text-align: left; padding: 0; cursor: pointer; transition: transform 160ms var(--ease-out), box-shadow 200ms ease; }
+.act:nth-child(2) { --c: var(--pink); }
 .act:active { transform: scale(.98); }
-.act .thumb { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border: 1px solid rgba(255,35,56,.35); background: radial-gradient(circle at 50% 40%, #1a0a0d, #07080a 70%); overflow: hidden; transition: border-color 150ms ease; }
-.act .thumb b { font-family: var(--display); font-weight: 900; font-size: clamp(72px, 10vw, 120px); letter-spacing: -.05em; line-height: 1; color: var(--red); text-shadow: 0 0 30px rgba(255,35,56,.45); }
-.act .thumb::after { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(255,35,56,.12); pointer-events: none; }
-.act .meta { display: flex; flex-direction: column; gap: 2px; padding: 12px 2px 0; }
-.act .k { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
-.act .t { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.025em; line-height: 1.12; }
-.act.locked .thumb { border-style: dashed; border-color: var(--line); background: repeating-linear-gradient(135deg, #0b0c0f 0 10px, #0e1014 10px 20px); }
-.act.locked .thumb b { color: var(--dim); text-shadow: none; }
-.act.locked .k, .act.locked .t { color: var(--dim); }
-@media (hover: hover) and (pointer: fine) { .act:not(.locked):hover .thumb { border-color: var(--red); } }
-.act:focus-visible, .old:focus-visible { outline: none; }
-.act:focus-visible .thumb { outline: 2px solid var(--red); outline-offset: 3px; }
+.act .shot { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; background:
+    linear-gradient(color-mix(in srgb, var(--c) 10%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, color-mix(in srgb, var(--c) 10%, transparent) 1px, transparent 1px) 0 0 / 16px 16px, #04100f; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.act .shot b { font-family: var(--dot); font-weight: 900; font-size: 88px; line-height: 1; color: var(--c); text-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+.act .info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
+.act .k { font-family: var(--tech); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+.act .t { font-family: var(--body); font-weight: 600; font-size: 20px; line-height: 1.2; color: #fff; }
+.act .st { font-family: var(--tech); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mint); }
+.act.locked { --c: var(--dim); }
+.act.locked .shot b { text-shadow: none; }
+.act.locked .t, .act.locked .st { color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .act:not(.locked):hover { box-shadow: 0 0 30px color-mix(in srgb, var(--c) 35%, transparent); } }
+.act:focus-visible { outline: 2px solid var(--yel); outline-offset: 3px; }
 
-/* archive: Bounty Hunter, tucked away */
-.archive { margin-top: 90px; border-top: 1px solid #1a1c21; padding-top: 18px; }
-.archive summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; padding: 10px 0; color: var(--old-dim); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; transition: color 150ms ease; }
-.archive summary::-webkit-details-marker { display: none; }
-.archive summary .plus { font-size: 16px; transition: transform 200ms var(--ease-out); }
-.archive[open] summary .plus { transform: rotate(45deg); }
-@media (hover: hover) and (pointer: fine) { .archive summary:hover { color: var(--old); } }
-.archive summary:focus-visible { outline: 1px solid var(--old-dim); outline-offset: 4px; }
-.archive .note { margin: 6px 0 14px; color: var(--dim); font-size: 14px; max-width: 520px; }
-.archive h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: var(--old); }
-.olds { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 24px; filter: saturate(.5); }
-.old { width: 100%; display: flex; align-items: baseline; gap: 12px; padding: 12px 2px; border: 0; border-bottom: 1px dashed #2a2721; background: none; cursor: pointer; text-align: left; color: #cfc6b4; font-size: 15px; transition: color 150ms ease; }
-.old span { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--old-dim); }
-@media (hover: hover) and (pointer: fine) { .old:hover { color: #efe6d4; } }
-.old:focus-visible { outline: 1px solid var(--old); }
+/* taskbar */
+.task { position: relative; z-index: 6; display: flex; align-items: stretch; gap: 6px; margin: 18px -18px 0; padding: 6px 8px; background: linear-gradient(#173a6e, #10284d); border-top: 1px solid #3a6fb8; font-family: var(--tech); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.task .tab { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 12px; border: 1px solid #3a6fb8; background: rgba(114,228,255,.12); color: var(--txt); cursor: default; }
+.task .tab i { width: 8px; height: 8px; background: var(--mint); }
+.task .min { cursor: pointer; color: #9fb4d6; background: rgba(0,0,0,.18); border-color: #284a7d; transition: color 150ms ease, background-color 150ms ease; }
+.task .min i { background: var(--old); opacity: .6; }
+@media (hover: hover) and (pointer: fine) { .task .min:hover { color: var(--txt); background: rgba(114,228,255,.1); } }
+.task .min:focus-visible { outline: 2px solid var(--yel); outline-offset: 1px; }
+.task .clock { margin-left: auto; display: inline-flex; align-items: center; padding: 0 8px; color: #9fb4d6; }
 
-/* chapter sheet */
-#sheet { position: fixed; inset: 0; z-index: 10; display: flex; justify-content: flex-end; background: rgba(2,3,5,0); transition: background-color 240ms ease; }
-#sheet.open { background: rgba(2,3,5,.6); }
-.box { position: relative; width: min(480px, 100%); height: 100%; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: calc(18px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateX(100%); transition: transform 360ms var(--ease-drawer); display: flex; flex-direction: column; gap: 16px; }
-#sheet.open .box { transform: none; }
-@media (max-width: 700px) {
-  #sheet { align-items: flex-end; }
-  .box { width: 100%; height: auto; max-height: 88dvh; border-left: 0; border-top: 1px solid var(--line); transform: translateY(100%); padding-top: 14px; }
-  .box::before { content: ""; align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--line); }
-}
-.box-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.close { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); background: none; cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); transition: transform 140ms var(--ease-out), color 150ms ease; }
-.close:active { transform: scale(.97); }
-.box h3 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 38px; letter-spacing: -.035em; line-height: 1; text-transform: uppercase; }
-.box .video { aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px dashed var(--line); color: var(--dim); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; background: #07080a; }
-.box p { margin: 0; color: var(--muted); font-size: 16px; }
-.box .tag { align-self: flex-start; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 5px 9px; border: 1px solid; }
-.box.past .tag { color: var(--old); border-color: rgba(185,169,140,.4); }
-.box.past h3 { color: #e6dccb; }
-.box.past .video { filter: sepia(.4) saturate(.6); }
-.box.now .tag { color: var(--red); border-color: rgba(255,35,56,.5); }
-.nav { display: flex; gap: 10px; margin-top: auto; padding-top: 8px; }
-.nav button { flex: 1; min-height: 48px; border: 1px solid var(--line); background: none; cursor: pointer; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease; }
+/* overlay windows (chapter + archive) */
+#sheet { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(1,4,6,0); transition: background-color 220ms ease; }
+#sheet.open { background: rgba(1,4,6,.7); }
+#sheet .win { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow: auto; opacity: 0; transform: scale(.96); transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out); }
+#sheet.open .win { opacity: 1; transform: none; }
+#sheet .body { display: flex; flex-direction: column; gap: 14px; }
+.close { min-height: 28px; padding: 2px 10px; border: 1px solid currentColor; background: none; cursor: pointer; font-family: var(--tech); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: inherit; transition: transform 140ms var(--ease-out); }
+.close:active { transform: scale(.96); }
+#sheet h3 { margin: 0; font-family: var(--dot); font-weight: 900; font-size: 40px; line-height: 1; color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--cyan)) 60%, transparent); }
+#sheet .video { aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px dashed color-mix(in srgb, var(--c, var(--cyan)) 50%, transparent); color: var(--muted); font-family: var(--tech); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: #030b0d; }
+#sheet p { margin: 0; color: var(--txt); font-size: 16px; }
+.nav { display: flex; gap: 10px; }
+.nav button { flex: 1; min-height: 46px; border: 1px solid color-mix(in srgb, var(--c, var(--cyan)) 50%, transparent); background: none; cursor: pointer; font-family: var(--tech); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--c, var(--cyan)); transition: transform 140ms var(--ease-out), background-color 150ms ease; }
 .nav button:active:not(:disabled) { transform: scale(.97); }
 .nav button:disabled { opacity: .3; cursor: default; }
-@media (hover: hover) and (pointer: fine) { .nav button:hover:not(:disabled), .close:hover { color: var(--fg); border-color: var(--dim); } }
-.lock { display: grid; place-items: center; gap: 8px; text-align: center; padding: 30px 10px; border: 1px dashed var(--line); color: var(--dim); }
-.lock b { font-family: var(--display); font-size: 56px; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .nav button:hover:not(:disabled) { background: color-mix(in srgb, var(--c, var(--cyan)) 12%, transparent); } }
+.lock { display: grid; place-items: center; gap: 6px; text-align: center; padding: 26px 10px; border: 1px dashed var(--dim); color: var(--muted); font-family: var(--tech); letter-spacing: .06em; }
+.lock b { font-family: var(--dot); font-size: 64px; color: var(--dim); line-height: 1; }
 
-@media (max-width: 700px) {
-  .hero { margin: 30px 0 24px; min-height: 260px; }
-  .mira { right: -90px; width: 360px; opacity: .55; }
-  .hero p { font-size: 16px; }
-  .acts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
-  .acts::-webkit-scrollbar { display: none; }
-  .act { scroll-snap-align: start; }
-  .archive { margin-top: 64px; }
+/* archive (old era): faded, sepia file — clearly the past */
+.win.old { --c: var(--old); filter: saturate(.55); }
+.olds { list-style: none; margin: 0; padding: 0; }
+.olds button { width: 100%; display: flex; gap: 12px; align-items: baseline; padding: 11px 2px; border: 0; border-bottom: 1px dashed rgba(200,184,147,.25); background: none; cursor: pointer; text-align: left; color: #e3d7bd; font-size: 15px; transition: color 150ms ease; }
+.olds button span { font-family: var(--tech); font-size: 12px; color: rgba(200,184,147,.6); }
+@media (hover: hover) and (pointer: fine) { .olds button:hover { color: #fff3d8; } }
+.old-note { margin: 0; color: rgba(227,215,189,.75) !important; font-size: 14px !important; }
+
+@media (max-width: 860px) {
+  .grid-top { grid-template-columns: 1fr; }
+  .stats { display: none; }
+  .hero .body { grid-template-columns: 1fr; min-height: 0; }
+  .target { position: absolute; right: -50px; top: 10px; width: 230px; opacity: .45; }
+  .hero .copy { position: relative; z-index: 1; }
+  .acts { grid-template-columns: 1fr; }
+  .act .shot { aspect-ratio: 16 / 7; }
 }
-@media (prefers-reduced-motion: reduce) { .box, #sheet { transition: none; } .eb .live i, .mira { animation: none; } }
+@media (max-width: 560px) {
+  .screen { padding: 6px; border-radius: 12px; }
+  .glass { padding: 12px 12px 0; }
+  .task { margin: 14px -12px 0; }
+  .task .clock { display: none; }
+  h1 { font-size: 84px; }
+}
+@media (prefers-reduced-motion: reduce) { #sheet, #sheet .win { transition: none; } .live i { animation: none; } }
 </style>
 </head>
 <body>
-<canvas id="rain" aria-hidden="true"></canvas>
-<main>
+<div class="wrap">
   <div class="top">
     <a class="back" href="../">← Escondite</a>
-    <span class="brand"><b>rainn</b>Manga</span>
+    <span class="brand">rainn · manga</span>
   </div>
 
-  <header class="hero">
-    <svg class="mira" viewBox="-60 -60 120 120" aria-hidden="true">
-      <circle r="44" stroke-width="2.2" opacity=".55"></circle>
-      <circle r="16" stroke-width="1.6" opacity=".7"></circle>
-      <line x1="0" y1="-58" x2="0" y2="-26" stroke-width="2.2"></line><line x1="0" y1="26" x2="0" y2="58" stroke-width="2.2"></line>
-      <line x1="-58" y1="0" x2="-26" y2="0" stroke-width="2.2"></line><line x1="26" y1="0" x2="58" y2="0" stroke-width="2.2"></line>
-    </svg>
-    <span class="eb">Arco actual <span class="live"><i></i>Ahora</span></span>
-    <h1>Nepo</h1>
-    <p>Aún nos siguen apuntando. La historia se va escribiendo acto por acto.</p>
-  </header>
+  <div class="screen"><div class="glass">
+    <div class="grid-top">
+      <section class="win hero" style="--c: var(--cyan)" aria-labelledby="h-nepo">
+        <div class="bar"><span>Expediente // arco actual</span><span class="bt" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div class="copy">
+            <span class="tagline">Arco actual <span class="live"><i></i>Ahora</span></span>
+            <h1 id="h-nepo">NEPO</h1>
+            <p>Aún nos siguen apuntando. La historia se va escribiendo acto por acto.</p>
+          </div>
+          <div class="target" aria-hidden="true">
+            <svg viewBox="-60 -60 120 120">
+              <circle r="44" stroke-width="2" opacity=".6"></circle>
+              <circle r="16" stroke-width="1.5" opacity=".8"></circle>
+              <circle r="2" fill="#ff2338" stroke="none"></circle>
+              <line x1="0" y1="-58" x2="0" y2="-26" stroke-width="2"></line><line x1="0" y1="26" x2="0" y2="58" stroke-width="2"></line>
+              <line x1="-58" y1="0" x2="-26" y2="0" stroke-width="2"></line><line x1="26" y1="0" x2="58" y2="0" stroke-width="2"></line>
+            </svg>
+            <span class="lbl" style="left:4%;top:4%">TGT_LOCK</span>
+            <span class="lbl" style="right:4%;bottom:4%">108.0</span>
+          </div>
+        </div>
+      </section>
+      <aside class="win stats" style="--c: var(--mint)" aria-label="Progreso del arco">
+        <div class="bar"><span>Progreso</span><span class="bt" aria-hidden="true"><i></i></span></div>
+        <div class="body">
+          <div class="bars" id="bars"></div>
+          <div class="kv"><span>Actos: <b id="kv-n"></b></span><span>Estado: <b>en curso</b></span></div>
+        </div>
+      </aside>
+    </div>
 
-  <section aria-label="Actos del arco Nepo"><div class="acts" id="acts"></div></section>
+    <section aria-label="Actos del arco Nepo"><div class="acts" id="acts"></div></section>
 
-  <details class="archive" id="archive">
-    <summary><span>Archivo · arco anterior</span><span class="plus" aria-hidden="true">+</span></summary>
-    <h2>Bounty Hunter</h2>
-    <p class="note">Antes de Nepo. Este arco ya terminó: así empezó todo.</p>
-    <ul class="olds" id="olds"></ul>
-  </details>
-</main>
+    <div style="flex:1"></div>
+    <div class="task">
+      <span class="tab"><i></i>NEPO.exe</span>
+      <button class="tab min" id="open-archive" type="button" aria-haspopup="dialog">Archivo: Bounty Hunter</button>
+      <span class="clock" id="clock"></span>
+    </div>
+  </div></div>
+</div>
 
 <div id="sheet" hidden aria-hidden="true">
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="c-title">
-    <div class="box-top"><span class="tag" id="c-tag"></span><button class="close" id="c-close" type="button">Cerrar</button></div>
-    <h3 id="c-title"></h3>
-    <div id="c-body"></div>
-    <div class="nav"><button type="button" id="c-prev">← Anterior</button><button type="button" id="c-next">Siguiente →</button></div>
+  <div class="win" id="sheet-win" role="dialog" aria-modal="true" aria-labelledby="c-title">
+    <div class="bar"><span id="c-tag"></span><button class="close" id="c-close" type="button">Cerrar ×</button></div>
+    <div class="body" id="c-wrap"></div>
   </div>
 </div>
 
@@ -160,53 +210,69 @@ h1 { position: relative; margin: 14px 0 14px; font-family: var(--display); font-
 (function () {
   // Contenido: solo se toca esta lista.
   // video: link embed de YouTube o null · desc: texto o null · locked: true = "???"
-  var NEPO = { name: "Nepo", cls: "now", label: "Arco Nepo", acts: [
+  var NEPO = [
     { k: "Acto 1", title: "Casi te da" },
     { k: "Acto 2", title: "Aún nos siguen apuntando" },
     { k: "Acto 3", title: "???", locked: true }
-  ] };
-  var BOUNTY = { name: "Bounty Hunter", cls: "past", label: "Arco Bounty Hunter · pasado", acts: [
+  ];
+  var BOUNTY = [
     { k: "Capítulo 1", title: "Primer día de trabajo" },
     { k: "Capítulo 2", title: "Get ready with me" },
     { k: "Capítulo 3", title: "No soy runner" },
     { k: "Capítulo 4", title: "Trabajando con Pash" },
     { k: "Capítulo 5", title: "KingPin" },
     { k: "Capítulo 6", title: "Robbed my heart" }
-  ] };
+  ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var lists = { now: [], past: [] };
-  NEPO.acts.forEach(function (c, i) {
-    lists.now.push({ arc: NEPO, c: c });
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+
+  NEPO.forEach(function (c, i) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "act" + (c.locked ? " locked" : ""); b.dataset.arc = "now"; b.dataset.i = i;
-    b.innerHTML = '<span class="thumb"><b>' + (c.locked ? "?" : ["I", "II", "III", "IV", "V", "VI"][i]) + '</b></span><span class="meta"><span class="k">' + c.k + '</span><span class="t">' + c.title + '</span></span>';
+    b.type = "button"; b.className = "win act" + (c.locked ? " locked" : ""); b.dataset.i = i;
+    b.innerHTML = '<span class="bar"><span>acto_0' + (i + 1) + '.dat</span><span class="bt" aria-hidden="true"><i></i><i></i></span></span>' +
+      '<span class="shot"><b>' + (c.locked ? "?" : ROMAN[i]) + '</b></span>' +
+      '<span class="info"><span class="k">' + c.k + '</span><span class="t">' + esc(c.title) + '</span><span class="st">' + (c.locked ? "▌ Bloqueado" : "▶ Disponible") + '</span></span>';
     b.setAttribute("aria-label", c.k + ": " + (c.locked ? "bloqueado" : c.title));
     $("acts").appendChild(b);
   });
-  BOUNTY.acts.forEach(function (c, i) {
-    lists.past.push({ arc: BOUNTY, c: c });
-    var li = document.createElement("li");
-    li.innerHTML = '<button type="button" class="old" data-arc="past" data-i="' + i + '"><span>' + String(i + 1).padStart(2, "0") + '</span>' + c.title + '</button>';
-    $("olds").appendChild(li);
-  });
+  // progress bars: one per act, full if unlocked
+  NEPO.concat([{ locked: true }, { locked: true }]).forEach(function (c, i) { var s = document.createElement("span"); if (c.locked) s.className = "off"; s.style.height = (c.locked ? 30 + i * 8 : 55 + i * 18) + "%"; $("bars").appendChild(s); });
+  $("kv-n").textContent = NEPO.filter(function (c) { return !c.locked; }).length + " / " + NEPO.length;
 
-  var sheet = $("sheet"), box = sheet.querySelector(".box"), cur = null, opener = null;
-  function fill(arc, i) {
-    var L = lists[arc]; cur = { arc: arc, i: i };
-    var a = L[i].arc, c = L[i].c;
-    box.className = "box " + a.cls;
-    $("c-tag").textContent = a.label + " · " + c.k;
-    $("c-title").textContent = c.locked ? "???" : c.title;
-    var html;
-    if (c.locked) html = '<div class="lock"><b>?</b><span>Todavía no. Este acto se desbloquea pronto.</span></div>';
-    else html = (c.video ? '<div class="video"><iframe src="' + c.video + '" title="' + c.title + '" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' : '<div class="video">Video pronto</div>') +
-      '<p style="margin-top:14px">' + (c.desc || "Descripción pronto.") + '</p>';
-    $("c-body").innerHTML = html;
-    $("c-prev").disabled = i === 0; $("c-next").disabled = i === L.length - 1;
+  // clock in the taskbar
+  function tick() { var d = new Date(); $("clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  tick(); setInterval(tick, 20000);
+
+  // overlay window
+  var sheet = $("sheet"), win = $("sheet-win"), wrap = $("c-wrap"), cur = null, opener = null;
+  function showAct(i) {
+    cur = { list: "nepo", i: i }; var c = NEPO[i];
+    win.className = "win"; win.style.setProperty("--c", c.locked ? "var(--dim)" : (i === 1 ? "var(--pink)" : "var(--cyan)"));
+    $("c-tag").textContent = "Arco Nepo // " + c.k;
+    var html = '<h3 id="c-title">' + (c.locked ? "???" : esc(c.title)) + '</h3>';
+    if (c.locked) html += '<div class="lock"><b>?</b><span>Archivo cifrado. Este acto se desbloquea pronto.</span></div>';
+    else html += (c.video ? '<div class="video"><iframe src="' + c.video + '" title="' + esc(c.title) + '" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' : '<div class="video">Video pronto</div>') + '<p>' + esc(c.desc || "Descripción pronto.") + '</p>';
+    html += '<div class="nav"><button type="button" data-go="-1"' + (i === 0 ? " disabled" : "") + '>← Anterior</button><button type="button" data-go="1"' + (i === NEPO.length - 1 ? " disabled" : "") + '>Siguiente →</button></div>';
+    wrap.innerHTML = html;
   }
-  function open(arc, i) {
-    opener = document.activeElement; fill(arc, i);
+  function showOld(i) {
+    win.className = "win old"; win.style.removeProperty("--c");
+    if (i == null) {
+      cur = { list: "archive" };
+      $("c-tag").textContent = "Archivo // arco anterior";
+      wrap.innerHTML = '<h3 id="c-title">Bounty Hunter</h3><p class="old-note">Antes de Nepo. Este arco ya terminó: así empezó todo.</p><ul class="olds">' +
+        BOUNTY.map(function (c, k) { return '<li><button type="button" data-old="' + k + '"><span>' + String(k + 1).padStart(2, "0") + '</span>' + esc(c.title) + '</button></li>'; }).join("") + '</ul>';
+      return;
+    }
+    cur = { list: "bounty", i: i }; var c = BOUNTY[i];
+    $("c-tag").textContent = "Archivo // Bounty Hunter // " + c.k;
+    wrap.innerHTML = '<h3 id="c-title">' + esc(c.title) + '</h3>' + (c.video ? '<div class="video"><iframe src="' + c.video + '" title="' + esc(c.title) + '" style="width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>' : '<div class="video">Video pronto</div>') +
+      '<p>' + esc(c.desc || "Descripción pronto.") + '</p><div class="nav"><button type="button" data-old="list">← Archivo</button><button type="button" data-old="' + (i + 1) + '"' + (i === BOUNTY.length - 1 ? " disabled" : "") + '>Siguiente →</button></div>';
+  }
+  function open(fn, arg) {
+    opener = document.activeElement; fn(arg);
     sheet.hidden = false; sheet.setAttribute("aria-hidden", "false");
     requestAnimationFrame(function () { requestAnimationFrame(function () { sheet.classList.add("open"); }); });
     document.body.style.overflow = "hidden";
@@ -214,33 +280,23 @@ h1 { position: relative; margin: 14px 0 14px; font-family: var(--display); font-
   }
   function close() {
     sheet.classList.remove("open"); sheet.setAttribute("aria-hidden", "true"); document.body.style.overflow = "";
-    setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 360);
+    setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 260);
     if (opener && opener.focus) opener.focus({ preventScroll: true });
   }
-  document.addEventListener("click", function (e) { var b = e.target.closest("[data-arc]"); if (b && !sheet.contains(b)) open(b.dataset.arc, +b.dataset.i); });
-  sheet.addEventListener("click", function (e) { if (e.target === sheet) close(); });
+  $("acts").addEventListener("click", function (e) { var b = e.target.closest(".act"); if (b) open(showAct, +b.dataset.i); });
+  $("open-archive").addEventListener("click", function () { open(showOld, null); });
+  sheet.addEventListener("click", function (e) {
+    if (e.target === sheet) { close(); return; }
+    var g = e.target.closest("[data-go]"); if (g) { showAct(cur.i + +g.dataset.go); return; }
+    var o = e.target.closest("[data-old]"); if (o) { showOld(o.dataset.old === "list" ? null : +o.dataset.old); }
+  });
   $("c-close").addEventListener("click", close);
-  $("c-prev").addEventListener("click", function () { if (cur.i > 0) fill(cur.arc, cur.i - 1); });
-  $("c-next").addEventListener("click", function () { if (cur.i < lists[cur.arc].length - 1) fill(cur.arc, cur.i + 1); });
   window.addEventListener("keydown", function (e) {
     if (sheet.hidden) return;
     if (e.key === "Escape") close();
-    else if (e.key === "ArrowRight" && cur.i < lists[cur.arc].length - 1) fill(cur.arc, cur.i + 1);
-    else if (e.key === "ArrowLeft" && cur.i > 0) fill(cur.arc, cur.i - 1);
+    else if (cur && cur.list === "nepo" && e.key === "ArrowRight" && cur.i < NEPO.length - 1) showAct(cur.i + 1);
+    else if (cur && cur.list === "nepo" && e.key === "ArrowLeft" && cur.i > 0) showAct(cur.i - 1);
   });
-
-  // light rain in the background
-  var cv = $("rain"), ctx = cv.getContext("2d"), drops = [], W = 0, H = 0;
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function size() { var d = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; }
-  size(); addEventListener("resize", size);
-  for (var i = 0; i < 90; i++) drops.push({ x: Math.random(), y: Math.random(), v: .6 + Math.random() * .8, l: .02 + Math.random() * .03 });
-  function draw() {
-    ctx.clearRect(0, 0, W, H); ctx.strokeStyle = "rgba(160,190,220,.22)"; ctx.lineWidth = 1; ctx.beginPath();
-    drops.forEach(function (d) { if (!still) { d.y += d.v * .012; if (d.y > 1.05) { d.y = -.05; d.x = Math.random(); } } ctx.moveTo(d.x * W, d.y * H); ctx.lineTo(d.x * W - 2, (d.y + d.l) * H); });
-    ctx.stroke(); if (!still) requestAnimationFrame(draw);
-  }
-  draw();
 })();
 </script>
 </body>
