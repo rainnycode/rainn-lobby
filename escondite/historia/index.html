@@ -147,6 +147,32 @@ h1 { margin: 10px 0 10px; font-family: var(--dot); font-style: italic; font-weig
   h1 { font-size: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { #sheet, #sheet .win { transition: none; } .live i { animation: none; } }
+
+/* ---------- paleta Hunter: ventanas con relleno de color, marco blanco, barra azul ---------- */
+:root { --hx-mint: #9cf0a8; --hx-blue: #8ea9f4; --hx-yel: #f7f39a; --hx-pink: #e9577a; --hx-lav: #e8eef7; --hx-ink: #142a33; --hx-frame: #f4fbfb; }
+.stats { --c: var(--hx-frame); border: 3px solid var(--hx-frame); background: var(--hx-lav); box-shadow: 0 0 22px rgba(232,238,247,.18); }
+.stats .bar { background: linear-gradient(90deg, #2b4fc9, #3c6cf0); color: #e8f2ff; border-bottom: 0; }
+.stats .bars { border-bottom-color: rgba(20,42,51,.2); }
+.stats .bars span { background: linear-gradient(to top, #7ab8ff, #8ff0c0 40%, #ffd36e 70%, #ff7aa8); box-shadow: none; opacity: 1; }
+.stats .bars span.off { background: repeating-linear-gradient(to top, rgba(20,42,51,.18) 0 2px, transparent 2px 6px); }
+.stats .kv { color: #4d6070; } .stats .kv b { color: var(--hx-ink); }
+.act { border: 3px solid var(--hx-frame); box-shadow: 0 0 18px rgba(244,251,251,.08); }
+.act .bar { background: linear-gradient(90deg, #2b4fc9, #3c6cf0); color: #e8f2ff; border-bottom: 0; }
+.act .shot { border-bottom: 3px solid var(--hx-frame); }
+.act:nth-child(1) .shot { background: linear-gradient(rgba(20,42,51,.08) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(20,42,51,.08) 1px, transparent 1px) 0 0 / 16px 16px, var(--hx-mint); }
+.act:nth-child(1) .shot b { color: var(--hx-ink); text-shadow: none; }
+.act:nth-child(2) .shot { background: var(--hx-yel); }
+.act:nth-child(2) .shot b { color: var(--hx-pink); text-shadow: none; }
+.act.locked .shot { background: linear-gradient(#6f8fe8 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, #6f8fe8 1px, transparent 1px) 0 0 / 16px 16px, var(--hx-blue); }
+.act.locked .shot b { color: rgba(255,255,255,.75); }
+.act:nth-child(1) { --c: var(--hx-mint); } .act:nth-child(2) { --c: var(--hx-yel); }
+.act .k { color: var(--c); }
+.task { background: linear-gradient(90deg, #2b4fc9, #3c6cf0 50%, #2b4fc9); border-top: 2px solid var(--hx-frame); }
+.task .tab { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.2); color: #fff; }
+.task .min { background: rgba(0,0,0,.15); border-color: rgba(255,255,255,.2); color: #dfe8ff; }
+.task .clock { color: #dfe8ff; }
+#sheet .win:not(.old) { border: 3px solid var(--hx-frame); }
+#sheet .win:not(.old) .bar { background: linear-gradient(90deg, #2b4fc9, #3c6cf0); color: #e8f2ff; border-bottom: 0; }
 </style>
 </head>
 <body>

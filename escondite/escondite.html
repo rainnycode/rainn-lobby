@@ -1,7 +1,7 @@
 <title>El escondite de rainn</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Share+Tech+Mono&family=Exo+2:ital,wght@1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Share+Tech+Mono&family=Exo+2:ital,wght@1,900&family=Mochiy+Pop+One&display=swap">
 <style>
 /* Layout: full-screen 3D scene; HUD on the edges; content opens in a side panel (desktop) or bottom sheet (phone). Single dark look on purpose. */
 :root {
@@ -167,6 +167,51 @@ body.touch #intro .demo { display: none; }
 #gtoast::before { content: "AVISO // GOTAS"; display: block; margin-bottom: 10px; padding: 5px 10px; text-align: left; background: rgba(114,228,255,.16); border-bottom: 1px solid rgba(114,228,255,.55); color: var(--cy); font-family: var(--tech); font-size: 11px; letter-spacing: .14em; }
 .gt-big { padding: 0 18px; font-family: var(--exo); font-style: italic; font-weight: 900; font-size: 28px; text-shadow: 0 0 16px rgba(58,168,255,.5); }
 .gt-small { padding: 0 18px; color: #8fb3bf; }
+
+/* ---------- paleta Hunter: cada ventana con su color (pantallas que brillan en lo oscuro) ---------- */
+:root { --hx-mint: #9cf0a8; --hx-blue: #8ea9f4; --hx-yel: #f7f39a; --hx-pink: #e9577a; --hx-lav: #e8eef7; --hx-con: #24403f; --hx-lime: #9cff9c; --hx-ink: #142a33; --hx-frame: #f4fbfb;
+  --hx-task: linear-gradient(90deg, #2b4fc9, #3c6cf0 50%, #2b4fc9); --pop: "Mochiy Pop One", "Exo 2", sans-serif; }
+#gotas { background: var(--hx-yel); border: 2px solid var(--hx-frame); color: var(--hx-ink); box-shadow: 0 0 16px rgba(247,243,154,.25); }
+#gotas b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 17px; color: var(--hx-pink); }
+#gotas.in span { color: #5b6b52; }
+#gotas svg { filter: none; }
+@media (hover: hover) and (pointer: fine) { #gotas:hover { background: #fffbb8; border-color: #fff; } }
+#auth .au-box { border: 3px solid var(--hx-frame); box-shadow: 0 0 30px rgba(127,216,210,.25), 0 30px 80px rgba(0,0,0,.7);
+  background: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 22px 22px, radial-gradient(ellipse at 50% 20%, #1c4a4c, #0f2c2e 75%); }
+#auth .au-eb { background: var(--hx-task); border-bottom: 0; color: #e8f2ff; }
+#auth h2 { text-shadow: none; }
+.au-p { color: #a9cfcf; }
+.au-or, .au-lab { color: #6f9a9a; }
+.au-or::before, .au-or::after { background: rgba(255,255,255,.18); }
+#au-email { background: var(--hx-lav); border: 2px solid var(--hx-frame); color: var(--hx-ink); }
+#au-email::placeholder { color: #7d8aa0; }
+#au-email:focus { border-color: var(--hx-blue); box-shadow: 0 0 0 3px rgba(142,169,244,.45); }
+.au-red { background: var(--hx-pink); color: #fff; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .au-red:hover:not(:disabled) { background: #f36d8e; } }
+.au-ghost { border: 2px solid rgba(244,251,251,.35); color: var(--hx-frame); }
+.au-msg { color: var(--hx-lime); }
+.au-count { background: var(--hx-yel); border: 3px solid var(--hx-frame); }
+.au-count b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 46px; color: var(--hx-pink); text-shadow: none; }
+.au-count span { color: #5b6b52; }
+.au-count svg { filter: none; }
+.au-tabs { border-bottom: 0; gap: 6px; }
+#auth .au-tabs button { border: 0; margin: 0; background: rgba(255,255,255,.08); color: #8fb3b3; }
+#auth .au-tabs button[aria-selected="true"] { background: var(--hx-pink); color: #fff; text-shadow: none; }
+#auth .au-tabs button[aria-selected="true"] .au-tc { color: #fff; }
+.au-og { background: var(--hx-mint); border: 3px solid var(--hx-frame); }
+.au-og-t { display: inline-block; align-self: flex-start; background: var(--hx-pink); color: #fff; padding: 2px 7px; }
+.au-og p { color: var(--hx-ink); }
+.au-og b { color: var(--hx-pink); }
+.au-mis { background: var(--hx-con); border: 3px solid var(--hx-frame); padding: 4px 12px; }
+.au-mis li { border-bottom-color: rgba(156,255,156,.15); color: #8fbf9f; font-family: var(--tech); letter-spacing: .04em; }
+.au-mis li:last-child { border-bottom: 0; }
+.au-mis li.ok { color: var(--hx-lime); }
+.au-mis li i { border-color: #5f8f7f; }
+#gtoast { border: 3px solid var(--hx-frame); background: var(--hx-yel); box-shadow: 0 0 24px rgba(247,243,154,.3), 0 18px 50px rgba(0,0,0,.6); }
+#gtoast::before { background: var(--hx-task); border-bottom: 0; color: #e8f2ff; }
+.gt-big { font-family: var(--pop); font-style: normal; font-weight: 400; color: var(--hx-pink); text-shadow: none; }
+.gt-big svg { filter: none; }
+.gt-small { color: #4a5a44; }
 
 /* HUD */
 .hud-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }

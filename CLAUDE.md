@@ -140,3 +140,9 @@ Intentos en Higgsfield (todo en su cuenta):
 
 ## Se mantiene del v1
 Rojo de la mira como acento, **Inter Tight** en títulos, letras grandes y fáciles de leer. El link no debe decir "Claude".
+
+## 3 dic (Claude Code)
+- **Paleta Hunter para toda la tecnología del universo** (encima de la estética retro): cada ventana con su color de relleno pastel (menta #9cf0a8, amarillo #f7f39a, azul cuadrícula #8ea9f4, lavanda #e8eef7, consola verde oscuro #24403f con texto #9cff9c), marco blanco #f4fbfb, chips/etiquetas rosadas #e9577a, barra de título/tareas azul (#2b4fc9→#3c6cf0). Cuadros amarillos con números en **Mochiy Pop One** rosado (letras pop tipo Kirby; Rubén aún puede elegir DynaPuff o Fredoka). El mundo 3D y el héroe NEPO siguen oscuros y serios; el color vive dentro de las pantallas.
+- Aplicado a: botón de gotas, ventana de cuenta/login, aviso "+gotas", manga (Progreso lavanda, actos menta/amarillo/azul, barra de tareas azul).
+- **Tienda = ALAMBIQUE 108** (108 = cuentas del rosario de oración + 108.0 MHz). Máquina de metal oscuro con alambique de cobre y vidrio, tanques de gotas azules, nube que llueve en un embudo arriba, CRT verde, ranura con luz roja, mira roja en spray. Imagen de referencia: job `f90ef208-98af-4efd-b1f2-03594d0f9610` (`escondite/alambique/alambique-ref.png`). Rubén iba a mandar su propia nube. Siguiente: OK de Rubén → 3D Tripo (~37 cr) → reemplazar los 5 monitores del mezzanine; pantalla de la tienda con la paleta Hunter.
+- Story share: opciones A (expediente), B (acto NEPO), C (oración) mostradas; falta que elija.
