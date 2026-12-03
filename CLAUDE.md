@@ -50,7 +50,8 @@ Página = **mundo 3D que se explora como un juego**: "el escondite de rainn".
 | 5 monitores CRT en el mezzanine | Los números (máx. 5 líneas + screenshots) | ✅ código |
 | Radio "108.0 MHz", libreta, sacos de arena | Contacto + links a perfiles | ✅ código |
 | Bultos envueltos en plástico con etiquetas (NEPO, TEMA SIN ESTRENAR, BOLSO 1080) | Lo que viene / en proceso | ✅ código |
-| Pared con mapa "PTY · SECTOR 1080", polaroids, hilo rojo | Moodboard | ✅ código |
+| Pared con mapa "PTY · SECTOR 1080", polaroids, hilo rojo | Manga (entrada a `historia/`) | ✅ código |
+| Revista abierta sobre pallets + copias tiradas en el piso (lámpara de pinza) | Moodboard (revista que se lee pasando páginas) | ✅ código (fotos de prueba) |
 | Tablero de expedientes MÚSICA / OTRAS COSAS (BASKIAT, PASH, SYS VINTAGE) | Colaboraciones | ✅ código (Rubén lo aprobó: "así está bien") |
 | Repisa de figuras: rainn, Sebs (martillo/gorra), Kim Atenea (espíritu de agua), JD RED (piel roja, mono negro, llamas) | Bio + universo + personajes | ⏳ placeholder — falta 3D |
 | Maniquí 1080 (ropa negra, pañuelo blanco) + perchero | 1080 | ⏳ placeholder — falta 3D |
@@ -153,3 +154,6 @@ Rojo de la mira como acento, **Inter Tight** en títulos, letras grandes y fáci
 - **Entrar al ALAMBIQUE (3 dic):** la máquina tiembla (`mach` en `make_tienda`, `alambiqueEnter`) + suena `alambique/arranque.mp3` (Mirelo, job `777fdfce…`, 1 cr) con burbujas; a los 1.7 s la tienda se abre **a pantalla completa** (`body.shop-open`, grid de 2 columnas en PC). Mientras estás dentro: zumbido de máquina + burbujas + vapor sintetizados (`escMachine.hum`) y la música `alambique/musica.mp3` (jingle 50s vintage original, ElevenLabs Music v2.5, job `e0fc63b8…`, 8.72 cr) con la lluvia bajada. Al comprar: tiembla un poco + sonido corto.
 - Cursor: con zoom/sección abierta vuelve la flecha normal (la mira se esconde).
 - **Letrero del ALAMBIQUE 1080 (3 dic):** Rubén eligió la opción 2 (letrero de esmalte vintage años 50, job `5cbb9999-a2ae-4933-832e-2e3a675730ea`). `alambique/titulo.jpg` (con fondo amarillo) va en la ventana de título de la tienda. `alambique/letrero.webp` (recortado, transparente) va en la máquina 3D, sobre el letrero pintado, que salía ilegible (`ALQ.lw/ly`). Las 4 opciones costaron 3 cr.
+
+- **Moodboard = revista (3 dic):** Rubén: "hagamos el moodboard una revista que esté por ahí tirada… tiene que ser visible". Sección nueva `revista` (`make_revista()`, en (4.0, -3.2) entre rainn y Lo que viene): revista abierta sobre 2 pallets con lámpara de pinza cálida, una página que el viento levanta cada pocos segundos, copias cerradas con la portada en el pallet y el piso. Al abrirla: pantalla completa (`body.mag-open`) con `parts/revista.js` (`renderMag`): doble página en PC, una página en celular; pasar con click, flechas ‹ ›, teclado ← → o deslizando; sonido de papel (`sfx("page")`). Páginas en `PAGES` (10: portada "rainn · MOODBOARD Nº 01", índice, La lluvia, La calle, Panamá de noche, Nepo, 1080, contraportada) con **fotos de prueba** de `assets/` copiadas a `escondite/revista/`. Falta: su moodboard real y el nombre de la revista. El muro del mapa quedó solo como "Manga". Fuente nueva: Instrument Serif (textos de revista).
+- Manga: Rubén duda entre manga literal o usar la interfaz como "archivo de eras" (recomendado: archivo, con 1 viñeta por acto). No decidido.

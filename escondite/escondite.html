@@ -1,7 +1,7 @@
 <title>El escondite de rainn</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Share+Tech+Mono&family=Exo+2:ital,wght@1,900&family=Mochiy+Pop+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Share+Tech+Mono&family=Exo+2:ital,wght@1,900&family=Mochiy+Pop+One&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
 /* Layout: full-screen 3D scene; HUD on the edges; content opens in a side panel (desktop) or bottom sheet (phone). Single dark look on purpose. */
 :root {
@@ -288,8 +288,8 @@ body.shop-open .hud-bottom, body.shop-open #minimap, body.shop-open .map-wrap { 
 .map-wrap span { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
 
 .hud-bottom { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: linear-gradient(to top, rgba(5,6,8,.92), rgba(5,6,8,0)); padding-top: 28px; }
-#menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 1100px; margin: 0 auto; }
-#menu button { font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--muted); background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.08); padding: 9px 13px; min-height: 40px; cursor: pointer; transition: transform 140ms var(--ease-out), color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+#menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 1240px; margin: 0 auto; }
+#menu button { font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--muted); background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.08); padding: 9px 12px; min-height: 40px; cursor: pointer; transition: transform 140ms var(--ease-out), color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
 #menu button:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { #menu button:hover { color: #fff; border-color: rgba(255,255,255,.22); } }
 #menu button.hot { color: #fff; border-color: var(--red); background: rgba(255,35,56,.14); }
@@ -548,10 +548,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       '<div class="shop" id="shop"></div><p class="note">Las gotas se ganan con misiones y secretos del escondite. Nada aquí se compra con dinero.</p>' },
     { id: "mood", obj: "Muro del mapa", name: "Manga", html:
       '<h2>El manga de rainn</h2><p>El arco <strong>Nepo</strong>, acto por acto. Lo que está pasando ahora.</p>' +
-      '<a class="cta" href="historia/">Leer el manga →</a>' +
-      '<h3 style="margin-top:28px">Moodboard</h3><p>Lo que inspira el universo.</p>' +
-      '<div class="grid3">' + new Array(9).join(".").split(".").map(function () { return '<div class="slot sq">imagen</div>'; }).join("") + '</div>' +
-      '<p class="note">Imágenes pendientes</p>' },
+      '<a class="cta" href="historia/">Leer el manga →</a>' },
+    { id: "revista", obj: "Revista", name: "Moodboard", html: '<div class="mag" id="mag"></div>' },
     { id: "colabs", obj: "Expedientes", name: "Colaboraciones", html:
       '<h2>Colaboraciones</h2>' +
       '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="m">Música</button><button type="button" role="tab" aria-selected="false" data-tab="o">Otras cosas</button></div>' +
@@ -583,7 +581,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var sheet = document.getElementById("sheet"), sheetList = document.getElementById("sheet-list");
   var activeIdx = -1, hoverIdx = -1, focusIdx = -1, fromFocus = false;
   // One line per section: what you get if you go in.
-  var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", tienda: "Cambia tus gotas por cosas que nadie más tiene.", mood: "El mundo visual de rainn.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles.", proceso: "Lo que viene y en qué va cada proyecto." };
+  var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", tienda: "Cambia tus gotas por cosas que nadie más tiene.", mood: "El manga de rainn: el arco Nepo.", revista: "El mundo visual de rainn, página por página.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles.", proceso: "Lo que viene y en qué va cada proyecto." };
   var focusCard = document.getElementById("focus");
   var touchAim = { x: innerWidth / 2, y: innerHeight / 2 };
 
@@ -1558,6 +1556,102 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
     return { g: grp, tick: bultosTick };
   }
+  function make_revista() {
+  /* ---------- the magazine (moodboard): open on a stack of pallets, more copies thrown on the floor ---------- */
+  var grp = new THREE.Group(), S = 1.7;  // magazines a bit bigger than life so they read from across the room
+  function add(m, parent) { m.castShadow = !isTouch; m.receiveShadow = true; (parent || grp).add(m); return m; }
+  var woodTex = canvasTex(256, 64, function (x, w, h) { var r = rnd(57); px(x, "#6b5136", 0, 0, w, h); for (var i = 0; i < 60; i++) { x.strokeStyle = "rgba(" + (r() > .5 ? "110,84,56" : "48,34,22") + "," + (.3 + r() * .4) + ")"; x.lineWidth = .5 + r() * 1.5; var y = r() * h; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + (r() - .5) * 4); x.stroke(); } });
+  var wood = Std({ map: woodTex, roughness: .85 });
+  // two pallets stacked, slightly crooked
+  [[0, 0, .03], [.04, .16, -.06]].forEach(function (p) {
+    var g = new THREE.Group(); g.position.set(p[0], p[1], 0); g.rotation.y = p[2]; grp.add(g);
+    for (var i = 0; i < 7; i++) add(box(1.2, .022, .13, wood), g).position.set(0, .145, -.45 + i * .15);
+    [-.5, 0, .5].forEach(function (x) { add(box(.1, .1, 1.0, wood), g).position.set(x, .085, 0); });
+    for (var j = 0; j < 3; j++) add(box(1.2, .022, .13, wood), g).position.set(0, .011, -.42 + j * .42);
+  });
+  var TOP = .16 + .156;
+  // page textures are drawn on canvas; the photos arrive later and get painted in
+  function img(src, cb) { var im = new Image(); im.onload = function () { cb(im); }; im.src = src; }
+  function cover(x, im, w, h, sx, sy, sw, sh) { var r = Math.max(sw / im.width, sh / im.height), iw = im.width * r, ih = im.height * r; x.save(); x.beginPath(); x.rect(sx, sy, sw, sh); x.clip(); x.drawImage(im, sx + (sw - iw) / 2, sy + (sh - ih) / 2, iw, ih); x.restore(); }
+  function paper(x, w, h) { px(x, "#ece6da", 0, 0, w, h); var r = rnd(5); for (var i = 0; i < 900; i++) { x.fillStyle = "rgba(90,80,60," + r() * .05 + ")"; x.fillRect(r() * w, r() * h, 2, 2); } }
+  function textLines(x, X, Y, W, n, gap) { x.fillStyle = "rgba(30,30,30,.55)"; for (var i = 0; i < n; i++) x.fillRect(X, Y + i * gap, W * (i % 5 === 4 ? .6 : .97), gap * .34); }
+  function mira(x, cx, cy, r) { x.strokeStyle = "#ff2338"; x.lineWidth = r * .2; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx, cy - r * 1.5); x.lineTo(cx, cy - r * .5); x.moveTo(cx, cy + r * .5); x.lineTo(cx, cy + r * 1.5); x.moveTo(cx - r * 1.5, cy); x.lineTo(cx - r * .5, cy); x.moveTo(cx + r * .5, cy); x.lineTo(cx + r * 1.5, cy); x.stroke(); }
+  // left page: full-bleed black and white photo; right page: "La lluvia"
+  var spread = canvasTex(1024, 712, function (x, w, h) {
+    paper(x, w, h); px(x, "#1a1a1a", 0, 0, w / 2, h);
+    x.fillStyle = "#121212"; x.font = "800 74px 'Inter Tight', sans-serif"; x.fillText("La lluvia", w / 2 + 50, 120);
+    textLines(x, w / 2 + 52, 160, 410, 7, 22);
+    px(x, "#333", w / 2 + 50, 330, 196, 320); px(x, "#555", w / 2 + 266, 330, 196, 320);
+    var g = x.createLinearGradient(w / 2 - 40, 0, w / 2 + 40, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.5, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(w / 2 - 40, 0, 80, h);
+  });
+  var sx0 = spread.userData.ctx;
+  img("revista/live-bw-1.jpg", function (im) { sx0.filter = "grayscale(1) contrast(1.1)"; cover(sx0, im, 1024, 712, 0, 0, 512, 712); sx0.filter = "none"; sx0.fillStyle = "#fff"; sx0.font = "italic 30px 'Instrument Serif', serif"; sx0.fillText("02  La lluvia", 34, 670); spread.needsUpdate = true; });
+  img("revista/live-dark.jpg", function (im) { cover(sx0, im, 1024, 712, 562, 330, 196, 320); spread.needsUpdate = true; });
+  img("revista/live-bw-2.jpg", function (im) { sx0.filter = "grayscale(1)"; cover(sx0, im, 1024, 712, 778, 330, 196, 320); sx0.filter = "none"; spread.needsUpdate = true; });
+  // the cover, shared by the closed copies
+  var coverTex = canvasTex(512, 712, function (x, w, h) { px(x, "#202024", 0, 0, w, h); });
+  var cx0 = coverTex.userData.ctx;
+  img("revista/press-hero.jpg", function (im) {
+    cover(cx0, im, 512, 712, 0, 0, 512, 712);
+    var g = cx0.createLinearGradient(0, 0, 0, 712); g.addColorStop(0, "rgba(0,0,0,.45)"); g.addColorStop(.35, "rgba(0,0,0,0)"); g.addColorStop(.6, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.75)"); cx0.fillStyle = g; cx0.fillRect(0, 0, 512, 712);
+    cx0.fillStyle = "#fff"; cx0.font = "800 150px 'Inter Tight', sans-serif"; cx0.fillText("rainn", 26, 140);
+    cx0.fillStyle = "#ff4757"; cx0.font = "500 20px 'Share Tech Mono', monospace"; cx0.fillText("MOODBOARD · Nº 01", 32, 178);
+    cx0.fillStyle = "#fff"; cx0.font = "800 46px 'Inter Tight', sans-serif"; cx0.fillText("NEPO", 32, 600); cx0.font = "italic 28px 'Instrument Serif', serif"; cx0.fillText("todo lo de la mira", 32, 636);
+    mira(cx0, 440, 640, 22); coverTex.needsUpdate = true;
+  });
+  var paperMat = Std({ color: 0xe9e3d6, roughness: .7 });
+  var PW = .21 * S, PH = .29 * S, TH = .006 * S;
+  // open magazine: a slightly bent spread + a thin block of pages under it
+  var open = new THREE.Group(); open.position.set(-.02, TOP, .02); open.rotation.y = -.12; grp.add(open);
+  var sg = new THREE.PlaneGeometry(PW * 2, PH, 24, 1), sp = sg.attributes.position;
+  for (var i = 0; i < sp.count; i++) { var X = sp.getX(i) / PW; sp.setZ(i, (Math.abs(X) < .08 ? -.6 + Math.abs(X) * 7.5 : 0) * .012 * S + Math.pow(Math.abs(X), 2) * .006 * S); }
+  sg.computeVertexNormals();
+  var spreadMat = Std({ map: spread, roughness: .45 }); spreadMat.userData.live = true;
+  var sm = add(new THREE.Mesh(sg, spreadMat), open); sm.rotation.x = -Math.PI / 2; sm.position.y = TH + .002;
+  add(box(PW * 2, TH, PH, paperMat), open).position.y = TH / 2;
+  // the loose page that the draft lifts now and then (hinged at the spine)
+  var hinge = new THREE.Group(); hinge.position.set(0, TH + .004, 0); open.add(hinge);
+  var leafTex = canvasTex(256, 356, function (x, w, h) { paper(x, w, h); x.fillStyle = "#121212"; x.font = "800 40px 'Inter Tight', sans-serif"; x.fillText("1080", 24, 60); textLines(x, 24, 84, 200, 6, 14); });
+  var lc = leafTex.userData.ctx;
+  img("revista/clan.jpg", function (im) { cover(lc, im, 256, 356, 24, 180, 208, 150); leafTex.needsUpdate = true; });
+  var leafMat = Std({ map: leafTex, roughness: .5, side: THREE.DoubleSide }); leafMat.userData.live = true;
+  var lg = new THREE.PlaneGeometry(PW, PH, 12, 1); lg.translate(PW / 2, 0, 0);
+  var leaf = new THREE.Mesh(lg, leafMat); leaf.rotation.x = -Math.PI / 2; leaf.castShadow = !isTouch; hinge.add(leaf); leaf.visible = false;
+  var lp = lg.attributes.position, lbase = Float32Array.from(lp.array);
+  // closed copies on the pallet and thrown on the floor
+  var coverMat = Std({ map: coverTex, roughness: .35 }); coverMat.userData.live = true;
+  function closed(x, y, z, ry, tilt) {
+    var m = new THREE.Group(); m.position.set(x, y, z); m.rotation.set(0, ry, 0); grp.add(m);
+    add(box(PW, TH, PH, paperMat), m).position.y = TH / 2;
+    var c = add(new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), coverMat), m); c.rotation.x = -Math.PI / 2; c.position.y = TH + .001;
+    if (tilt) m.rotation.z = tilt;
+    return m;
+  }
+  closed(.4, TOP, -.25, .5); closed(.38, TOP + TH * 1.2, -.22, .28);
+  closed(.95, .0, .55, -.6); closed(-.85, .0, .45, 2.4);
+  // a warm clip lamp on the pallet so the open page glows from across the room
+  var lampMat = Std({ color: 0x1a1a1c, roughness: .35, metalness: .8 });
+  var arm = add(box(.02, .5, .02, lampMat)); arm.position.set(-.52, TOP + .25, -.36);
+  var head = add(new THREE.Mesh(new THREE.ConeGeometry(.09, .14, 16, 1, true), lampMat)); head.position.set(-.45, TOP + .5, -.28); head.rotation.set(.7, 0, -.6);
+  var bulb = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })); bulb.position.set(-.43, TOP + .47, -.26); grp.add(bulb);
+  var warm = new THREE.SpotLight(0xffd9a6, 6, 3.2, .7, .6, 1.6); warm.position.set(-.43, TOP + .5, -.26); warm.target.position.set(0, TOP, .05); grp.add(warm); grp.add(warm.target);
+  // pages lift with the draft every few seconds
+  var t0 = 0, next = 3 + Math.random() * 3, flut = -1, last = null;
+  function tick(t) {
+    var dt = last == null ? 0 : Math.min(.1, t - last); last = t; t0 += dt;
+    if (flut < 0 && t0 > next) { flut = 0; leaf.visible = true; }
+    if (flut >= 0) {
+      flut += dt / 2.6;
+      var a = flut < .5 ? Math.sin(flut * Math.PI) * 1.05 : Math.sin(flut * Math.PI) * 1.05 * (1 - (flut - .5) * .3); // lift, hover, fall back
+      hinge.rotation.z = a * .95;
+      for (var i = 0; i < lp.count; i++) { var X = lbase[i * 3] / PW; lp.setZ(i, lbase[i * 3 + 2] + Math.sin(X * Math.PI) * a * .05 * S + Math.sin(t * 9 + X * 4) * .004 * a); }
+      lp.needsUpdate = true;
+      if (flut >= 1) { flut = -1; hinge.rotation.z = 0; leaf.visible = false; t0 = 0; next = 4 + Math.random() * 5; }
+    }
+  }
+  return { g: grp, tick: tick };
+  }
+
   function make_mood() {
   /* ---------- map wall (moodboard) ---------- */
   var grp = new THREE.Group();
@@ -1706,6 +1800,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     },
     tienda: function () { var m = make_tienda(); ticks.push(m.tick); return m.g; },
     mood: function () { var m = make_mood(); ticks.push(m.tick); return m.g; },
+    revista: function () { var m = make_revista(); ticks.push(m.tick); return m.g; },
     colabs: function () { var m = make_colabs(); ticks.push(m.tick); return m.g; },
     contacto: function () { var m = make_contacto(); ticks.push(m.tick); return m.g; },
     proceso: function () { var m = make_proceso(); ticks.push(m.tick); return m.g; }
@@ -1713,9 +1808,9 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   var LAYOUT = {
     bio: [8.6, 6.2], juego: [-7.2, -6.4], musica: [-10.4, -.6], videos: [-9.2, 5.6], shows: [-3.6, 9.6], "1080": [3.4, 9.8],
-    tienda: [1, -14.2, 4.38], mood: [-13.6, -9.4], colabs: [10.4, -5.4], contacto: [11, .6], proceso: [5.4, -8.8]
+    tienda: [1, -14.2, 4.38], mood: [-13.6, -9.4], revista: [4.0, -3.2], colabs: [10.4, -5.4], contacto: [11, .6], proceso: [5.4, -8.8]
   };
-  var VIEW = { bio: [4.4, 2.2, 1.4], juego: [4.8, 2.6, 1.8], musica: [4.4, 2.0, 1.2], videos: [5.4, 2.4, 1.4], shows: [7.2, 3.2, 1.3], "1080": [5.6, 3, 2], tienda: [4.4, 2.2, 1.5], mood: [6.4, 2.6, 1.9], colabs: [5.2, 2.4, 1.5], contacto: [4.2, 2.0, 1.0], proceso: [5.8, 2.6, 1.2] };
+  var VIEW = { bio: [4.4, 2.2, 1.4], juego: [4.8, 2.6, 1.8], musica: [4.4, 2.0, 1.2], videos: [5.4, 2.4, 1.4], shows: [7.2, 3.2, 1.3], "1080": [5.6, 3, 2], tienda: [4.4, 2.2, 1.5], mood: [6.4, 2.6, 1.9], revista: [2.6, 2.3, .2], colabs: [5.2, 2.4, 1.5], contacto: [4.2, 2.0, 1.0], proceso: [5.8, 2.6, 1.2] };
 
   var LAMP = 15, SHADOW_IDS = ["juego", "musica", "shows", "videos"], beamMat;
   function buildObjects() {
@@ -2122,6 +2217,16 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       src.connect(bp); bp.connect(e); e.connect(g); src.start(t); src.stop(t + .35);
       tone("sine", 200, 140, .14, .12);
     }
+    else if (kind === "page") {
+      // paper: a soft swish that rises, then a little slap when the page lands
+      var ps = ctx.createBufferSource(); ps.buffer = audio.whoosh || (audio.whoosh = noiseBuffer(ctx, .4));
+      var hp = ctx.createBiquadFilter(); hp.type = "bandpass"; hp.Q.value = .7; hp.frequency.setValueAtTime(1800, t); hp.frequency.exponentialRampToValueAtTime(5200, t + .3);
+      var pe = ctx.createGain(); pe.gain.setValueAtTime(0, t); pe.gain.linearRampToValueAtTime(.09, t + .12); pe.gain.exponentialRampToValueAtTime(.0001, t + .36);
+      ps.connect(hp); hp.connect(pe); pe.connect(g); ps.start(t); ps.stop(t + .4);
+      var sl = ctx.createBufferSource(); sl.buffer = audio.whoosh; var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+      var se = ctx.createGain(); se.gain.setValueAtTime(0, t + .5); se.gain.linearRampToValueAtTime(.16, t + .505); se.gain.exponentialRampToValueAtTime(.0001, t + .58);
+      sl.connect(lp); lp.connect(se); se.connect(g); sl.start(t + .5, .1); sl.stop(t + .62);
+    }
   }
   function setSound(on) {
     audio.on = on; try { localStorage.setItem("rainn-sonido", on ? "on" : "off"); } catch (e) {}
@@ -2272,23 +2377,25 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     activeIdx = i; hideLock(); sfx("open"); updateMusic();
     panelEb.textContent = s.obj + " · " + s.name;
     panelBody.innerHTML = s.html;
-    var isShop = s.id === "tienda";
+    var isShop = s.id === "tienda", isMag = s.id === "revista";
     document.body.classList.toggle("shop-open", isShop);
+    document.body.classList.toggle("mag-open", isMag);
+    if (isMag && window.renderMag) window.renderMag(panelBody);
     if (isShop) { if (window.renderShop) window.renderShop(panelBody); if (window.alambiqueEnter) window.alambiqueEnter(); window.escMachine.hum(true); }
     menu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("hot", +b.dataset.i === i); });
     document.body.classList.add("panel-open"); camShift.target = narrowView() ? .28 : 0;
     panel.setAttribute("aria-hidden", "false");
     var reveal = function () { panel.classList.add("open"); panelBody.scrollTop = 0; if (!isTouch) setTimeout(function () { document.getElementById("back").focus({ preventScroll: true }); }, 50); };
     // the shop waits for the machine to wake up before taking the whole screen
-    if (gl) { objects.forEach(function (o, k) { o.light.intensity = k === i ? LAMP * 1.4 : LAMP * .45; }); startTween(viewFor(i), 1.1, isShop ? null : reveal); setTimeout(reveal, isShop ? 1700 : 450); } else reveal();
+    if (gl) { objects.forEach(function (o, k) { o.light.intensity = k === i ? LAMP * 1.4 : LAMP * .45; }); startTween(viewFor(i), 1.1, isShop || isMag ? null : reveal); setTimeout(reveal, isShop ? 1700 : isMag ? 950 : 450); } else reveal();
     hideHint(); lastAction = performance.now();
   }
   function closeSection() {
     if (activeIdx < 0) return;
     sfx("back");
-    document.body.classList.remove("shop-open"); window.escMachine.hum(false);
+    document.body.classList.remove("shop-open", "mag-open"); window.escMachine.hum(false);
     if (fromFocus) { var back = activeIdx; fromFocus = false; panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("panel-open"); menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); }); focusSection(back); return; }
-    activeIdx = -1; camShift.target = 0; updateMusic(); document.body.classList.remove("shop-open"); window.escMachine.hum(false);
+    activeIdx = -1; camShift.target = 0; updateMusic(); document.body.classList.remove("shop-open", "mag-open"); window.escMachine.hum(false);
     panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("panel-open");
     menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); });
@@ -2621,7 +2728,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       var startQ = Q.level; Q.level = 3; applyQuality(startQ);
       resize();
       window.addEventListener("resize", resize);
-      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality, talk: talkRainn };
+      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, camera: camera, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality, talk: talkRainn };
       requestAnimationFrame(frame);
     } else { bar.style.width = "100%"; introDone = true; }
     var seen = false; try { seen = localStorage.getItem("rainn-escondite-visto") === "1"; } catch (e) {}
@@ -2639,3 +2746,4 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 </script>
 <script src="parts/gotas.js?v=1203b"></script>
 <script src="parts/tienda.js?v=1203b"></script>
+<script src="parts/revista.js?v=1203d"></script>
