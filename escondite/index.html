@@ -178,12 +178,12 @@ body.touch #intro .demo { display: none; }
 
 /* ---------- paleta Hunter: cada ventana con su color (pantallas que brillan en lo oscuro) ---------- */
 :root { --hx-mint: #9cf0a8; --hx-blue: #8ea9f4; --hx-yel: #f7f39a; --hx-pink: #e9577a; --hx-lav: #e8eef7; --hx-con: #24403f; --hx-lime: #9cff9c; --hx-ink: #142a33; --hx-frame: #f4fbfb;
-  --hx-task: linear-gradient(90deg, #2b4fc9, #3c6cf0 50%, #2b4fc9); --pop: "Mochiy Pop One", "Exo 2", sans-serif; }
-#gotas { background: var(--hx-yel); border: 2px solid var(--hx-frame); color: var(--hx-ink); box-shadow: 0 0 16px rgba(247,243,154,.25); }
-#gotas b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 17px; color: var(--hx-pink); }
-#gotas.in span { color: #5b6b52; }
-#gotas svg { filter: none; }
-@media (hover: hover) and (pointer: fine) { #gotas:hover { background: #fffbb8; border-color: #fff; } }
+  --hx-task: linear-gradient(90deg, #2b4fc9, #3c6cf0 50%, #2b4fc9); --hx-gota: #a6d8ff; --hx-gota-ink: #0b2f66; --hx-gota-drop: #1f6fd6; --pop: "Mochiy Pop One", "Exo 2", sans-serif; }
+#gotas { background: var(--hx-gota); border: 2px solid var(--hx-frame); color: var(--hx-gota-ink); box-shadow: 0 0 16px rgba(58,168,255,.3); }
+#gotas b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 17px; color: var(--hx-gota-ink); }
+#gotas.in span { color: #2f5a8f; }
+#gotas svg { filter: none; fill: var(--hx-gota-drop); }
+@media (hover: hover) and (pointer: fine) { #gotas:hover { background: #c4e6ff; border-color: #fff; } }
 #auth .au-box { border: 3px solid var(--hx-frame); box-shadow: 0 0 30px rgba(127,216,210,.25), 0 30px 80px rgba(0,0,0,.7);
   background: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 22px 22px, radial-gradient(ellipse at 50% 20%, #1c4a4c, #0f2c2e 75%); }
 #auth .au-eb { background: var(--hx-task); border-bottom: 0; color: #e8f2ff; }
@@ -198,10 +198,10 @@ body.touch #intro .demo { display: none; }
 @media (hover: hover) and (pointer: fine) { .au-red:hover:not(:disabled) { background: #f36d8e; } }
 .au-ghost { border: 2px solid rgba(244,251,251,.35); color: var(--hx-frame); }
 .au-msg { color: var(--hx-lime); }
-.au-count { background: var(--hx-yel); border: 3px solid var(--hx-frame); }
-.au-count b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 46px; color: var(--hx-pink); text-shadow: none; }
-.au-count span { color: #5b6b52; }
-.au-count svg { filter: none; }
+.au-count { background: var(--hx-gota); border: 3px solid var(--hx-frame); }
+.au-count b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 46px; color: var(--hx-gota-ink); text-shadow: none; }
+.au-count span { color: #2f5a8f; }
+.au-count svg { filter: none; fill: var(--hx-gota-drop); }
 .au-tabs { border-bottom: 0; gap: 6px; }
 #auth .au-tabs button { border: 0; margin: 0; background: rgba(255,255,255,.08); color: #8fb3b3; }
 #auth .au-tabs button[aria-selected="true"] { background: var(--hx-pink); color: #fff; text-shadow: none; }
@@ -215,11 +215,11 @@ body.touch #intro .demo { display: none; }
 .au-mis li:last-child { border-bottom: 0; }
 .au-mis li.ok { color: var(--hx-lime); }
 .au-mis li i { border-color: #5f8f7f; }
-#gtoast { border: 3px solid var(--hx-frame); background: var(--hx-yel); box-shadow: 0 0 24px rgba(247,243,154,.3), 0 18px 50px rgba(0,0,0,.6); }
+#gtoast { border: 3px solid var(--hx-frame); background: var(--hx-gota); box-shadow: 0 0 24px rgba(58,168,255,.3), 0 18px 50px rgba(0,0,0,.6); }
 #gtoast::before { background: var(--hx-task); border-bottom: 0; color: #e8f2ff; }
-.gt-big { font-family: var(--pop); font-style: normal; font-weight: 400; color: var(--hx-pink); text-shadow: none; }
-.gt-big svg { filter: none; }
-.gt-small { color: #4a5a44; }
+.gt-big { font-family: var(--pop); font-style: normal; font-weight: 400; color: var(--hx-gota-ink); text-shadow: none; }
+.gt-big svg { filter: none; fill: var(--hx-gota-drop); }
+.gt-small { color: #24507f; }
 
 /* HUD */
 .hud-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }

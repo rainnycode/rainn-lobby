@@ -85,7 +85,7 @@
         '</div>' +
         '<div class="au-pane" id="au-p0" role="tabpanel" aria-labelledby="au-t0"' + (tab === 0 ? '' : ' hidden') + '>' +
           '<div class="au-count">' + DROP + '<b>' + perfil.gotas + '</b><span>gotas</span></div>' +
-          '<div class="au-og" id="au-og" hidden><span class="au-og-t">Desde el inicio</span><p>Peleaste contra Kingpin en KILLPIN, el primer juego. Gracias por estar desde el principio: <b>+20 gotas</b>.</p></div>' +
+          '<div class="au-og" id="au-og" hidden><span class="au-og-t">OG · Desde el inicio</span><p>Peleaste contra Kingpin, eres un OG. ¡Gracias por estar desde los inicios de rainn! <b>+20 gotas</b></p></div>' +
           '<p class="au-p">Gana más con las misiones del escondite. Pronto vas a poder gastarlas en la tienda.</p>' +
         '</div>' +
         '<div class="au-pane" id="au-p1" role="tabpanel" aria-labelledby="au-t1"' + (tab === 1 ? '' : ' hidden') + '>' +
