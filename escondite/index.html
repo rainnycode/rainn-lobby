@@ -2375,7 +2375,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       var startQ = Q.level; Q.level = 3; applyQuality(startQ);
       resize();
       window.addEventListener("resize", resize);
-      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality };
+      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality, talk: talkRainn };
       requestAnimationFrame(frame);
     } else { bar.style.width = "100%"; introDone = true; }
     var seen = false; try { seen = localStorage.getItem("rainn-escondite-visto") === "1"; } catch (e) {}
