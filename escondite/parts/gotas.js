@@ -225,8 +225,25 @@
     });
   }
 
+  // tienda (ALAMBIQUE 1080): catálogo público + lo que ya compró esta cuenta
+  var CAT0 = [
+    { id: "oracion_secreta", nombre: "Oración secreta", descripcion: "Una oración de rainn que nadie más escucha.", precio: 40 },
+    { id: "wallpaper_1", nombre: "Wallpaper", descripcion: "Fondo de pantalla exclusivo del escondite.", precio: 25 },
+    { id: "pase_album", nombre: "Pase del álbum", descripcion: "Desbloquea una canción la semana del release.", precio: 100 }
+  ];
+  function catalogo() {
+    if (!sb) return Promise.resolve({ items: CAT0, mias: {} });
+    var q1 = sb.from("catalogo").select("id,nombre,descripcion,precio,stock").order("precio");
+    var q2 = user ? sb.from("compras").select("item_id") : Promise.resolve({ data: [] });
+    return Promise.all([q1, q2]).then(function (r) {
+      var mias = {}, mine = Array.isArray(r[1].data) ? r[1].data : [], cat = Array.isArray(r[0].data) && r[0].data.length ? r[0].data : CAT0;
+      mine.forEach(function (c) { mias[c.item_id] = true; });
+      return { items: cat, mias: mias };
+    }, function () { return { items: CAT0, mias: {} }; });
+  }
+
   window.Gotas = {
-    completar: completar, comprar: comprar, abrir: openModal,
+    completar: completar, comprar: comprar, abrir: openModal, catalogo: catalogo,
     user: function () { return user; }, gotas: function () { return perfil ? perfil.gotas : null; },
     onChange: function (f) { listeners.push(f); }
   };

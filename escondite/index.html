@@ -221,6 +221,40 @@ body.touch #intro .demo { display: none; }
 .gt-big svg { filter: none; fill: var(--hx-gota-drop); }
 .gt-small { color: #24507f; }
 
+/* ---------- ALAMBIQUE 1080 (tienda): ventanas con la paleta Hunter ---------- */
+.shop { display: flex; flex-direction: column; gap: 12px; }
+.sh-win { border: 3px solid var(--hx-frame); background: #fff; color: var(--hx-ink); }
+.sh-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 9px; background: var(--hx-task); color: #e8f2ff; font-family: var(--tech); font-size: 12px; letter-spacing: .12em; }
+.sh-bar i::after { content: "\25A1\25A1"; font-style: normal; letter-spacing: 3px; opacity: .8; }
+.sh-in { padding: 14px; }
+.sh-title .sh-in { background: var(--hx-yel); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 14px 14px; }
+.sh-title b { font-family: var(--pop); font-weight: 400; font-size: 32px; line-height: 1; color: var(--hx-pink); }
+.sh-title b.n { font-size: 44px; }
+.sh-title span { margin-top: 8px; font-family: var(--tech); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; background: #fff; padding: 2px 8px; color: #556; }
+.sh-bal .sh-in { background: var(--hx-gota); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sh-bal svg { width: 22px; height: 22px; fill: var(--hx-gota-drop); }
+.sh-bal b { font-family: var(--pop); font-weight: 400; font-size: 38px; line-height: 1; color: var(--hx-gota-ink); }
+.sh-bal span { font-family: var(--tech); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #2f5a8f; }
+.sh-bal p { margin: 0; flex: 1 1 100%; color: var(--hx-gota-ink); font-size: 15px; }
+.sh-cat .sh-in { background: var(--hx-con); list-style: none; margin: 0; padding: 4px 12px; }
+.sh-cat li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(156,255,156,.15); }
+.sh-cat li:last-child { border-bottom: 0; }
+.sh-it { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sh-it b { font-family: var(--tech); font-weight: 400; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--hx-lime); }
+.sh-it span { font-size: 14px; line-height: 1.35; color: #a9cfbf; }
+.sh-pr { display: inline-flex; align-items: center; gap: 4px; font-family: var(--tech); font-size: 15px; color: #7ad0ff; white-space: nowrap; }
+.sh-pr svg { width: 13px; height: 13px; fill: #7ad0ff; }
+.panel .sh-btn { flex: none; min-height: 40px; padding: 6px 12px; border: 0; background: var(--hx-pink); color: #fff; font-family: var(--tech); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: transform 140ms var(--ease-out), background-color 150ms ease; }
+.panel .sh-btn:active:not(:disabled) { transform: scale(.96); }
+.panel .sh-btn[aria-disabled="true"], .panel .sh-btn:disabled { background: #5f6f72; color: #c9d3d3; }
+@media (hover: hover) and (pointer: fine) { .panel .sh-btn:hover:not(:disabled):not([aria-disabled="true"]) { background: #f36d8e; } }
+.panel .sh-link { margin-left: auto; min-height: 40px; background: none; border: 0; color: var(--hx-gota-ink); font-family: var(--tech); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-own { font-family: var(--tech); font-size: 13px; color: #071a12; background: var(--hx-mint); padding: 4px 8px; }
+.sh-out { font-family: var(--tech); font-size: 12px; color: #6f9a8a; letter-spacing: .06em; text-transform: uppercase; }
+.sh-lock { opacity: .55; }
+.sh-load { color: #a9cfbf; font-family: var(--tech); }
+.sh-msg { margin: 0; min-height: 1.4em; font-family: var(--tech); font-size: 14px; color: #ff9db2 !important; } .sh-msg.ok { color: var(--hx-lime) !important; } .sh-msg:empty { display: none; }
+
 /* HUD */
 .hud-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
 .brand { display: flex; flex-direction: column; gap: 2px; pointer-events: auto; }
@@ -467,7 +501,10 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       '<div class="card"><div class="swatch" style="background:#5a6170"></div><b>Sebs</b><span>Carga el martillo. ' + P + '</span></div>' +
       '<div class="card"><div class="swatch" style="background:#8fd3ff"></div><b>Kim Atenea</b><span>Poder de agua. No te deja caer: se activa sola.</span></div>' +
       '<div class="card"><div class="swatch" style="background:#ff2338"></div><b>JD RED</b><span>El jefe final. Fuego. Chasquea los dedos.</span></div>' +
-      '</div>' },
+      '</div>' +
+      '<h3 style="margin-top:28px">Los números</h3><div class="rows">' +
+      [['1.2M', 'vistas en Instagram', '90 días'], ['1.4M', 'vistas en un solo TikTok', ''], ['61.3K', 'streams en Spotify', '12 meses · +299%'], ['14.1K', 'oyentes en Spotify', '12 meses · +313%'], ['10.2K', 'seguidores en TikTok', '@estenoesrainn']].map(function (n) { return '<div class="row"><div class="l"><b>' + n[1] + '</b><span>' + n[2] + '</span></div><div class="r big">' + n[0] + '</div></div>'; }).join("") +
+      '</div><p class="note">Datos al 4 nov 2026 · screenshots pendientes</p>' },
     { id: "juego", obj: "Arcade", name: "SALVAME KIM!", html:
       '<h2>SALVAME KIM!</h2><p class="note">Hecho 100% por rainn</p>' +
       '<p>Un juego de batallas por turnos en pixel art. rainn y su clan se enfrentan a <strong>JD RED</strong>, el jefe final, con <strong>Kim Atenea</strong> como poder especial. Al vencerlo se desbloquea el teaser de <strong>Nepo</strong>: el álbum "dañado" por la pelea, sonando como un disco rayado.</p>' +
@@ -492,10 +529,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       '<p>rainn creó 1080: su clan y el equipo con el que hace todo. Los videos, las campañas, la ropa y los eventos salen de ahí, sin agencias de por medio.</p>' +
       '<div class="card"><b>SYS Vintage × 1080</b><span>Colaboración con video. Las camisetas de 1080 se venden en SYS Vintage.</span></div>' +
       '<p><strong>Próximo drop.</strong> ' + P + '</p>' },
-    { id: "numeros", obj: "Monitores", name: "Los números", html:
-      '<h2>Los números</h2><div class="rows">' +
-      [['1.2M', 'vistas en Instagram', '90 días'], ['1.4M', 'vistas en un solo TikTok', ''], ['61.3K', 'streams en Spotify', '12 meses · +299%'], ['14.1K', 'oyentes en Spotify', '12 meses · +313%'], ['10.2K', 'seguidores en TikTok', '@estenoesrainn']].map(function (n) { return '<div class="row"><div class="l"><b>' + n[1] + '</b><span>' + n[2] + '</span></div><div class="r big">' + n[0] + '</div></div>'; }).join("") +
-      '</div><p class="note">Datos al 4 nov 2026 · screenshots pendientes</p>' },
+    { id: "tienda", obj: "Alambique 1080", name: "Tienda", html:
+      '<div class="shop" id="shop"></div><p class="note">Las gotas se ganan con misiones y secretos del escondite. Nada aquí se compra con dinero.</p>' },
     { id: "mood", obj: "Muro del mapa", name: "Manga", html:
       '<h2>El manga de rainn</h2><p>El arco <strong>Nepo</strong>, acto por acto. Lo que está pasando ahora.</p>' +
       '<a class="cta" href="historia/">Leer el manga →</a>' +
@@ -533,7 +568,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var sheet = document.getElementById("sheet"), sheetList = document.getElementById("sheet-list");
   var activeIdx = -1, hoverIdx = -1, focusIdx = -1, fromFocus = false;
   // One line per section: what you get if you go in.
-  var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", numeros: "Los números, en cinco líneas.", mood: "El mundo visual de rainn.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles.", proceso: "Lo que viene y en qué va cada proyecto." };
+  var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", tienda: "Cambia tus gotas por cosas que nadie más tiene.", mood: "El mundo visual de rainn.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles.", proceso: "Lo que viene y en qué va cada proyecto." };
   var focusCard = document.getElementById("focus");
   var touchAim = { x: innerWidth / 2, y: innerHeight / 2 };
 
@@ -1238,15 +1273,11 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
     return { g: st, tick: stageTick };
   }
-  function make_numeros() {
-  /* ---------- surveillance station (the numbers) ---------- */
+  function make_tienda() {
+  /* ---------- ALAMBIQUE 1080: the gotas shop on the mezzanine (Tripo model, from our own reference) ---------- */
   var sta = new THREE.Group();
   function add(m, parent) { m.castShadow = true; m.receiveShadow = true; (parent || sta).add(m); return m; }
-  var chrome = Std({ color: 0xdfe3e8, roughness: .12, metalness: 1 });
   var steel = Std({ color: 0x7a8088, roughness: .32, metalness: .9 });
-  var black = Std({ color: 0x0b0b0d, roughness: .4, metalness: .2 });
-  var rubber = Std({ color: 0x151515, roughness: .85 });
-
   // grated mezzanine floor piece + railing behind
   var grate = canvasTex(128, 128, function (x, w, h) { px(x, "#1a1c1f", 0, 0, w, h); x.fillStyle = "#3a3e44"; for (var i = 0; i < w; i += 8) { x.fillRect(i, 0, 2, h); x.fillRect(0, i, w, 2); } }, {});
   grate.wrapS = grate.wrapT = THREE.RepeatWrapping; grate.repeat.set(6, 4);
@@ -1255,92 +1286,95 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   add(new THREE.Mesh(new THREE.BoxGeometry(3.6, .05, .05), steel)).position.set(0, 1.07, -1.35);
   add(new THREE.Mesh(new THREE.BoxGeometry(3.6, .035, .035), steel)).position.set(0, .6, -1.35);
 
-  // olive military crates
-  var crateTex = canvasTex(256, 256, function (x, w, h) {
-    var r = rnd(17); px(x, "#3f4a2e", 0, 0, w, h);
-    for (var i = 0; i < 900; i++) { x.fillStyle = "rgba(" + (r() > .5 ? "90,100,70" : "20,24,14") + "," + r() * .25 + ")"; x.fillRect(r() * w, r() * h, 1 + r() * 3, 1); }
-    x.strokeStyle = "rgba(15,18,10,.8)"; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12);
-    x.fillStyle = "rgba(225,215,170,.75)"; x.font = "700 26px 'Courier New', monospace"; x.fillText("1080-CMD", 30, 120); x.font = "700 18px 'Courier New', monospace"; x.fillText("LOT 07/23", 30, 150);
-  });
-  var crate = Std({ map: crateTex, roughness: .75, metalness: .1 });
-  var c1 = add(new THREE.Mesh(new THREE.BoxGeometry(2.4, .62, .8), crate)); c1.position.set(0, .37, -.55);
-  [-1.15, 1.15].forEach(function (x) { add(new THREE.Mesh(new THREE.BoxGeometry(.08, .08, .4), steel)).position.set(x, .5, -.55); });
+  // stand-in block until the model arrives (also the fallback if it never loads)
+  var stand = add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.3, .8), Std({ color: 0x1c1d20, roughness: .5, metalness: .6 }))); stand.position.set(0, 1.21, -.4);
 
-  // CRT monitor factory
-  var screens = [];
-  function monitor(x, y, z, ry, w, h, d) {
-    var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; sta.add(g);
-    var shellM = Std({ color: 0x2a2c2f, roughness: .55 });
-    var front = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, .08), shellM), g);
-    var bgeo = new THREE.BoxGeometry(w * .95, h * .92, d), bp = bgeo.attributes.position;
-    for (var i = 0; i < bp.count; i++) if (bp.getZ(i) < 0) { bp.setX(i, bp.getX(i) * .6); bp.setY(i, bp.getY(i) * .65 + .02); }
-    bgeo.computeVertexNormals(); var back = add(new THREE.Mesh(bgeo, shellM), g); back.position.z = -d / 2 - .04;
-    var cv = canvasTex(192, 144, function () {}, { pixel: true });
-    var sgeo = new THREE.PlaneGeometry(w * .8, h * .76, 12, 10), sp = sgeo.attributes.position;
-    for (var k = 0; k < sp.count; k++) { var X = sp.getX(k), Y = sp.getY(k); sp.setZ(k, .03 - (X * X + Y * Y) * .2); }
-    var sc = new THREE.Mesh(sgeo, new THREE.MeshBasicMaterial({ map: cv, toneMapped: false })); sc.position.set(0, .01, .03); g.add(sc);
-    var gl = new THREE.Mesh(sgeo.clone(), new THREE.MeshPhysicalMaterial({ color: 0x061014, roughness: .03, transparent: true, opacity: .14, clearcoat: 1, envMapIntensity: 1.5, depthWrite: false })); gl.position.set(0, .01, .04); g.add(gl);
-    var ledM = new THREE.Mesh(new THREE.CircleGeometry(.01, 8), new THREE.MeshBasicMaterial({ color: 0x3fff7a, toneMapped: false })); ledM.position.set(w / 2 - .06, -h / 2 + .04, .041); g.add(ledM);
-    screens.push(cv); return g;
-  }
-  monitor(-.78, .98, -.5, .18, .72, .56, .5);
-  monitor(0, .98, -.55, 0, .72, .56, .5);
-  monitor(.78, .98, -.5, -.18, .72, .56, .5);
-  monitor(-.38, 1.55, -.6, .08, .62, .48, .42);
-  monitor(.4, 1.55, -.6, -.08, .62, .48, .42);
-  var cyan = new THREE.PointLight(0x2bd6e8, 1.6, 3.2, 2); cyan.position.set(0, 1.2, .5); sta.add(cyan);
-
-  // keyboard, mug, folding chair, cables
-  var kb = add(new THREE.Mesh(new THREE.BoxGeometry(.6, .03, .2), Std({ color: 0x2a2c2f, roughness: .6 }))); kb.position.set(-.1, .695, -.08); kb.rotation.y = .05;
-  for (var r0 = 0; r0 < 4; r0++) for (var k0 = 0; k0 < 12; k0++) { var key = new THREE.Mesh(new THREE.BoxGeometry(.035, .012, .035), Std({ color: 0x3a3d42, roughness: .5 })); key.position.set(-.1 - .26 + k0 * .046, .715, -.08 - .06 + r0 * .042); key.rotation.y = .05; sta.add(key); }
-  var mug = add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .04, .1, 20), Std({ color: 0xe8e4da, roughness: .4 }))); mug.position.set(.62, .73, -.15);
-  var handle = add(new THREE.Mesh(new THREE.TorusGeometry(.03, .008, 8, 16, Math.PI), Std({ color: 0xe8e4da, roughness: .4 }))); handle.position.set(.67, .73, -.15); handle.rotation.z = -Math.PI / 2;
-  var chair = new THREE.Group(); chair.position.set(.25, .06, .75); chair.rotation.y = .4; sta.add(chair);
-  var seatM = Std({ color: 0x20232a, roughness: .5, metalness: .5 });
-  add(new THREE.Mesh(new THREE.BoxGeometry(.42, .03, .4), seatM), chair).position.y = .44;
-  add(new THREE.Mesh(new THREE.BoxGeometry(.42, .32, .03), seatM), chair).position.set(0, .74, .2);
-  [[-.19, -.18, .2], [.19, -.18, .2], [-.19, .2, -.2], [.19, .2, -.2]].forEach(function (l) { var leg = add(new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .62, 8), steel), chair); leg.position.set(l[0], .3, l[1] * .9); leg.rotation.x = l[2]; });
-  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-.6, .95, -.85), new THREE.Vector3(-.9, .5, -.95), new THREE.Vector3(-1.1, .08, -.6), new THREE.Vector3(-1.4, .07, .4), new THREE.Vector3(-1.6, .07, 1.0)]), 40, .015, 6), rubber));
-  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.6, .95, -.85), new THREE.Vector3(.9, .4, -1.0), new THREE.Vector3(1.2, .08, -.7), new THREE.Vector3(1.7, .07, -.9)]), 40, .015, 6), rubber));
-
-  sta.position.set(0, 0, .1);
-
-
-  /* screens: radar + the five numbers */
-  var nums = [["1.2M", "VISTAS IG", "90 DÍAS"], ["1.4M", "VISTAS", "1 TIKTOK"], ["61.3K", "STREAMS", "+299%"], ["14.1K", "OYENTES", "+313%"], ["10.2K", "SEGUIDORES", "TIKTOK"]];
-  var blips = [[.3, .2], [-.4, .5], [.55, -.3], [-.2, -.6]];
-  function drawRadar(x, w, h, t) {
-    px(x, "#021013", 0, 0, w, h); var cx = w / 2, cy = h / 2, R0 = 62;
-    x.strokeStyle = "rgba(43,214,232,.35)"; x.lineWidth = 1;
-    for (var r = 1; r <= 3; r++) { x.beginPath(); x.arc(cx, cy, R0 * r / 3, 0, Math.PI * 2); x.stroke(); }
-    x.beginPath(); x.moveTo(cx - R0, cy); x.lineTo(cx + R0, cy); x.moveTo(cx, cy - R0); x.lineTo(cx, cy + R0); x.stroke();
-    var a = t * 1.6 % (Math.PI * 2);
-    for (var s = 0; s < 18; s++) { x.strokeStyle = "rgba(43,214,232," + (.5 - s * .027) + ")"; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a - s * .05) * R0, cy + Math.sin(a - s * .05) * R0); x.stroke(); }
-    blips.forEach(function (b, i) { var ba = Math.atan2(b[1], b[0]), age = ((a - ba) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); x.fillStyle = i === 0 ? "rgba(255,35,56," + Math.max(.25, 1 - age / 4) + ")" : "rgba(43,214,232," + Math.max(.15, 1 - age / 4) + ")"; x.beginPath(); x.arc(cx + b[0] * R0, cy + b[1] * R0, i === 0 ? 4 : 3, 0, Math.PI * 2); x.fill(); });
-    x.fillStyle = "#2bd6e8"; x.font = "bold 11px monospace"; x.fillText("SCAN · 1080", 8, 14);
-  }
-  function drawNum(x, w, h, t, n, i) {
-    px(x, "#021013", 0, 0, w, h);
-    x.fillStyle = "rgba(43,214,232,.18)"; for (var b = 0; b < 12; b++) { var bh = 10 + Math.abs(Math.sin(b * .9 + i)) * 30 + (b === 11 ? 12 : 0); x.fillRect(10 + b * 14, h - 14 - bh, 9, bh); }
-    x.fillStyle = "#2bd6e8"; x.font = "bold 44px monospace"; x.textAlign = "center"; x.fillText(n[0], w / 2, 66);
-    x.font = "bold 14px monospace"; x.fillText(n[1], w / 2, 88); x.fillStyle = n[2].charAt(0) === "+" ? "#ff4757" : "rgba(43,214,232,.7)"; x.fillText(n[2], w / 2, 106); x.textAlign = "left";
-    if (Math.floor(t * 2 + i) % 2) { x.fillStyle = "#2bd6e8"; x.fillRect(w - 16, 8, 8, 12); }
-  }
-  var lastDraw = -1;
-  function monTick(t) {
-    if (t - lastDraw < .08 && t > 0) return; lastDraw = t;
-    var page = Math.floor(t / 3) % nums.length;
-    screens.forEach(function (cv, i) {
-      var x = cv.userData.ctx, w = 192, h = 144;
-      if (i === 1) drawRadar(x, w, h, t); else { var k = (i + page) % nums.length; drawNum(x, w, h, t, nums[k], i); }
-      for (var y = 0; y < h; y += 3) { x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(0, y, w, 1); }
-      cv.needsUpdate = true;
+  // CRT screen: catalogue in the Hunter palette (canvas, animated)
+  var scr = canvasTex(256, 192, function () {}, { pixel: true });
+  function drawScr(t) {
+    var x = scr.userData.ctx, w = 256, h = 192;
+    px(x, "#7fd8d2", 0, 0, w, h);
+    px(x, "#f4fbfb", 8, 8, 96, 70); px(x, "#9cf0a8", 11, 11, 90, 64);
+    x.fillStyle = "#1f6fd6"; x.beginPath(); x.moveTo(56, 22); x.bezierCurveTo(40, 44, 40, 60, 56, 64); x.bezierCurveTo(72, 60, 72, 44, 56, 22); x.fill();
+    px(x, "#f4fbfb", 112, 8, 136, 70); px(x, "#f7f39a", 115, 11, 130, 64);
+    x.fillStyle = "#e9577a"; x.font = "900 22px sans-serif"; x.textAlign = "center"; x.fillText("ALAMBIQUE", 180, 38); x.font = "900 26px sans-serif"; x.fillText("1080", 180, 66);
+    px(x, "#f4fbfb", 8, 86, 240, 82); px(x, "#24403f", 11, 89, 234, 76);
+    x.textAlign = "left"; x.font = "bold 13px monospace";
+    [["ORACIÓN", "40"], ["WALLPAPER", "25"], ["PASE ÁLBUM", "100"], ["???", "--"]].forEach(function (r, k) {
+      var sel = Math.floor(t * .8) % 3 === k; x.fillStyle = sel ? "#9cff9c" : "rgba(156,255,156,.55)";
+      x.fillText((sel ? "> " : "  ") + r[0], 18, 106 + k * 17); x.fillStyle = "#7ad0ff"; x.fillText(r[1], 214, 106 + k * 17);
     });
-    cyan.intensity = 1.5 + Math.sin(t * 9) * .08;
+    var bg = x.createLinearGradient(0, 0, w, 0); bg.addColorStop(0, "#2b4fc9"); bg.addColorStop(.5, "#3c6cf0"); bg.addColorStop(1, "#2b4fc9"); x.fillStyle = bg; x.fillRect(0, 174, w, 18);
+    x.fillStyle = "#e8f2ff"; x.font = "bold 11px monospace"; x.fillText("TIENDA.EXE", 8, 187); if (Math.floor(t * 2) % 2) x.fillText("_", 84, 187);
+    for (var y = 0; y < h; y += 3) px(x, "rgba(0,0,0,.12)", 0, y, w, 1);
+    scr.needsUpdate = true;
   }
+  drawScr(0);
 
-    return { g: sta, tick: monTick };
+  // glow: blue from the gota tanks, red from the delivery slot
+  var blue = new THREE.PointLight(0x3aa8ff, 1.4, 3.4, 2); blue.position.set(0, 1.5, .5); sta.add(blue);
+  var red = new THREE.PointLight(0xff2338, .5, 1.6, 2); red.position.set(0, .95, .45); sta.add(red);
+
+  // rain from its own cloud into the funnel
+  var RN = 60, rainGeo = new THREE.BufferGeometry(), rp = new Float32Array(RN * 6), rs = [];
+  for (var i = 0; i < RN; i++) rs.push({ x: (Math.random() - .5) * .34, z: (Math.random() - .5) * .22, y: Math.random(), v: .9 + Math.random() * .5 });
+  rainGeo.setAttribute("position", new THREE.BufferAttribute(rp, 3));
+  var rainMat = new THREE.LineBasicMaterial({ color: 0x9fc8ff, transparent: true, opacity: .55, depthWrite: false }); rainMat.userData.live = true;
+  var rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; rain.userData.skipBox = true; rain.visible = false; sta.add(rain);
+  var RAIN = { top: 2.7, bottom: 2.1, x: 0, z: -.2 };   // set from the model once it loads
+  var burst = 0;
+  window.alambiqueDestilar = function () { burst = 1.6; };
+
+  var screenMesh = null;
+  loadGLTF(["alambique/alambique.glb", "alambique/alambique.json"], function (gltf) {
+    var m = gltf.scene, inner = new THREE.Group(); inner.add(m);   // measured before it joins the scene, so the box is in local space
+    m.traverse(function (o) {
+      if (!o.isMesh) return; o.castShadow = !isTouch; o.receiveShadow = true;
+      var mt = o.material; mt.envMapIntensity = 1.3; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(0x2c2c34);
+    });
+    var bb = new THREE.Box3().setFromObject(m), sz = new THREE.Vector3(); bb.getSize(sz);
+    var S = ALQ.h / sz.y; inner.scale.setScalar(S); inner.rotation.y = ALQ.ry;
+    inner.updateMatrixWorld(true); bb.setFromObject(m);
+    inner.position.set(-(bb.min.x + bb.max.x) / 2 + ALQ.dx, -bb.min.y + .06, -(bb.min.z + bb.max.z) / 2 + ALQ.dz); sta.add(inner);
+    stand.visible = false;
+    // live screen over the painted CRT
+    screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(ALQ.sw, ALQ.sh), new THREE.MeshBasicMaterial({ map: scr, toneMapped: false }));
+    screenMesh.position.set(ALQ.sx, ALQ.sy, ALQ.sz); sta.add(screenMesh);
+    // clean title plate over the painted one ("ALAMBIQUE 1080")
+    var sg = canvasTex(512, 120, function (x, w, h) {
+      px(x, "#121316", 0, 0, w, h); x.strokeStyle = "#3a3d42"; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6);
+      [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]].forEach(function (b) { x.fillStyle = "#5a5e64"; x.beginPath(); x.arc(b[0], b[1], 5, 0, 7); x.fill(); });
+      x.fillStyle = "#e6e0d2"; x.font = "700 64px 'Courier New', monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ALAMBIQUE 1080", w / 2, h / 2 + 3);
+      var r = rnd(5); for (var i = 0; i < 500; i++) { x.fillStyle = "rgba(0,0,0," + r() * .35 + ")"; x.fillRect(r() * w, r() * h, 2 + r() * 4, 1 + r() * 2); }
+    });
+    var plate = new THREE.Mesh(new THREE.PlaneGeometry(ALQ.gw, ALQ.gh), Std({ map: sg, roughness: .5, metalness: .4, emissive: 0x222222, emissiveMap: sg }));
+    plate.position.set(ALQ.sx, ALQ.gy, ALQ.gz); sta.add(plate);
+    RAIN.top = ALQ.ry0; RAIN.bottom = ALQ.ry1; RAIN.x = ALQ.rx; RAIN.z = ALQ.rz; rain.visible = true;
+  });
+
+  var lastDraw = -1, lastT = 0;
+  function tick(t) {
+    var dt = Math.min(.05, t - lastT); lastT = t;
+    if (t - lastDraw > .1) { lastDraw = t; drawScr(t); }
+    if (rain.visible) {
+      var span = RAIN.top - RAIN.bottom, k = 0;
+      burst = Math.max(0, burst - dt);
+      rainMat.opacity = .45 + burst * .3;
+      for (var i = 0; i < RN; i++) {
+        var d = rs[i]; d.y -= dt * d.v * (1.6 + burst * 2) / span; if (d.y < 0) d.y += 1;
+        var y = RAIN.bottom + d.y * span, x = RAIN.x + d.x, z = RAIN.z + d.z;
+        rp[k++] = x; rp[k++] = y; rp[k++] = z; rp[k++] = x; rp[k++] = y + .07; rp[k++] = z;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
+    blue.intensity = 1.3 + Math.sin(t * 2.2) * .15 + burst * .8;
+    red.intensity = .45 + (Math.floor(t * 1.5) % 2 ? .1 : 0) + burst * 1.2;
   }
+  sta.position.set(0, 0, .1);
+  return { g: sta, tick: tick };
+  }
+  // placement of the model inside its group (tuned against the GLB)
+  var ALQ = { h: 2.5, ry: -Math.PI / 2, dx: 0, dz: -.35, sw: .33, sh: .27, sx: 0, sy: .95, sz: .2, ry0: 2.2, ry1: 1.95, rx: 0, rz: -.05, gw: .64, gh: .15, gy: 1.685, gz: .2 };
   function make_contacto() {
   /* ---------- field radio (contact) ---------- */
   var rd = new THREE.Group();
@@ -1620,7 +1654,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       g.add(at(box(.6, .5, .25, M(0x0b0b0b)), 2.65, 1.6, .1));
       return g;
     },
-    numeros: function () { var m = make_numeros(); ticks.push(m.tick); return m.g; },
+    tienda: function () { var m = make_tienda(); ticks.push(m.tick); return m.g; },
     mood: function () { var m = make_mood(); ticks.push(m.tick); return m.g; },
     colabs: function () { var m = make_colabs(); ticks.push(m.tick); return m.g; },
     contacto: function () { var m = make_contacto(); ticks.push(m.tick); return m.g; },
@@ -1629,9 +1663,9 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   var LAYOUT = {
     bio: [8.6, 6.2], juego: [-7.2, -6.4], musica: [-10.4, -.6], videos: [-9.2, 5.6], shows: [-3.6, 9.6], "1080": [3.4, 9.8],
-    numeros: [1, -14.2, 4.38], mood: [-13.6, -9.4], colabs: [10.4, -5.4], contacto: [11, .6], proceso: [5.4, -8.8]
+    tienda: [1, -14.2, 4.38], mood: [-13.6, -9.4], colabs: [10.4, -5.4], contacto: [11, .6], proceso: [5.4, -8.8]
   };
-  var VIEW = { bio: [4.4, 2.2, 1.4], juego: [4.8, 2.6, 1.8], musica: [4.4, 2.0, 1.2], videos: [5.4, 2.4, 1.4], shows: [7.2, 3.2, 1.3], "1080": [5.6, 3, 2], numeros: [5.6, 2.4, 1.2], mood: [6.4, 2.6, 1.9], colabs: [5.2, 2.4, 1.5], contacto: [4.2, 2.0, 1.0], proceso: [5.8, 2.6, 1.2] };
+  var VIEW = { bio: [4.4, 2.2, 1.4], juego: [4.8, 2.6, 1.8], musica: [4.4, 2.0, 1.2], videos: [5.4, 2.4, 1.4], shows: [7.2, 3.2, 1.3], "1080": [5.6, 3, 2], tienda: [4.4, 2.2, 1.5], mood: [6.4, 2.6, 1.9], colabs: [5.2, 2.4, 1.5], contacto: [4.2, 2.0, 1.0], proceso: [5.8, 2.6, 1.2] };
 
   var LAMP = 15, SHADOW_IDS = ["juego", "musica", "shows", "videos"], beamMat;
   function buildObjects() {
@@ -1639,7 +1673,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     SECTIONS.forEach(function (s, i) {
       var g = B[s.id](), p = LAYOUT[s.id], y = p[2] || 0;
       g.position.set(p[0], y, p[1]);
-      var face = s.id === "numeros" ? 0 : Math.atan2(-p[0], -p[1]);
+      var face = s.id === "tienda" ? 0 : Math.atan2(-p[0], -p[1]);
       g.rotation.y = face;
       scene.add(g);
       g.updateMatrixWorld(true); var bb = new THREE.Box3(), size = new THREE.Vector3(), ctr = new THREE.Vector3();
@@ -2120,6 +2154,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     activeIdx = i; hideLock(); sfx("open"); updateMusic();
     panelEb.textContent = s.obj + " · " + s.name;
     panelBody.innerHTML = s.html;
+    if (s.id === "tienda" && window.renderShop) window.renderShop(panelBody);
     menu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("hot", +b.dataset.i === i); });
     document.body.classList.add("panel-open"); camShift.target = narrowView() ? .28 : 0;
     panel.setAttribute("aria-hidden", "false");
@@ -2481,6 +2516,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 })();
 </script>
 <script src="parts/gotas.js"></script>
+<script src="parts/tienda.js"></script>
 
 </body>
 </html>
