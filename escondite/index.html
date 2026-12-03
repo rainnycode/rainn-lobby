@@ -410,8 +410,10 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       '<h2>Los números</h2><div class="rows">' +
       [['1.2M', 'vistas en Instagram', '90 días'], ['1.4M', 'vistas en un solo TikTok', ''], ['61.3K', 'streams en Spotify', '12 meses · +299%'], ['14.1K', 'oyentes en Spotify', '12 meses · +313%'], ['10.2K', 'seguidores en TikTok', '@estenoesrainn']].map(function (n) { return '<div class="row"><div class="l"><b>' + n[1] + '</b><span>' + n[2] + '</span></div><div class="r big">' + n[0] + '</div></div>'; }).join("") +
       '</div><p class="note">Datos al 4 nov 2026 · screenshots pendientes</p>' },
-    { id: "mood", obj: "Muro del mapa", name: "Moodboard", html:
-      '<h2>Moodboard</h2><p>Lo que inspira el universo.</p>' +
+    { id: "mood", obj: "Muro del mapa", name: "Modo historia", html:
+      '<h2>Modo historia</h2><p>Dos eras, en orden: <strong>Bounty Hunter</strong>, la era que ya terminó, y <strong>Nepo</strong>, lo que está pasando ahora.</p>' +
+      '<a class="cta" href="historia/">Entrar al modo historia →</a>' +
+      '<h3 style="margin-top:28px">Moodboard</h3><p>Lo que inspira el universo.</p>' +
       '<div class="grid3">' + new Array(9).join(".").split(".").map(function () { return '<div class="slot sq">imagen</div>'; }).join("") + '</div>' +
       '<p class="note">Imágenes pendientes</p>' },
     { id: "colabs", obj: "Expedientes", name: "Colaboraciones", html:
@@ -604,7 +606,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function loadRainn(parent) {
     if (!THREE.GLTFLoader) return;
     // .glb on the real site; .json (same model, embedded) where .glb files are not served.
-    var urls = ["rainn/rainn-v3.glb", "rainn/rainn-v3.json", "rainn/rainn-hd.glb", "rainn/rainn-hd.json", "rainn/rainn-orando-final.glb", "rainn/rainn-orando-final.json"];
+    // la original (22 nov): cabeza agachada, cara en sombra. Rubén la prefiere a la HD y la v3.
+    var urls = ["rainn/rainn-orando-final.glb", "rainn/rainn-orando-final.json"];
     loadGLTF(urls, onModel);
     function onModel(gltf) {
       parent.children.forEach(function (c) { if (c.userData.block) c.visible = false; });
