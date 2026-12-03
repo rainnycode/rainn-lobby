@@ -257,6 +257,26 @@ body.touch #intro .demo { display: none; }
 .sh-load { color: #a9cfbf; font-family: var(--tech); }
 .sh-msg { margin: 0; min-height: 1.4em; font-family: var(--tech); font-size: 14px; color: #ff9db2 !important; } .sh-msg.ok { color: var(--hx-lime) !important; } .sh-msg:empty { display: none; }
 
+/* tienda a pantalla completa: la pantalla del alambique toma todo */
+body.shop-open .panel { left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; border: 0; transform: scale(.96); opacity: 0; pointer-events: none;
+  background: linear-gradient(rgba(127,216,210,.05) 1px, transparent 1px) 0 0 / 26px 26px, linear-gradient(90deg, rgba(127,216,210,.05) 1px, transparent 1px) 0 0 / 26px 26px, radial-gradient(ellipse at 50% 30%, rgba(16,44,46,.97), rgba(5,10,12,.98) 75%);
+  transition: opacity 260ms ease, transform 320ms var(--ease-out); }
+body.shop-open .panel.open { transform: none; opacity: 1; pointer-events: auto; }
+body.shop-open .panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px); }
+body.shop-open .panel-head { box-sizing: border-box; max-width: 1040px; width: 100%; margin: 0 auto; border-bottom: 0; padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 6px; }
+body.shop-open .panel-body { box-sizing: border-box; max-width: 1040px; width: 100%; margin: 0 auto; }
+@media (min-width: 900px) {
+  body.shop-open .shop { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-rows: auto 1fr; gap: 16px; align-items: start; }
+  body.shop-open .sh-title { grid-column: 1; grid-row: 1; }
+  body.shop-open .sh-bal { grid-column: 1; grid-row: 2; }
+  body.shop-open .sh-cat { grid-column: 2; grid-row: 1 / span 2; }
+  body.shop-open .sh-msg { grid-column: 1 / -1; }
+  body.shop-open .sh-title .sh-in { padding: 34px 14px 26px; }
+  body.shop-open .sh-title b { font-size: 46px; } body.shop-open .sh-title b.n { font-size: 66px; }
+  body.shop-open .sh-cat li { padding: 18px 0; }
+}
+body.shop-open .hud-bottom, body.shop-open #minimap, body.shop-open .map-wrap { opacity: 0; pointer-events: none; }
+
 /* HUD */
 .hud-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
 .brand { display: flex; flex-direction: column; gap: 2px; pointer-events: auto; }
@@ -1289,7 +1309,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   add(new THREE.Mesh(new THREE.BoxGeometry(3.6, .035, .035), steel)).position.set(0, .6, -1.35);
 
   // stand-in block until the model arrives (also the fallback if it never loads)
-  var stand = add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.3, .8), Std({ color: 0x1c1d20, roughness: .5, metalness: .6 }))); stand.position.set(0, 1.21, -.4);
+  var mach = new THREE.Group(); sta.add(mach);   // everything that shakes when you enter
+  var stand = add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.3, .8), Std({ color: 0x1c1d20, roughness: .5, metalness: .6 })), mach); stand.position.set(0, 1.21, -.4);
 
   // CRT screen: catalogue in the Hunter palette (canvas, animated)
   var scr = canvasTex(256, 192, function () {}, { pixel: true });
@@ -1326,10 +1347,13 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   for (var i = 0; i < RN; i++) rs.push({ x: (Math.random() - .5) * .34, z: (Math.random() - .5) * .22, y: Math.random(), v: .9 + Math.random() * .5 });
   rainGeo.setAttribute("position", new THREE.BufferAttribute(rp, 3));
   var rainMat = new THREE.LineBasicMaterial({ color: 0x9fc8ff, transparent: true, opacity: .55, depthWrite: false }); rainMat.userData.live = true;
-  var rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; rain.userData.skipBox = true; rain.visible = false; sta.add(rain);
+  var rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; rain.userData.skipBox = true; rain.visible = false; mach.add(rain);
   var RAIN = { top: 2.7, bottom: 2.1, x: 0, z: -.2 };   // set from the model once it loads
   var burst = 0;
-  window.alambiqueDestilar = function () { burst = 1.6; };
+  var shake = 0;
+  window.alambiqueDestilar = function () { burst = 1.6; shake = Math.max(shake, .6); if (window.escMachine) window.escMachine.start(.6); };
+  // entering the shop: it wakes up, rattles and pours
+  window.alambiqueEnter = function () { shake = 1.6; burst = 1.4; if (window.escMachine) window.escMachine.wake(); };
 
   var screenMesh = null;
   loadGLTF(["alambique/alambique.glb", "alambique/alambique.json"], function (gltf) {
@@ -1341,11 +1365,11 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     var bb = new THREE.Box3().setFromObject(m), sz = new THREE.Vector3(); bb.getSize(sz);
     var S = ALQ.h / sz.y; inner.scale.setScalar(S); inner.rotation.y = ALQ.ry;
     inner.updateMatrixWorld(true); bb.setFromObject(m);
-    inner.position.set(-(bb.min.x + bb.max.x) / 2 + ALQ.dx, -bb.min.y + .06, -(bb.min.z + bb.max.z) / 2 + ALQ.dz); sta.add(inner);
+    inner.position.set(-(bb.min.x + bb.max.x) / 2 + ALQ.dx, -bb.min.y + .06, -(bb.min.z + bb.max.z) / 2 + ALQ.dz); mach.add(inner);
     stand.visible = false;
     // live screen over the painted CRT
     screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(ALQ.sw, ALQ.sh), new THREE.MeshBasicMaterial({ map: scr, toneMapped: false }));
-    screenMesh.position.set(ALQ.sx, ALQ.sy, ALQ.sz); sta.add(screenMesh);
+    screenMesh.position.set(ALQ.sx, ALQ.sy, ALQ.sz); mach.add(screenMesh);
     // title plate: dark steel frame, "ALAMBIQUE" small and spaced, "1080" big in glowing gota blue (feeds the bloom)
     var sg = canvasTex(640, 200, function () {}, {});
     function drawPlate() {
@@ -1368,7 +1392,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     drawPlate();
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("italic 900 104px 'Exo 2'"), document.fonts.load("30px 'Share Tech Mono'")]).then(drawPlate, function () {});
     var plate = new THREE.Mesh(new THREE.PlaneGeometry(ALQ.gw, ALQ.gw * 200 / 640), new THREE.MeshBasicMaterial({ map: sg, toneMapped: false }));
-    plate.position.set(ALQ.sx, ALQ.gy, ALQ.gz); sta.add(plate);
+    plate.position.set(ALQ.sx, ALQ.gy, ALQ.gz); mach.add(plate);
     var plateGlow = new THREE.PointLight(0x3aa8ff, .9, 1.4, 2); plateGlow.position.set(ALQ.sx, ALQ.gy, ALQ.gz + .25); sta.add(plateGlow);
     RAIN.top = ALQ.ry0; RAIN.bottom = ALQ.ry1; RAIN.x = ALQ.rx; RAIN.z = ALQ.rz; rain.visible = true;
   });
@@ -1388,6 +1412,11 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       }
       rainGeo.attributes.position.needsUpdate = true;
     }
+    if (shake > 0) {
+      shake = Math.max(0, shake - dt); var k2 = Math.min(1, shake) * Math.min(1, shake * 2);
+      mach.position.set(Math.sin(t * 57) * .014 * k2, Math.abs(Math.sin(t * 23)) * .02 * k2, Math.cos(t * 49) * .01 * k2);
+      mach.rotation.z = Math.sin(t * 41) * .012 * k2; mach.rotation.x = Math.sin(t * 33) * .006 * k2;
+    } else if (mach.position.x || mach.position.y) { mach.position.set(0, 0, 0); mach.rotation.set(0, 0, 0); }
     blue.intensity = 1.3 + Math.sin(t * 2.2) * .15 + burst * .8;
     red.intensity = .45 + (Math.floor(t * 1.5) % 2 ? .1 : 0) + burst * 1.2;
   }
@@ -1979,7 +2008,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     updateMusic();
   }
   // Music per section: the arcade plays its song and the rain steps back.
-  var MUSIC = { juego: "audio/arcade.mp3" }, music = { el: null, id: null, gain: null };
+  var MUSIC = { juego: "audio/arcade.mp3", tienda: "alambique/musica.mp3" }, music = { el: null, id: null, gain: null };
   function updateMusic() {
     var id = activeIdx >= 0 && activeIdx !== RAINN && SECTIONS[activeIdx] ? SECTIONS[activeIdx].id : null;
     var want = id && MUSIC[id] ? id : null;
@@ -2002,6 +2031,74 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     var g = ctx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.55 + Math.random() * .3, t0 + .12); g.gain.exponentialRampToValueAtTime(.001, t0 + 3.8);
     src.connect(lp); lp.connect(g); g.connect(audio.master); src.start(t0); src.stop(t0 + 4);
   }
+  // ALAMBIQUE 1080: machine sounds, synthesized (wake-up clunk + steam + bubbles, and a hum while you are in the shop)
+  var mach = { hum: null };
+  function machBubbles(ctx, out, t0, n, spread) {
+    for (var i = 0; i < n; i++) {
+      var tt = t0 + Math.random() * spread, o = ctx.createOscillator(), g = ctx.createGain(), f = 380 + Math.random() * 700;
+      o.type = "sine"; o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * 1.9, tt + .07);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.05 + Math.random() * .05, tt + .008); g.gain.exponentialRampToValueAtTime(.001, tt + .09);
+      o.connect(g); g.connect(out); o.start(tt); o.stop(tt + .1);
+    }
+  }
+  var machBuf = null, machLoading = false;
+  function machFile(cb) {   // alambique/arranque.mp3 (generated wake-up sound); falls back to the synthesized one
+    if (machBuf) return cb(machBuf); if (machLoading || !window.fetch) return cb(null); machLoading = true;
+    fetch("alambique/arranque.mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (res, rej) { audio.ctx.decodeAudioData(ab, res, rej); }); })
+      .then(function (b) { machBuf = b; cb(b); }, function () { cb(null); });
+  }
+  window.escMachine = {
+    wake: function () {
+      if (!audio.ctx || !audio.on) return;
+      machFile(function (b) {
+        if (!b) return window.escMachine.start(1);
+        var ctx = audio.ctx, src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 1.8; src.buffer = b; src.connect(g); g.connect(audio.master); src.start();
+        machBubbles(ctx, g, ctx.currentTime + .4, 10, 1.6);
+      });
+    },
+    start: function (amt) {
+      if (!audio.ctx || !audio.on) return; amt = amt || 1;
+      var ctx = audio.ctx, t = ctx.currentTime, out = ctx.createGain(); out.gain.value = 1.4 * amt; out.connect(audio.master);
+      // heavy clunk
+      var nb = ctx.createBufferSource(); nb.buffer = noiseBuffer(ctx, .6, true); var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 220;
+      var g = ctx.createGain(); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); nb.connect(lp); lp.connect(g); g.connect(out); nb.start(t);
+      var k = ctx.createOscillator(); k.type = "triangle"; k.frequency.setValueAtTime(95, t); k.frequency.exponentialRampToValueAtTime(40, t + .25);
+      var kg = ctx.createGain(); kg.gain.setValueAtTime(.5, t); kg.gain.exponentialRampToValueAtTime(.001, t + .3); k.connect(kg); kg.connect(out); k.start(t); k.stop(t + .32);
+      // motor spinning up + rattle
+      var m = ctx.createOscillator(); m.type = "sawtooth"; m.frequency.setValueAtTime(28, t + .1); m.frequency.exponentialRampToValueAtTime(72, t + 1.1);
+      var ml = ctx.createBiquadFilter(); ml.type = "lowpass"; ml.frequency.value = 380; var mg = ctx.createGain();
+      mg.gain.setValueAtTime(0, t + .1); mg.gain.linearRampToValueAtTime(.16, t + .5); mg.gain.linearRampToValueAtTime(0, t + 1.6);
+      var rat = ctx.createOscillator(), rg = ctx.createGain(); rat.frequency.value = 23; rg.gain.value = .5; rat.connect(rg); rg.connect(mg.gain);
+      m.connect(ml); ml.connect(mg); mg.connect(out); m.start(t + .1); m.stop(t + 1.7); rat.start(t); rat.stop(t + 1.7);
+      // steam release
+      var st = ctx.createBufferSource(); st.buffer = noiseBuffer(ctx, 1.6); var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2400;
+      var sg2 = ctx.createGain(); sg2.gain.setValueAtTime(0, t + .5); sg2.gain.linearRampToValueAtTime(.22, t + .62); sg2.gain.exponentialRampToValueAtTime(.001, t + 1.8);
+      st.connect(hp); hp.connect(sg2); sg2.connect(out); st.start(t + .5);
+      // ding of the delivery slot
+      var d = ctx.createOscillator(), dg = ctx.createGain(); d.type = "sine"; d.frequency.value = 1568;
+      dg.gain.setValueAtTime(0, t + 1.25); dg.gain.linearRampToValueAtTime(.12, t + 1.26); dg.gain.exponentialRampToValueAtTime(.001, t + 2.3); d.connect(dg); dg.connect(out); d.start(t + 1.25); d.stop(t + 2.4);
+      machBubbles(ctx, out, t + .3, 22, 1.6);
+    },
+    hum: function (on) {
+      if (!audio.ctx) return; var ctx = audio.ctx, t = ctx.currentTime;
+      if (on && !mach.hum && audio.on) {
+        var out = ctx.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 1.5); out.connect(audio.master);
+        var o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = 55; var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 160;
+        var g = ctx.createGain(); g.gain.value = .07; o.connect(lp); lp.connect(g); g.connect(out); o.start();
+        var o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = 110.6; var g2 = ctx.createGain(); g2.gain.value = .03; o2.connect(g2); g2.connect(out); o2.start();
+        var timer = setInterval(function () { if (!audio.on) return; var tt = ctx.currentTime; machBubbles(ctx, out, tt, 2 + Math.floor(Math.random() * 4), 1.2);
+          if (Math.random() < .18) { var s2 = ctx.createBufferSource(); s2.buffer = noiseBuffer(ctx, .9); var h2 = ctx.createBiquadFilter(); h2.type = "highpass"; h2.frequency.value = 3000; var gg = ctx.createGain();
+            gg.gain.setValueAtTime(0, tt); gg.gain.linearRampToValueAtTime(.05, tt + .1); gg.gain.exponentialRampToValueAtTime(.001, tt + .85); s2.connect(h2); h2.connect(gg); gg.connect(out); s2.start(tt); } }, 1300);
+        mach.hum = { out: out, osc: [o, o2], timer: timer };
+      } else if (!on && mach.hum) {
+        var h = mach.hum; mach.hum = null; clearInterval(h.timer);
+        h.out.gain.cancelScheduledValues(t); h.out.gain.setValueAtTime(h.out.gain.value, t); h.out.gain.linearRampToValueAtTime(0, t + .8);
+        setTimeout(function () { h.osc.forEach(function (o) { try { o.stop(); } catch (e) {} }); h.out.disconnect(); }, 1000);
+      }
+    }
+  };
+
   // Subtle UI sounds, synthesized; they follow the master volume and the mute button.
   var sfxLast = {};
   window.escSfx = function (k) { sfx(k); };
@@ -2175,19 +2272,23 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     activeIdx = i; hideLock(); sfx("open"); updateMusic();
     panelEb.textContent = s.obj + " · " + s.name;
     panelBody.innerHTML = s.html;
-    if (s.id === "tienda" && window.renderShop) window.renderShop(panelBody);
+    var isShop = s.id === "tienda";
+    document.body.classList.toggle("shop-open", isShop);
+    if (isShop) { if (window.renderShop) window.renderShop(panelBody); if (window.alambiqueEnter) window.alambiqueEnter(); window.escMachine.hum(true); }
     menu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("hot", +b.dataset.i === i); });
     document.body.classList.add("panel-open"); camShift.target = narrowView() ? .28 : 0;
     panel.setAttribute("aria-hidden", "false");
     var reveal = function () { panel.classList.add("open"); panelBody.scrollTop = 0; if (!isTouch) setTimeout(function () { document.getElementById("back").focus({ preventScroll: true }); }, 50); };
-    if (gl) { objects.forEach(function (o, k) { o.light.intensity = k === i ? LAMP * 1.4 : LAMP * .45; }); startTween(viewFor(i), 1.1, reveal); setTimeout(reveal, 450); } else reveal();
+    // the shop waits for the machine to wake up before taking the whole screen
+    if (gl) { objects.forEach(function (o, k) { o.light.intensity = k === i ? LAMP * 1.4 : LAMP * .45; }); startTween(viewFor(i), 1.1, isShop ? null : reveal); setTimeout(reveal, isShop ? 1700 : 450); } else reveal();
     hideHint(); lastAction = performance.now();
   }
   function closeSection() {
     if (activeIdx < 0) return;
     sfx("back");
+    document.body.classList.remove("shop-open"); window.escMachine.hum(false);
     if (fromFocus) { var back = activeIdx; fromFocus = false; panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("panel-open"); menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); }); focusSection(back); return; }
-    activeIdx = -1; camShift.target = 0; updateMusic();
+    activeIdx = -1; camShift.target = 0; updateMusic(); document.body.classList.remove("shop-open"); window.escMachine.hum(false);
     panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("panel-open");
     menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); });
