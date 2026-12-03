@@ -105,6 +105,11 @@ Intentos en Higgsfield (todo en su cuenta):
 - **Modelos IA comprimidos con gltfpack** (`-c -vpf -kn -km -ke`: meshopt, posiciones en float para que los shaders de respiración sigan igual): 13 MB → 6 MB. Necesitan `MeshoptDecoder` (`vendor/meshopt_decoder.js`; jsDelivr `meshoptimizer@0.22.0` en el fragmento). Para modelos nuevos: `npx gltfpack@0.22.0 -i in.glb -o out.glb -c -vpf -kn -km -ke` y luego el .json embebido.
 - Depuración: abrir con `?debug` → `window.__esc` (renderer, scene, `Q`, `setQ(n)`, `merge`).
 
+## Diciembre (Claude Code)
+- **rainn:** volvió el modelo **original** (`rainn/rainn-orando-final.glb`, 22 nov, cabeza agachada). Rubén: la cara de la HD y la v3 "se ve muy fea". No volver a v3/HD sin que lo pida.
+- **Modo historia:** `escondite/historia/index.html` (página aparte, link `historia/`). Entrada: el muro del mapa (sección "Modo historia", con el moodboard debajo). Dos eras: **Era I · Bounty Hunter** (pasada, se tiene que entender que terminó: sepia, "ARCHIVO", "Fin de la era") con capítulos 1 Primer día de trabajo · 2 Get ready with me · 3 No soy runner · 4 Trabajando con Pash · 5 KingPin · 6 Robbed my heart; **Era II · Nepo** (ahora): Acto 1 Casi te da · Acto 2 Aún nos siguen apuntando · Acto 3 ??? (bloqueado). Contenido en el arreglo `ERAS` (video = link embed de YouTube, desc). Pendiente: videos y descripciones de Rubén (tiene el video de "Casi te da").
+- Ideas aprobadas para después: compartir a la story estilo Spotify Wrapped (tarjeta vertical + menú de compartir del celular; gotas grandes cuando alguien entra por su link), y un segundo juego además de KIM (falta saber cuál).
+
 ## Próximo: sistema de "gotas" (moneda del juego) — idea aprobada por Rubén
 - Moneda: **gotas**. Se ganan con misiones/easter eggs: Diego ("perdí mi teléfono, necesito saber si Sebs está bien" → encontrar el teléfono → +30), pasar SALVAME KIM! (+50), escuchar las oraciones, objetos escondidos.
 - **Tienda:** reemplaza los 5 monitores de "Los números" en el mezzanine (a Rubén no le gusta esa sección ahí). Estilo inspirado en una máquina de mejoras retro de videojuego (ref. Pack-a-Punch de CoD) pero **diseño y nombre propios**, no copia.
