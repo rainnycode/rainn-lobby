@@ -37,6 +37,8 @@ html, body { height: 100%; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; overflow: hidden; }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 body.desktop #scene { cursor: none; }
+/* when the red mira hides (zoom / open section) the normal cursor comes back */
+body.desktop.panel-open #scene, body.desktop.focus #scene { cursor: default; }
 body.desktop.panel-open #scene { cursor: default; }
 
 /* crosshair */
