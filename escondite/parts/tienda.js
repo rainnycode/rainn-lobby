@@ -10,7 +10,7 @@
     var box = root.querySelector("#shop"); if (!box) return;
     var G = window.Gotas;
     box.innerHTML =
-      '<div class="sh-win sh-title"><div class="sh-bar">ALAMBIQUE_1080.EXE<i></i></div><div class="sh-in"><b>ALAMBIQUE</b><b class="n">1080</b><span>La lluvia entra. Algo sale.</span></div></div>' +
+      '<div class="sh-win sh-title"><div class="sh-bar">ALAMBIQUE_1080.EXE<i></i></div><div class="sh-in"><img src="alambique/titulo.jpg" alt="Alambique 1080" width="1200" height="672"><span>La lluvia entra. Algo sale.</span></div></div>' +
       '<div class="sh-win sh-bal"><div class="sh-bar">TUS GOTAS<i></i></div><div class="sh-in" id="sh-bal"></div></div>' +
       '<div class="sh-win sh-cat"><div class="sh-bar">CATÁLOGO<i></i></div><ul class="sh-in" id="sh-list"><li class="sh-load">Cargando…</li></ul></div>' +
       '<p class="sh-msg" id="sh-msg" role="status"></p>';

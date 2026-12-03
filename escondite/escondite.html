@@ -222,6 +222,7 @@ body.touch #intro .demo { display: none; }
 .sh-bar i::after { content: "\25A1\25A1"; font-style: normal; letter-spacing: 3px; opacity: .8; }
 .sh-in { padding: 14px; }
 .sh-title .sh-in { background: var(--hx-yel); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 14px 14px; }
+.sh-title img { display: block; width: 100%; height: auto; max-width: 520px; margin: -6px auto 0; }
 .sh-title b { font-family: var(--pop); font-weight: 400; font-size: 32px; line-height: 1; color: var(--hx-pink); }
 .sh-title b.n { font-size: 44px; }
 .sh-title span { margin-top: 8px; font-family: var(--tech); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; background: #fff; padding: 2px 8px; color: #556; }
@@ -263,7 +264,7 @@ body.shop-open .panel-body { box-sizing: border-box; max-width: 1040px; width: 1
   body.shop-open .sh-bal { grid-column: 1; grid-row: 2; }
   body.shop-open .sh-cat { grid-column: 2; grid-row: 1 / span 2; }
   body.shop-open .sh-msg { grid-column: 1 / -1; }
-  body.shop-open .sh-title .sh-in { padding: 34px 14px 26px; }
+  body.shop-open .sh-title .sh-in { padding: 14px 14px 22px; }
   body.shop-open .sh-title b { font-size: 46px; } body.shop-open .sh-title b.n { font-size: 66px; }
   body.shop-open .sh-cat li { padding: 18px 0; }
 }
@@ -1385,7 +1386,14 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("italic 900 104px 'Exo 2'"), document.fonts.load("30px 'Share Tech Mono'")]).then(drawPlate, function () {});
     var plate = new THREE.Mesh(new THREE.PlaneGeometry(ALQ.gw, ALQ.gw * 200 / 640), new THREE.MeshBasicMaterial({ map: sg, toneMapped: false }));
     plate.position.set(ALQ.sx, ALQ.gy, ALQ.gz); mach.add(plate);
-    var plateGlow = new THREE.PointLight(0x3aa8ff, .9, 1.4, 2); plateGlow.position.set(ALQ.sx, ALQ.gy, ALQ.gz + .25); sta.add(plateGlow);
+    // the approved 50s enamel sign (same art as the shop title) replaces the drawn plate once it loads
+    new THREE.TextureLoader().load("alambique/letrero.webp", function (tx) {
+      tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+      var W = ALQ.lw, H = W * tx.image.height / tx.image.width;
+      var sign = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .4, roughness: .32, metalness: .15, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .22 }));
+      sign.position.set(ALQ.sx, ALQ.ly, ALQ.gz + .01); sign.castShadow = false; mach.add(sign); plate.visible = false;
+    });
+    var plateGlow = new THREE.PointLight(0xffe6c4, .8, 1.4, 2); plateGlow.position.set(ALQ.sx, ALQ.gy + .05, ALQ.gz + .3); sta.add(plateGlow);
     RAIN.top = ALQ.ry0; RAIN.bottom = ALQ.ry1; RAIN.x = ALQ.rx; RAIN.z = ALQ.rz; rain.visible = true;
   });
 
@@ -1416,7 +1424,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   return { g: sta, tick: tick };
   }
   // placement of the model inside its group (tuned against the GLB)
-  var ALQ = { h: 2.5, ry: -Math.PI / 2, dx: 0, dz: -.35, sw: .33, sh: .27, sx: 0, sy: .95, sz: .2, ry0: 2.2, ry1: 1.95, rx: 0, rz: -.05, gw: .7, gh: .22, gy: 1.7, gz: .21 };
+  var ALQ = { h: 2.5, ry: -Math.PI / 2, dx: 0, dz: -.35, sw: .33, sh: .27, sx: 0, sy: .95, sz: .2, ry0: 2.2, ry1: 1.95, rx: 0, rz: -.05, gw: .7, gh: .22, gy: 1.7, gz: .21, lw: .62, ly: 1.74 };
   function make_contacto() {
   /* ---------- field radio (contact) ---------- */
   var rd = new THREE.Group();
