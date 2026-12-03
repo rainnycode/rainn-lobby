@@ -7,7 +7,7 @@
 <meta name="description" content="El manga de rainn: el arco Nepo, acto por acto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Retro-futurista: todo lo "tecnológico" se ve como una pantalla vieja de expedientes —
    ventanas con barra de título, cuadrícula de plano, neón suave, líneas de CRT. */
@@ -18,7 +18,7 @@
   --txt: #d7f6ff; --muted: #8fb3bf; --dim: #4e6c76;
   --old: #c8b893;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --dot: "Doto", "Share Tech Mono", monospace; --tech: "Share Tech Mono", ui-monospace, monospace; --body: "Inter", system-ui, sans-serif;
+  --dot: "Exo 2", "Inter", sans-serif; --tech: "Share Tech Mono", ui-monospace, monospace; --body: "Inter", system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; }
 .live { display: inline-flex; align-items: center; gap: 7px; color: #071a12; background: var(--mint); padding: 3px 8px; }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: #071a12; animation: blink 1.4s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
-h1 { margin: 10px 0 10px; font-family: var(--dot); font-weight: 900; font-size: clamp(76px, 15vw, 190px); line-height: .9; letter-spacing: .02em; color: #fff; text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 28px rgba(255,35,56,.55); }
+h1 { margin: 10px 0 10px; font-family: var(--dot); font-style: italic; font-weight: 900; font-size: clamp(76px, 15vw, 190px); line-height: .9; letter-spacing: -.01em; color: #fff; text-shadow: 0 0 6px rgba(255,255,255,.55), 0 0 28px rgba(255,35,56,.55); }
 .hero p { margin: 0; max-width: 440px; color: var(--muted); font-size: 16px; }
 .target { position: relative; aspect-ratio: 1; width: 100%; }
 .target svg { width: 100%; height: 100%; display: block; }
@@ -82,7 +82,7 @@ h1 { margin: 10px 0 10px; font-family: var(--dot); font-weight: 900; font-size: 
 .act .shot { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; background:
     linear-gradient(color-mix(in srgb, var(--c) 10%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
     linear-gradient(90deg, color-mix(in srgb, var(--c) 10%, transparent) 1px, transparent 1px) 0 0 / 16px 16px, #04100f; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
-.act .shot b { font-family: var(--dot); font-weight: 900; font-size: 88px; line-height: 1; color: var(--c); text-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+.act .shot b { font-family: var(--dot); font-style: italic; font-weight: 900; font-size: 88px; line-height: 1; color: var(--c); text-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
 .act .info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
 .act .k { font-family: var(--tech); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
 .act .t { font-family: var(--body); font-weight: 600; font-size: 20px; line-height: 1.2; color: #fff; }
@@ -111,7 +111,7 @@ h1 { margin: 10px 0 10px; font-family: var(--dot); font-weight: 900; font-size: 
 #sheet .body { display: flex; flex-direction: column; gap: 14px; }
 .close { min-height: 28px; padding: 2px 10px; border: 1px solid currentColor; background: none; cursor: pointer; font-family: var(--tech); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: inherit; transition: transform 140ms var(--ease-out); }
 .close:active { transform: scale(.96); }
-#sheet h3 { margin: 0; font-family: var(--dot); font-weight: 900; font-size: 40px; line-height: 1; color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--cyan)) 60%, transparent); }
+#sheet h3 { margin: 0; font-family: var(--dot); font-style: italic; font-weight: 900; font-size: 40px; line-height: 1; color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--cyan)) 60%, transparent); }
 #sheet .video { aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px dashed color-mix(in srgb, var(--c, var(--cyan)) 50%, transparent); color: var(--muted); font-family: var(--tech); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; background: #030b0d; }
 #sheet p { margin: 0; color: var(--txt); font-size: 16px; }
 .nav { display: flex; gap: 10px; }
@@ -120,7 +120,7 @@ h1 { margin: 10px 0 10px; font-family: var(--dot); font-weight: 900; font-size: 
 .nav button:disabled { opacity: .3; cursor: default; }
 @media (hover: hover) and (pointer: fine) { .nav button:hover:not(:disabled) { background: color-mix(in srgb, var(--c, var(--cyan)) 12%, transparent); } }
 .lock { display: grid; place-items: center; gap: 6px; text-align: center; padding: 26px 10px; border: 1px dashed var(--dim); color: var(--muted); font-family: var(--tech); letter-spacing: .06em; }
-.lock b { font-family: var(--dot); font-size: 64px; color: var(--dim); line-height: 1; }
+.lock b { font-family: var(--dot); font-style: italic; font-weight: 900; font-size: 64px; color: var(--dim); line-height: 1; }
 
 /* archive (old era): faded, sepia file — clearly the past */
 .win.old { --c: var(--old); filter: saturate(.55); }
