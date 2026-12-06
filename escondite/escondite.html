@@ -1464,7 +1464,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     sta.add(a); a.traverse(function (o) { o.userData.noMerge = true; });
   }
   // not a mirrored pair: the left one hangs long and hooks at the bottom, the right one is shorter and arcs over the top before diving in
-  marquee({ c: [0, 0, 0, -1.05, -.02, -1.42, .55, -1.62], x: -1.95, y: 3.45, rz: -.04 });
+  marquee({ c: [0, 0, -.05, -.62, .05, -1.05, .62, -1.2], x: -1.95, y: 3.05, rz: .05, s: 1.05 });
   marquee({ c: [0, 0, 0, .8, -.9, .95, -1.05, .1], x: 2.05, y: 1.75, rz: -.7, s: .95 });
 
   var lastDraw = -1, lastT = 0;
