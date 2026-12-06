@@ -183,7 +183,9 @@ body.touch #intro .demo { display: none; }
   --hx-task: linear-gradient(90deg, #2b4fc9, #3c6cf0 50%, #2b4fc9); --hx-gota: #a6d8ff; --hx-gota-ink: #0b2f66; --hx-gota-drop: #1f6fd6; --pop: "Mochiy Pop One", "Exo 2", sans-serif; }
 #gotas { background: var(--hx-gota); border: 2px solid var(--hx-frame); color: var(--hx-gota-ink); box-shadow: 0 0 16px rgba(58,168,255,.3); }
 #gotas b { font-family: var(--pop); font-style: normal; font-weight: 400; font-size: 17px; color: var(--hx-gota-ink); }
+#gotas span { color: var(--hx-gota-ink); }
 #gotas.in span { color: #2f5a8f; }
+.sh-bal .sh-in p { color: var(--hx-gota-ink) !important; opacity: 1 !important; }
 #gotas svg { filter: none; fill: var(--hx-gota-drop); }
 @media (hover: hover) and (pointer: fine) { #gotas:hover { background: #c4e6ff; border-color: #fff; } }
 #auth .au-box { border: 3px solid var(--hx-frame); box-shadow: 0 0 30px rgba(127,216,210,.25), 0 30px 80px rgba(0,0,0,.7);
@@ -717,7 +719,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     [-8.6, -3, 3, 8.6].forEach(function (x) { scene.add(at(box(.3, 4.2, .3, steel), x, 2.1, -12.2)); });
     scene.add(at(box(18, .12, .12, steel), 0, 5.4, -12.1));
     scene.add(at(box(18, .1, .1, steel), 0, 4.85, -12.1));
-    for (var x = -8.5; x <= 8.5; x += 1.7) scene.add(at(box(.1, 1.2, .1, steel), x, 4.9, -12.1));
+    for (var x = -8.5; x <= 8.5; x += 1.7) if (Math.abs(x) > .5) scene.add(at(box(.1, 1.2, .1, steel), x, 4.9, -12.1));
     // stairs to mezzanine
     for (var s = 0; s < 8; s++) scene.add(at(box(1.6, .2, .6, steel), 10.2, .5 * s + .25, -11.6 - s * .45));
     // puddles
@@ -1454,7 +1456,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   return { g: sta, tick: tick };
   }
   // placement of the model inside its group (tuned against the GLB)
-  var ALQ = { h: 2.5, ry: -Math.PI / 2, dx: 0, dz: -.35, sw: .33, sh: .27, sx: 0, sy: .95, sz: .2, ry0: 2.2, ry1: 1.95, rx: 0, rz: -.05, gw: .7, gh: .22, gy: 1.7, gz: .21, lw: .62, ly: 1.74 };
+  var ALQ = { h: 2.85, ry: -Math.PI / 2, dx: 0, dz: -.35, sw: .33, sh: .27, sx: 0, sy: .95, sz: .2, ry0: 2.2, ry1: 1.95, rx: 0, rz: -.05, gw: .7, gh: .22, gy: 1.7, gz: .21, lw: .62, ly: 1.74 };
   function make_contacto() {
   /* ---------- field radio (contact) ---------- */
   var rd = new THREE.Group();
@@ -1796,10 +1798,13 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   var LAYOUT = {
     bio: [8.6, 6.2], juego: [-7.2, -6.4], musica: [-10.4, -.6], videos: [-9.2, 5.6], shows: [-3.6, 9.6], "1080": [3.4, 9.8],
-    tienda: [1, -14.2, 4.38], mood: [-13.6, -9.4], revista: [4.0, -3.2], colabs: [10.4, -5.4], contacto: [11, .6]
+    tienda: [0, -13.25, 4.38], mood: [-13.6, -9.4], revista: [4.0, -3.2], colabs: [10.4, -5.4], contacto: [11, .6]
   };
   var VIEW = { bio: [4.4, 2.2, 1.4], juego: [4.8, 2.6, 1.8], musica: [4.4, 2.0, 1.2], videos: [5.4, 2.4, 1.4], shows: [7.2, 3.2, 1.3], "1080": [5.6, 3, 2], tienda: [4.4, 2.2, 1.5], mood: [6.4, 2.6, 1.9], revista: [2.6, 2.3, .2], colabs: [5.2, 2.4, 1.5], contacto: [4.2, 2.0, 1.0] };
 
+  // each work lamp has its own character: warm tungsten, cold LED, a green-ish fluorescent tube
+  var LCOL = { bio: [0xffc690, 1], juego: [0x8fb0ff, 1.05], musica: [0xffb06a, 1.05], videos: [0xe2ebff, .95], shows: [0xff9a5c, 1.1], "1080": [0xdfe8ff, 1], tienda: [0x9fd2ff, 1.15], mood: [0xffb070, 1], revista: [0xfff0d8, .7], colabs: [0xd2ffe2, .9], contacto: [0xffc27a, .95] };
+  function lampOf(k) { return LAMP * (LCOL[SECTIONS[k].id] || [0, 1])[1]; }
   var LAMP = 15, SHADOW_IDS = ["juego", "musica", "shows", "videos"], beamMat;
   function buildObjects() {
     beamMat = new THREE.MeshBasicMaterial({ map: canvasTex(64, 256, function (x, w, h) { var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); var gx = x.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, "rgba(0,0,0,1)"); gx.addColorStop(.5, "rgba(0,0,0,0)"); gx.addColorStop(1, "rgba(0,0,0,1)"); x.globalCompositeOperation = "destination-out"; x.fillStyle = gx; x.fillRect(0, 0, w, h); }), color: 0x9fb4d8, transparent: true, opacity: .1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -1814,12 +1819,12 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       bb.getSize(size); bb.getCenter(ctr);
       var hit = new THREE.Mesh(new THREE.BoxGeometry(size.x + .6, size.y + .6, size.z + .6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
       hit.position.copy(ctr); hit.userData.idx = i; hit.visible = false; scene.add(hit); hitBoxes.push(hit);
-      var sp = new THREE.SpotLight(0xe6eeff, LAMP, 16, .42, .4, 1.5); if (SHADOW_IDS.indexOf(s.id) >= 0 && !isTouch) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.0002; sp.shadow.normalBias = .03; }
+      var lc = LCOL[s.id] || [0xe6eeff, 1], sp = new THREE.SpotLight(lc[0], LAMP * lc[1], 16, .42, .4, 1.5); if (SHADOW_IDS.indexOf(s.id) >= 0 && !isTouch) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.0002; sp.shadow.normalBias = .03; }
       sp.position.set(p[0], y + 9.5, p[1]); sp.target.position.set(p[0], y, p[1]);
       scene.add(sp); scene.add(sp.target);
-      var pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), new THREE.MeshBasicMaterial({ color: 0xbfd2ff, transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending }));
+      var pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(lc[0]).lerp(new THREE.Color(0xbfd2ff), .4), transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending }));
       pool.rotation.x = -Math.PI / 2; pool.position.set(p[0], y + .04, p[1]); scene.add(pool);
-      var beam = new THREE.Mesh(new THREE.CylinderGeometry(.3, 3.4, 9.2, 32, 1, true), beamMat); beam.position.set(p[0], y + 4.7, p[1]); beam.userData.skipBox = true; scene.add(beam);
+      var bm = beamMat.clone(); bm.color.set(lc[0]).lerp(new THREE.Color(0x9fb4d8), .45); var beam = new THREE.Mesh(new THREE.CylinderGeometry(.3, 3.4, 9.2, 32, 1, true), bm); beam.position.set(p[0], y + 4.7, p[1]); beam.userData.skipBox = true; scene.add(beam);
       objects.push({ group: g, light: sp, pool: pool, center: ctr.clone(), face: face, base: new THREE.Vector3(p[0], y, p[1]) });
     });
   }
@@ -1854,6 +1859,21 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       var bar = new THREE.MeshBasicMaterial({ color: 0x050608 });
       scene.add(at(box(.08, 2.8, .05, bar), wi * 7.5, 8.6, -21.62)); scene.add(at(box(2.4, .08, .05, bar), wi * 7.5, 8.6, -21.62));
     }
+    // cold moonlight falling through each high window: long slanted shafts with dust in them, they flare with the lightning
+    var shaftTex = canvasTex(64, 256, function (x, w, h) { var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.25, "rgba(255,255,255,.6)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); var gx = x.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, "rgba(0,0,0,1)"); gx.addColorStop(.5, "rgba(0,0,0,0)"); gx.addColorStop(1, "rgba(0,0,0,1)"); x.globalCompositeOperation = "destination-out"; x.fillStyle = gx; x.fillRect(0, 0, w, h); }, { color: false });
+    life.shafts = [];
+    [-15, -7.5, 7.5, 15].forEach(function (wx, k) {
+      var a = new THREE.Vector3(wx, 8.6, -21.5), b = new THREE.Vector3(wx * .8 + (k % 2 ? 1 : -1), 0, -9.5), d = b.clone().sub(a), L = d.length();
+      var m = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0x5d7fb8, transparent: true, opacity: .09, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); m.userData.live = true;
+      var sh = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 2.4, L, 20, 1, true), m);
+      sh.position.copy(a).addScaledVector(d, .5); sh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); scene.add(sh); life.shafts.push(sh);
+    });
+    var moon = new THREE.SpotLight(0x6d8fd6, 5, 26, .55, .8, 1.2); moon.position.set(0, 9, -21); moon.target.position.set(0, 0, -9); scene.add(moon); scene.add(moon.target);
+    // a red emergency bulb on the column by the stairs, breathing slowly
+    var emX = 8.6, emY = 3.5, emZ = -11.98;
+    var emCage = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .2, 10, 1, true), new THREE.MeshStandardMaterial({ color: 0x151515, metalness: .8, roughness: .4, wireframe: true })); emCage.rotation.x = Math.PI / 2; emCage.position.set(emX, emY, emZ + .12); scene.add(emCage);
+    life.emBulb = new THREE.Mesh(new THREE.SphereGeometry(.08, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a })); life.emBulb.material.userData.live = true; life.emBulb.position.set(emX, emY, emZ + .12); scene.add(life.emBulb);
+    life.em = new THREE.SpotLight(0xff1e1e, 6, 11, 1.0, .8, 1.4); life.em.position.set(emX, emY, emZ + .25); life.em.target.position.set(emX - 1.5, 0, emZ + 3); scene.add(life.em); scene.add(life.em.target);
     life.flash = new THREE.DirectionalLight(0xcfe0ff, 0); life.flash.position.set(0, 12, -20); scene.add(life.flash);
     ticks.push(tickLife);
   }
@@ -2088,6 +2108,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     if (t > life.nextBolt) { life.bolt = t; life.nextBolt = t + 10 + Math.random() * 12; thunder(1.2 + Math.random() * 1.4); }
     if (life.bolt >= 0) { var b = t - life.bolt; f = b < .08 ? 1 : b < .16 ? .1 : b < .55 ? Math.max(0, .85 - (b - .16) * 2.2) : 0; if (b > .6) life.bolt = -1; }
     life.flash.intensity = f * 2.4;
+    if (life.shafts) life.shafts.forEach(function (sh, k) { sh.material.opacity = .085 + .02 * Math.sin(t * .3 + k * 1.7) + f * .3; });
+    if (life.em) { var eb = .55 + .45 * Math.pow(.5 + .5 * Math.sin(t * 1.6), 2); life.em.intensity = 4.5 * eb; life.emBulb.material.color.setRGB(.35 + .65 * eb, .06 * eb, .06 * eb); }
     life.wins.forEach(function (w) { w.material.color.copy(winDark).lerp(winLit, f); });
   }
 
@@ -2315,13 +2337,13 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     document.getElementById("f-tz").textContent = TEASER[s.id] || "";
     showCard(true); camShift.target = narrowView() ? .14 : 0;
     if (!isTouch) setTimeout(function () { document.getElementById("f-enter").focus({ preventScroll: true }); }, 60);
-    if (gl) { objects.forEach(function (o, k) { o.light.intensity = k === i ? LAMP * 1.4 : LAMP * .45; }); startTween(viewFor(i, "focus"), 1.0, null); }
+    if (gl) { objects.forEach(function (o, k) { var m = (LCOL[SECTIONS[k].id] || [0, 1])[1]; o.light.intensity = (k === i ? LAMP * 1.4 : LAMP * .45) * m; }); startTween(viewFor(i, "focus"), 1.0, null); }
     hideHint(); lastAction = performance.now();
   }
   function unfocus() {
     if (focusIdx < 0) return;
     focusIdx = -1; activeIdx = -1; showCard(false); camShift.target = 0; sfx("back"); updateMusic();
-    if (gl) { objects.forEach(function (o) { o.light.intensity = LAMP; }); startTween(orbitPose(orbit.theta, { pos: new THREE.Vector3(), look: new THREE.Vector3() }), 1.0, null); }
+    if (gl) { objects.forEach(function (o, k) { o.light.intensity = LAMP * (LCOL[SECTIONS[k].id] || [0, 1])[1]; }); startTween(orbitPose(orbit.theta, { pos: new THREE.Vector3(), look: new THREE.Vector3() }), 1.0, null); }
     lastAction = performance.now();
   }
   document.getElementById("f-enter").addEventListener("click", function () { var i = focusIdx; fromFocus = true; focusIdx = -1; showCard(false); openSection(i); });
@@ -2524,7 +2546,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     panel.setAttribute("aria-hidden", "false");
     var reveal = function () { panel.classList.add("open"); panelBody.scrollTop = 0; if (!isTouch) setTimeout(function () { document.getElementById("back").focus({ preventScroll: true }); }, 50); };
     // the shop waits for the machine to wake up before taking the whole screen
-    if (gl) { objects.forEach(function (o, k) { o.light.intensity = k === i ? LAMP * 1.4 : LAMP * .45; }); startTween(viewFor(i), 1.1, isShop || isMag ? null : reveal); setTimeout(reveal, isShop ? 1700 : isMag ? 950 : 450); } else reveal();
+    if (gl) { objects.forEach(function (o, k) { o.light.intensity = lampOf(k) * (k === i ? 1.4 : .45); }); startTween(viewFor(i), 1.1, isShop || isMag ? null : reveal); setTimeout(reveal, isShop ? 1700 : isMag ? 950 : 450); } else reveal();
     hideHint(); lastAction = performance.now();
   }
   function closeSection() {
@@ -2536,7 +2558,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("panel-open");
     menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); });
-    if (gl) { objects.forEach(function (o) { o.light.intensity = LAMP; }); startTween(orbitPose(orbit.theta, { pos: new THREE.Vector3(), look: new THREE.Vector3() }), 1.0, null); }
+    if (gl) { objects.forEach(function (o, k) { o.light.intensity = lampOf(k); }); startTween(orbitPose(orbit.theta, { pos: new THREE.Vector3(), look: new THREE.Vector3() }), 1.0, null); }
     lastAction = performance.now();
   }
 
@@ -2545,7 +2567,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function setHover(i) {
     if (i === hoverIdx) return;
     hoverIdx = i;
-    objects.forEach(function (o, k) { o.light.intensity = activeIdx >= 0 ? o.light.intensity : (k === i ? LAMP * 1.6 : LAMP); o.pool.material.opacity = k === i ? .12 : .05; });
+    objects.forEach(function (o, k) { o.light.intensity = activeIdx >= 0 ? o.light.intensity : lampOf(k) * (k === i ? 1.6 : 1); o.pool.material.opacity = k === i ? .12 : .05; });
     if (i < 0) { hideLock(); return; }
     sfx("hover");
     mira.classList.add("locked");
@@ -2983,7 +3005,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
         panel(-9.9, 4.5, -4, 6, .25, 0x9fb0cc, Math.PI / 2); panel(9.9, 4.5, 4, 6, .25, 0x9fb0cc, -Math.PI / 2); panel(0, 2, -9.9, 2, 1, 0x8a1020);
         scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .04).texture;
       })();
-      scene.add(new THREE.AmbientLight(0x2a3444, .25));
+      scene.add(new THREE.AmbientLight(0x2a3444, .2));
       scene.add(new THREE.HemisphereLight(0x5a6c88, 0x050505, .22));
       bar.style.width = "30%";
       buildRoom(); bar.style.width = "60%";
@@ -2993,7 +3015,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), .55, .5, .82); composer.addPass(bloom);
       grade = new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
         vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - .5; float v = smoothstep(.9, .3, length(d)); c.rgb *= mix(.5, 1.0, v); c.rgb += (h(vUv * 800.0) - .5) * .03; c.rgb = mix(c.rgb, c.rgb * vec3(.92,.97,1.06), .5); gl_FragColor = c; }" });
+        fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - .5; float v = smoothstep(.9, .3, length(d)); c.rgb *= mix(.5, 1.0, v); c.rgb += (h(vUv * 800.0) - .5) * .03; float l = dot(c.rgb, vec3(.299,.587,.114)); c.rgb = mix(c.rgb, c.rgb * vec3(.86,.98,1.1), (1.0 - smoothstep(.0, .45, l)) * .7); c.rgb = mix(c.rgb, c.rgb * vec3(1.08,1.0,.9), smoothstep(.35, .9, l) * .55); c.rgb = clamp((c.rgb - .5) * 1.08 + .5 - .01, 0.0, 1.0); gl_FragColor = c; }" });
       composer.addPass(grade);
       orbitPose(0, camState);
       // tiny props don't need to cast shadows (each one is drawn again for every shadow light)
