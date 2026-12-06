@@ -2379,7 +2379,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   /* ---------- mission: JustDiego lost his phone ---------- */
   // 0 = not asked yet · 1 = looking for it · 2 = you have the phone · 3 = done (+30 gotas)
   var DIEGO = 98, PHONE = 97, DIEGO_H = 2.9, quest = { st: 0 }, DIEGO_AT = { x: -5.5, z: -8.9, ry: .75 }, PHONE_AT = { x: 6.75, y: .83, z: -12.95 }, BUNK = { x: 6.3, z: -13.45, ry: 0 };
-  try { quest.st = +localStorage.getItem("rainn-justdiego") || 0; } catch (e) {}
+  var QUEST_TEST = true;   // TESTING: the mission starts over every time the page opens. Set to false before launch.
+  try { quest.st = QUEST_TEST ? 0 : (+localStorage.getItem("rainn-justdiego") || 0); } catch (e) {}
   function setQuest(n) { quest.st = n; try { localStorage.setItem("rainn-justdiego", String(n)); } catch (e) {} questChip(); if (quest.phone) quest.phone.visible = n < 2; }
   function questChip() {
     var c = document.getElementById("quest"); if (!c) return;
