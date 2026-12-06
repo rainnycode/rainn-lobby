@@ -407,6 +407,28 @@ body.panel-open.touch .hud-bottom { display: none; }
   #lock-label, #intro-ready > *, .panel.open .panel-body > *, #sheet.open #sheet-list button { animation: none; }
 }
 /* rainn text box: old RPG style, kept dark and serious */
+/* inspect a picked-up object (the phone) */
+#insp { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto 1fr auto auto auto; justify-items: center; gap: 10px; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); background: radial-gradient(ellipse at 50% 42%, rgba(30,40,48,.82), rgba(3,4,6,.96) 70%); opacity: 0; transition: opacity 220ms ease; }
+#insp.show { opacity: 1; }
+#insp[hidden] { display: none; }
+.insp-top { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.insp-tag { font: 700 11px/1 "Share Tech Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: #fff; background: #e9577a; padding: 5px 9px 4px; border-radius: 3px; }
+.insp-top b { font: 800 clamp(20px, 4.4vw, 30px)/1.1 "Inter Tight", system-ui, sans-serif; color: #f4fbfb; }
+.insp-stage { width: min(560px, 100%); min-height: 0; height: 100%; touch-action: none; cursor: grab; }
+.insp-stage:active { cursor: grabbing; }
+.insp-stage canvas { width: 100%; height: 100%; display: block; }
+.insp-stage.flat { display: none; }
+.insp-msg { width: min(440px, 100%); background: #24403f; border: 3px solid #f4fbfb; border-radius: 6px; box-shadow: 0 6px 0 rgba(0,0,0,.35); overflow: hidden; }
+.insp-msg span { display: block; font: 700 12px/1 "Share Tech Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #fff; padding: 7px 10px 6px; background: linear-gradient(90deg, #2b4fc9, #3c6cf0); }
+.insp-msg p { margin: 0; padding: 11px 12px 12px; font: 400 clamp(16px, 3.6vw, 19px)/1.35 "Share Tech Mono", monospace; color: #9cff9c; }
+.insp-hint { margin: 0; font: 400 12px/1 "Share Tech Mono", monospace; color: rgba(244,251,251,.55); letter-spacing: .08em; }
+.insp-btns { display: flex; gap: 10px; }
+.insp-btns button { font: 700 15px/1 "Inter Tight", system-ui, sans-serif; padding: 13px 22px; border-radius: 6px; cursor: pointer; border: 2px solid #f4fbfb; transition: transform 120ms ease, background 160ms ease; }
+.insp-btns button:active { transform: scale(.97); }
+.insp-btns [data-a="save"] { background: linear-gradient(90deg, #2b4fc9, #3c6cf0); color: #fff; }
+.insp-btns [data-a="drop"] { background: transparent; color: #f4fbfb; border-color: rgba(244,251,251,.45); }
+.insp-btns button:focus-visible { outline: 2px solid #ff2a2a; outline-offset: 3px; }
+body.inspecting .hud-bottom, body.inspecting #hint, body.inspecting #menu { opacity: 0; pointer-events: none; }
 #dlg { position: fixed; z-index: 9; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: min(640px, calc(100% - 24px)); transform: translate(-50%, 14px); opacity: 0; transition: opacity 160ms ease, transform 200ms var(--ease-out); }
 #dlg.show { opacity: 1; transform: translate(-50%, 0); transition: opacity 220ms ease, transform 360ms var(--ease-drawer); }
 #dlg .dlg-box { position: relative; background: #07080a; border: 3px solid #e9e9e9; box-shadow: inset 0 0 0 3px #07080a, inset 0 0 0 5px #5a5f68, 0 18px 50px rgba(0,0,0,.7); padding: 20px 24px 24px; min-height: 104px; cursor: pointer; }
@@ -2379,7 +2401,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   /* ---------- mission: JustDiego lost his phone ---------- */
   // 0 = not asked yet · 1 = looking for it · 2 = you have the phone · 3 = done (+30 gotas)
-  var DIEGO = 98, PHONE = 97, DIEGO_H = 2.9, quest = { st: 0 }, DIEGO_AT = { x: -5.5, z: -8.9, ry: .75 }, PHONE_AT = { x: -.85, z: -8.75 };
+  var DIEGO = 98, PHONE = 97, DIEGO_H = 2.9, quest = { st: 0 }, DIEGO_AT = { x: -5.5, z: -8.9, ry: .75 }, PHONE_AT = { x: 6.75, y: .83, z: -12.95 }, BUNK = { x: 6.3, z: -13.45, ry: 0 };
   try { quest.st = +localStorage.getItem("rainn-justdiego") || 0; } catch (e) {}
   function setQuest(n) { quest.st = n; try { localStorage.setItem("rainn-justdiego", String(n)); } catch (e) {} questChip(); if (quest.phone) quest.phone.visible = n < 2; }
   function questChip() {
@@ -2392,21 +2414,85 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     startTalk("JustDiego", DIEGO, new THREE.Vector3(DIEGO_AT.x, DIEGO_H * .8, DIEGO_AT.z),
       new THREE.Vector3(DIEGO_AT.x + dir.x * 4.4 + dir.z * 1.4, DIEGO_H * .95, DIEGO_AT.z + dir.z * 4.4 - dir.x * 1.4));
     if (quest.st === 0) say("Bro… ¿has visto mi teléfono? Lo perdí por aquí.", null, function () {
-      say("Necesito saber si Sebs está bien.", [["Te ayudo a buscarlo", function () { setQuest(1); say("Gracias. Creo que lo dejé por la cama… a veces vibra, escucha.", null); }], ["Ahorita no", endTalk]]);
+      say("Necesito saber si Sebs está bien.", [["Te ayudo a buscarlo", function () { setQuest(1); say("Gracias. Creo que lo dejé en las literas, al fondo… a veces vibra, escucha.", null); }], ["Ahorita no", endTalk]]);
     });
-    else if (quest.st === 1) say("¿Nada todavía? Creo que lo dejé por la cama… a veces vibra, escucha.", null);
-    else if (quest.st === 2) say("¡Mi teléfono! A ver…", null, function () {
-      say("Sebs: «Sí viejo, ahí vamos. ¿Rainn sigue orando?»", null, function () {
+    else if (quest.st === 1) say("¿Nada todavía? Creo que lo dejé en las literas, al fondo… a veces vibra, escucha.", null);
+    else if (quest.st === 2) say("¡Mi teléfono! ¿Leíste lo que dijo Sebs?", null, function () {
+      say("«Sí viejo, ahí vamos. ¿Rainn sigue orando?»… Uff. Está vivo.", null, function () {
         say("Está bien. Y sí… rainn sigue orando. Gracias, bro. Toma esto.", null, function () { setQuest(3); if (window.Gotas) window.Gotas.completar("diego_telefono"); endTalk(); });
       }, null, 38);
     });
     else say(["Gracias por lo del teléfono, bro.", "Ahí vamos.", "No hagas ruido, que rainn está orando."][Math.floor(Math.random() * 3)], null);
   }
+  // pick up the phone -> "Inspeccionar": the phone big, turn it with the finger/mouse, Sebs' message open on the screen
+  var insp = { el: null, open: false };
   function talkPhone() {
-    startTalk("Teléfono", PHONE, new THREE.Vector3(PHONE_AT.x, .05, PHONE_AT.z), new THREE.Vector3(PHONE_AT.x + 1.1, 1.5, PHONE_AT.z + 1.3));
-    say("Un teléfono tirado en el piso. En la pantalla: «1 mensaje nuevo · Sebs». Es de JustDiego.",
-      [["Llevárselo a JustDiego", function () { setQuest(2); sfx("open"); say("Lo guardaste. Llévaselo a JustDiego.", null); }], ["Dejarlo ahí", endTalk]]);
+    startTalk("Teléfono", PHONE, new THREE.Vector3(PHONE_AT.x, PHONE_AT.y, PHONE_AT.z), new THREE.Vector3(PHONE_AT.x + .7, PHONE_AT.y + .65, PHONE_AT.z + 1.9));
+    dlg.classList.remove("show"); dlg.hidden = true; talk.opts = [];  // the text box stays out; Enter/Space don't close it
+    setTimeout(function () { if (talk.on && activeIdx === PHONE) openInspect(); }, gl ? 650 : 0);
   }
+  function openInspect() {
+    var el = insp.el || buildInspect(); insp.open = true; el.hidden = false; sfx("open");
+    requestAnimationFrame(function () { el.classList.add("show"); });
+    document.body.classList.add("inspecting"); insp.rx = .15; insp.ry = -.5; insp.t0 = performance.now(); insp.loop();
+    if (!isTouch) setTimeout(function () { el.querySelector('[data-a="save"]').focus({ preventScroll: true }); }, 80);
+  }
+  function closeInspect() {
+    if (!insp.open) return; insp.open = false; insp.el.classList.remove("show"); document.body.classList.remove("inspecting");
+    setTimeout(function () { if (!insp.open) insp.el.hidden = true; }, 220);
+  }
+  function buildInspect() {
+    var el = document.createElement("div"); el.id = "insp"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Inspeccionar: teléfono de JustDiego");
+    el.innerHTML = '<div class="insp-top"><span class="insp-tag">Inspeccionar</span><b>Teléfono de JustDiego</b></div>' +
+      '<div class="insp-stage"><canvas></canvas></div>' +
+      '<div class="insp-msg"><span>Mensaje · de: Sebs</span><p>«Sí viejo, ahí vamos. ¿Rainn sigue orando?»</p></div>' +
+      '<p class="insp-hint">' + (isTouch ? "Desliza" : "Arrastra") + ' para girarlo</p>' +
+      '<div class="insp-btns"><button type="button" data-a="save">Guardar</button><button type="button" data-a="drop">Dejar</button></div>';
+    document.body.appendChild(el); insp.el = el;
+    var cv = el.querySelector("canvas"), stage = el.querySelector(".insp-stage");
+    el.addEventListener("click", function (e) { var b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "save") savePhone(); else dropPhone(); });
+    el.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); dropPhone(); } });
+    var r3 = null, sc, cam, P;
+    if (gl) {
+      try { r3 = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { r3 = null; }
+    }
+    if (r3) {
+      r3.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r3.outputEncoding = THREE.sRGBEncoding; r3.toneMapping = THREE.ACESFilmicToneMapping; r3.toneMappingExposure = 1.1;
+      sc = new THREE.Scene(); cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 0, 3.4);
+      sc.add(new THREE.HemisphereLight(0xcfe0ff, 0x1a1412, .8));
+      var key = new THREE.DirectionalLight(0xfff1dc, 1.6); key.position.set(1.5, 2, 2.5); sc.add(key);
+      var rim = new THREE.DirectionalLight(0x9cc8ff, 1.2); rim.position.set(-2, 1, -1.5); sc.add(rim);
+      var red = new THREE.PointLight(0xff3030, .3, 6); red.position.set(-1.4, -1, 1); sc.add(red);
+      P = makePhone(10); P.glow.visible = false; P.draw("msg");
+      var hold = new THREE.Group(); P.g.rotation.x = Math.PI / 2; P.g.position.set(0, -.065, .0); hold.add(P.g); sc.add(hold);  // screen facing us, antenna up
+      // drag to turn it
+      var drag = null;
+      stage.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, rx: insp.rx, ry: insp.ry }; stage.setPointerCapture(e.pointerId); insp.t0 = performance.now(); });
+      stage.addEventListener("pointermove", function (e) { if (!drag) return; insp.ry = drag.ry + (e.clientX - drag.x) * .012; insp.rx = Math.max(-1.1, Math.min(1.1, drag.rx + (e.clientY - drag.y) * .01)); insp.t0 = performance.now(); });
+      ["pointerup", "pointercancel"].forEach(function (ev) { stage.addEventListener(ev, function () { drag = null; }); });
+      var cur = { rx: 0, ry: 0 }, raf = 0;
+      insp.loop = function () {
+        cancelAnimationFrame(raf);
+        (function f() {
+          if (!insp.open) return; raf = requestAnimationFrame(f);
+          var w = stage.clientWidth, h = stage.clientHeight; if (w && h && (cv.width !== Math.round(w * r3.getPixelRatio()) || cv.height !== Math.round(h * r3.getPixelRatio()))) { r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+          var idle = (performance.now() - insp.t0) > 2200;  // when you let go it drifts back to show the screen
+          if (idle && !drag) { insp.ry += (0 - insp.ry) * .03; insp.rx += (.12 - insp.rx) * .03; }
+          cur.rx += (insp.rx - cur.rx) * .18; cur.ry += (insp.ry - cur.ry) * .18;
+          var t = performance.now() / 1000; hold.rotation.set(cur.rx + Math.sin(t * 1.1) * .02, cur.ry + Math.sin(t * .7) * .04, 0); hold.position.y = Math.sin(t * 1.4) * .02;
+          cam.position.z = h > w * 1.1 ? 4.2 : 3.4;
+          r3.render(sc, cam);
+        })();
+      };
+    } else { cv.remove(); stage.classList.add("flat"); insp.loop = function () {}; }
+    return el;
+  }
+  function savePhone() {
+    closeInspect(); setQuest(2); sfx("open");
+    talk.opts = null; dlg.hidden = false; requestAnimationFrame(function () { dlg.classList.add("show"); });
+    say("Guardaste el teléfono. Llévaselo a JustDiego.", null);
+  }
+  function dropPhone() { closeInspect(); talk.opts = null; endTalk(); }
 
   function choose(k) {
     var o = talk.opts && talk.opts[k]; if (!o) return;
@@ -2420,6 +2506,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   }
   function endTalk() {
     if (!talk.on) return;
+    closeInspect();
     clearInterval(talk.typing); talk.typing = null; talk.on = false; talk.opts = talk.next = talk.done = null; activeIdx = -1; sfx("back");
     dlg.classList.remove("show", "more"); setTimeout(function () { if (!talk.on) dlg.hidden = true; }, 200);
     document.body.classList.remove("focus", "talking"); camShift.target = 0;
@@ -2478,7 +2565,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     mira.classList.add("locked");
     lockLabel.hidden = false;
     lockLabel.querySelector(".n").textContent = i === RAINN ? "rainn" : i === DIEGO ? "JustDiego" : i === PHONE ? "Teléfono" : SECTIONS[i].obj;
-    lockLabel.querySelector(".s").textContent = i === RAINN ? "Shhh…" : i === DIEGO ? (quest.st === 2 ? "Devolver el teléfono" : quest.st === 3 ? "Hablar" : "¿Qué le pasa?") : i === PHONE ? "Recoger" : SECTIONS[i].name;
+    lockLabel.querySelector(".s").textContent = i === RAINN ? "Shhh…" : i === DIEGO ? (quest.st === 2 ? "Devolver el teléfono" : quest.st === 3 ? "Hablar" : "¿Qué le pasa?") : i === PHONE ? "Inspeccionar" : SECTIONS[i].name;
     hideHint();
   }
   function hideLock() { mira.classList.remove("locked"); lockLabel.hidden = true; }
@@ -2550,6 +2637,85 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   /* ---------- glossy finish on everything (clearcoat + lower roughness) ---------- */
 
+  // an old candybar phone (no brand). S scales it; returns the group, its screen painter and the glow under it
+  function makePhone(S) {
+    var g = new THREE.Group();
+    var shell = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: .32, metalness: .45 }), rim = new THREE.MeshStandardMaterial({ color: 0x5a5f68, roughness: .3, metalness: .85 });
+    var keysTex = canvasTex(128, 256, function (x, w, h) {
+      px(x, "#1c1e22", 0, 0, w, h); x.font = "bold 22px 'Share Tech Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+      var lab = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) { x.fillStyle = "#3a3e46"; x.beginPath(); x.ellipse(24 + c * 40, 70 + r * 48, 15, 16, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = "#c9ced6"; x.fillText(lab[r * 3 + c], 24 + c * 40, 71 + r * 48); }
+      x.fillStyle = "#2b4fc9"; x.beginPath(); x.ellipse(64, 22, 26, 13, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = "#3a3e46"; x.fillRect(4, 14, 22, 14); x.fillRect(102, 14, 22, 14);
+    });
+    var bodyM = new THREE.Mesh(new THREE.BoxGeometry(.05 * S, .013 * S, .115 * S), shell); bodyM.position.y = .0065 * S; g.add(bodyM);
+    var band = new THREE.Mesh(new THREE.BoxGeometry(.052 * S, .004 * S, .117 * S), rim); band.position.y = .0065 * S; g.add(band);
+    var ant = new THREE.Mesh(new THREE.CylinderGeometry(.0045 * S, .005 * S, .016 * S, 10), shell); ant.rotation.x = Math.PI / 2; ant.position.set(.016 * S, .009 * S, -.064 * S); g.add(ant);
+    var keys = new THREE.Mesh(new THREE.PlaneGeometry(.042 * S, .056 * S), new THREE.MeshStandardMaterial({ map: keysTex, roughness: .45 })); keys.rotation.x = -Math.PI / 2; keys.position.set(0, .0132 * S, .026 * S); g.add(keys);
+    var bez = new THREE.Mesh(new THREE.PlaneGeometry(.042 * S, .04 * S), new THREE.MeshBasicMaterial({ color: 0x08090b })); bez.rotation.x = -Math.PI / 2; bez.position.set(0, .01318 * S, -.022 * S); g.add(bez);
+    var spk = new THREE.Mesh(new THREE.PlaneGeometry(.014 * S, .002 * S), new THREE.MeshBasicMaterial({ color: 0x050506 })); spk.rotation.x = -Math.PI / 2; spk.position.set(0, .0133 * S, -.048 * S); g.add(spk);
+    var SW = 384, SH = 336, scrTex = canvasTex(SW, SH, function () {}), sx = scrTex.userData.ctx;
+    function wrap(txt, x, y, maxW, lh) { var words = txt.split(" "), line = ""; words.forEach(function (w) { var t = line ? line + " " + w : w; if (sx.measureText(t).width > maxW && line) { sx.fillText(line, x, y); y += lh; line = w; } else line = t; }); if (line) sx.fillText(line, x, y); return y; }
+    // mode: false = idle notification · true = lit (buzzing) · "msg" = the chat open, Sebs' message on screen
+    function draw(mode) {
+      sx.textAlign = "left"; sx.textBaseline = "alphabetic";
+      if (mode === "msg") {
+        px(sx, "#24403f", 0, 0, SW, SH);
+        var gr = sx.createLinearGradient(0, 0, SW, 0); gr.addColorStop(0, "#2b4fc9"); gr.addColorStop(1, "#3c6cf0"); sx.fillStyle = gr; sx.fillRect(0, 0, SW, 54);
+        sx.fillStyle = "#f4fbfb"; sx.font = "bold 30px 'Share Tech Mono', monospace"; sx.fillText("‹ SEBS", 18, 37);
+        sx.font = "22px 'Share Tech Mono', monospace"; sx.textAlign = "right"; sx.fillText("02:14", SW - 18, 36); sx.textAlign = "left";
+        px(sx, "#9cf0a8", 20, 80, SW - 56, 168); px(sx, "#9cf0a8", 20, 248, 22, 18);  // bubble + tail
+        sx.fillStyle = "#123028"; sx.font = "bold 34px 'Share Tech Mono', monospace"; wrap("Sí viejo, ahí vamos. ¿Rainn sigue orando?", 38, 124, SW - 92, 40);
+        sx.fillStyle = "#9cff9c"; sx.font = "20px 'Share Tech Mono', monospace"; sx.fillText("LEÍDO ✓", 22, 300);
+        px(sx, "#9cff9c", SW - 52, 286, 32, 14);
+      } else {
+        var lit = !!mode;
+        px(sx, lit ? "#24403f" : "#13201f", 0, 0, SW, SH); sx.fillStyle = lit ? "#9cff9c" : "#4f8a5a";
+        sx.font = "bold 45px 'Share Tech Mono', monospace"; sx.fillText("1 MENSAJE", 42, 114); sx.font = "39px 'Share Tech Mono', monospace"; sx.fillText("DE: SEBS", 42, 186);
+        px(sx, "#e9577a", 42, 228, 300, 54); sx.fillStyle = "#fff"; sx.fillText("LEER", 141, 270);
+        px(sx, lit ? "#9cff9c" : "#4f8a5a", 288, 24, 60, 24);
+      }
+      scrTex.needsUpdate = true;
+    }
+    draw(false);
+    var scrMat = new THREE.MeshBasicMaterial({ map: scrTex }); scrMat.userData.live = true;
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(.036 * S, .032 * S), scrMat); scr.rotation.x = -Math.PI / 2; scr.position.set(0, .0133 * S, -.022 * S); g.add(scr);
+    var glowMat = new THREE.MeshBasicMaterial({ color: 0x9cff9c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); glowMat.userData.live = true;
+    var glow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.y = .012; g.add(glow);
+    return { g: g, draw: draw, glowMat: glowMat, glow: glow };
+  }
+  // steel bunk beds against the back, under the mezzanine
+  function buildBunk() {
+    var g = new THREE.Group(); g.position.set(BUNK.x, 0, BUNK.z); g.rotation.y = BUNK.ry; scene.add(g);
+    var L = 3.1, D = 1.4, H = 2.75, T = .07;
+    var steelTex = canvasTex(128, 128, function (x, w, h) { var r = rnd(71); px(x, "#2a2d31", 0, 0, w, h); for (var i = 0; i < 260; i++) { x.fillStyle = r() > .6 ? "rgba(120,70,40," + r() * .35 + ")" : "rgba(10,10,12," + r() * .5 + ")"; x.fillRect(r() * w, r() * h, 1 + r() * 4, 1 + r() * 3); } });
+    var steel = new THREE.MeshStandardMaterial({ map: steelTex, roughness: .45, metalness: .75 });
+    function add(m, x, y, z) { m.position.set(x, y, z); m.castShadow = !isTouch; m.receiveShadow = true; g.add(m); return m; }
+    [[-L / 2, -D / 2], [L / 2, -D / 2], [-L / 2, D / 2], [L / 2, D / 2]].forEach(function (c) { add(box(T, H, T, steel), c[0], H / 2, c[1]); });
+    [.42, 1.72].forEach(function (y) {
+      add(box(L, T, T, steel), 0, y, -D / 2); add(box(L, T, T, steel), 0, y, D / 2); add(box(T, T, D, steel), -L / 2, y, 0); add(box(T, T, D, steel), L / 2, y, 0);
+      for (var k = 1; k < 6; k++) add(box(.03, .03, D, steel), -L / 2 + k * L / 6, y - .02, 0);
+    });
+    [[-L / 2], [L / 2]].forEach(function (c) { add(box(T * .8, T * .8, D, steel), c[0], .9, 0); add(box(T * .8, T * .8, D, steel), c[0], 2.35, 0); });
+    add(box(L * .55, T * .8, T * .8, steel), -L * .2, 2.15, D / 2);  // guard rail on the top bunk
+    // ladder at the end
+    for (var r = 0; r < 4; r++) add(box(T * .7, T * .7, .5, steel), L / 2 + .02, .75 + r * .42, D / 2 - .3);
+    add(box(T * .8, 2.3, T * .8, steel), L / 2 + .02, 1.25, D / 2 - .05); add(box(T * .8, 2.3, T * .8, steel), L / 2 + .02, 1.25, D / 2 - .55);
+    // mattresses, sheets, blankets, pillows
+    var sheetTex = canvasTex(256, 128, function (x, w, h) { var r = rnd(9); px(x, "#9a978e", 0, 0, w, h); x.fillStyle = "rgba(60,70,90,.35)"; for (var i = 0; i < w; i += 18) x.fillRect(i, 0, 5, h); for (var j = 0; j < 500; j++) { x.fillStyle = "rgba(60,50,40," + r() * .12 + ")"; x.fillRect(r() * w, r() * h, 3, 3); } var gg = x.createRadialGradient(w * .4, h * .5, 5, w * .4, h * .5, 70); gg.addColorStop(0, "rgba(90,70,40,.25)"); gg.addColorStop(1, "rgba(90,70,40,0)"); x.fillStyle = gg; x.fillRect(0, 0, w, h); });
+    var mat = new THREE.MeshStandardMaterial({ map: sheetTex, roughness: .9 }), blanket = new THREE.MeshStandardMaterial({ color: 0x2f3530, roughness: .95 }), pillow = new THREE.MeshStandardMaterial({ color: 0x7f7b72, roughness: .95 });
+    [.46, 1.76].forEach(function (y, k) {
+      add(box(L - .1, .22, D - .08, mat), 0, y + .13, 0);
+      var bg = new THREE.PlaneGeometry(L * .55, D - .02, 16, 8), bp = bg.attributes.position;
+      for (var i = 0; i < bp.count; i++) { var X = bp.getX(i), Y = bp.getY(i); bp.setZ(i, Math.sin(X * 5 + k) * .03 + Math.cos(Y * 6) * .02 - Math.max(0, Math.abs(Y) - D * .42) * 1.2); }
+      bg.computeVertexNormals(); var bl = add(new THREE.Mesh(bg, blanket), L * .2 - k * .25, y + .27, 0); bl.rotation.x = -Math.PI / 2;
+      var pl = add(box(.55, .12, D * .62, pillow), -L / 2 + .4, y + .3, 0); pl.rotation.z = .06;
+    });
+    // a weak warm bulb hanging from the mezzanine so the corner reads from across the room
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffd9a0 })); bulb.position.set(.3, 3.6, .2); g.add(bulb);
+    add(box(.015, .7, .015, new THREE.MeshBasicMaterial({ color: 0x111111 })), .3, 3.98, .2);
+    var warm = new THREE.SpotLight(0xffcf96, 7, 7, .95, .7, 1.5); warm.position.set(BUNK.x, 3.55, BUNK.z + .4); warm.target.position.set(BUNK.x, .6, BUNK.z + .3); scene.add(warm); scene.add(warm.target);
+  }
+
   /* ---------- JustDiego (Tripo, wrapped in the 1080 flag) + his lost phone ---------- */
   function buildQuest() {
     // JustDiego: stands by the sofa corner, breathing, looking around a little
@@ -2574,25 +2740,12 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     var hit = new THREE.Mesh(new THREE.BoxGeometry(1.3, DIEGO_H + .2, 1.3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
     hit.position.set(DIEGO_AT.x, (DIEGO_H + .2) / 2, DIEGO_AT.z); hit.visible = false; hit.userData.idx = DIEGO; scene.add(hit); hitBoxes.push(hit);
 
-    // the phone: an old candybar phone, face up on the floor between the sofa and the bed
-    var ph = new THREE.Group(), S = 1.9; ph.position.set(PHONE_AT.x, 0, PHONE_AT.z); ph.rotation.y = .6; scene.add(ph); quest.phone = ph;
-    var shell = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: .35, metalness: .4 });
-    var keysTex = canvasTex(64, 128, function (x, w, h) { px(x, "#1c1e22", 0, 0, w, h); x.fillStyle = "#3a3e46"; for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) { x.beginPath(); x.ellipse(12 + c * 20, 22 + r * 26, 7, 8, 0, 0, Math.PI * 2); x.fill(); } x.fillStyle = "#2b4fc9"; x.fillRect(22, 2, 20, 8); });
-    var bodyM = new THREE.Mesh(new THREE.BoxGeometry(.05 * S, .013 * S, .115 * S), shell); bodyM.position.y = .0065 * S; ph.add(bodyM);
-    var keys = new THREE.Mesh(new THREE.PlaneGeometry(.042 * S, .05 * S), new THREE.MeshStandardMaterial({ map: keysTex, roughness: .5 })); keys.rotation.x = -Math.PI / 2; keys.position.set(0, .0132 * S, .028 * S); ph.add(keys);
-    var scrTex = canvasTex(128, 112, function () {}); var sx = scrTex.userData.ctx;
-    function drawScreen(lit) {
-      px(sx, lit ? "#24403f" : "#13201f", 0, 0, 128, 112); sx.fillStyle = lit ? "#9cff9c" : "#4f8a5a"; sx.font = "bold 15px 'Share Tech Mono', monospace";
-      sx.fillText("1 MENSAJE", 14, 38); sx.font = "13px 'Share Tech Mono', monospace"; sx.fillText("DE: SEBS", 14, 62);
-      px(sx, "#e9577a", 14, 76, 100, 18); sx.fillStyle = "#fff"; sx.fillText("LEER", 47, 90); scrTex.needsUpdate = true;
-    }
-    drawScreen(false);
-    var scrMat = new THREE.MeshBasicMaterial({ map: scrTex }); scrMat.userData.live = true;
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(.036 * S, .032 * S), scrMat); scr.rotation.x = -Math.PI / 2; scr.position.set(0, .0133 * S, -.022 * S); ph.add(scr);
-    var glowMat = new THREE.MeshBasicMaterial({ color: 0x9cff9c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); glowMat.userData.live = true;
-    var glow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.y = .012; ph.add(glow);
-    var phit = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, .8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    phit.position.set(PHONE_AT.x, .25, PHONE_AT.z); phit.visible = false; phit.userData.idx = PHONE; scene.add(phit); hitBoxes.push(phit);
+    // bunk beds at the back, under the mezzanine (old steel, worn sheets); the phone was left on the lower bunk
+    buildBunk();
+    var P = makePhone(1.9), ph = P.g, drawScreen = P.draw, glowMat = P.glowMat;
+    ph.position.set(PHONE_AT.x, PHONE_AT.y, PHONE_AT.z); ph.rotation.y = .6; scene.add(ph); quest.phone = ph;
+    var phit = new THREE.Mesh(new THREE.BoxGeometry(.9, .5, .9), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    phit.position.set(PHONE_AT.x, PHONE_AT.y + .2, PHONE_AT.z); phit.visible = false; phit.userData.idx = PHONE; scene.add(phit); hitBoxes.push(phit);
 
     var nextBuzz = 4, buzz = -1, last = null, lit = false, camPos = new THREE.Vector3();
     ticks.push(function (t) {
