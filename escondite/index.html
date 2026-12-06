@@ -1437,10 +1437,10 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   // two marquee arrows with chasing bulbs pointing at the machine, like a fairground attraction
   var bulbMats = [0, 1, 2].map(function () { var m = new THREE.MeshBasicMaterial({ color: 0xfff0cf, toneMapped: false }); m.userData.live = true; return m; });
-  function marquee(side) {
+  function marquee(o) {
     // like a fairground marquee: hangs straight down, then bends and points at the machine (tail fletching on top, double row of bulbs)
     var a = new THREE.Group(), h = .13, Hd = .3, hl = .42, N = 40;
-    var crv = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0, -1.05), new THREE.Vector2(0, -1.42), new THREE.Vector2(.55, -1.62));
+    var c = o.c, crv = new THREE.CubicBezierCurve(new THREE.Vector2(c[0], c[1]), new THREE.Vector2(c[2], c[3]), new THREE.Vector2(c[4], c[5]), new THREE.Vector2(c[6], c[7]));
     var P = [], T = [], Nn = [], i;
     for (i = 0; i <= N; i++) { var u = i / N, pt = crv.getPoint(u), tg = crv.getTangent(u).normalize(); P.push(pt); T.push(tg); Nn.push(new THREE.Vector2(-tg.y, tg.x)); }
     function off(k, d) { return P[k].clone().addScaledVector(Nn[k], d); }
@@ -1456,23 +1456,24 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     var red = Std({ color: 0xb3101a, roughness: .42, metalness: .35, emissive: 0x3a0306 }), dark = Std({ color: 0x220406, roughness: .6, metalness: .3 });
     var body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .09, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 1, curveSegments: 4 }), [red, dark]); body.position.z = -.09; add(body, a);
     // bulbs: two rows down the shaft, the head's edges and tip, the fletching
-    var spots = [], len = crv.getLength(), k;
+    var spots = [], k;
+    spots.push(P[0].clone().addScaledVector(up, -.04));
+    [1, -1].forEach(function (sg) { spots.push(P[0].clone().addScaledVector(n0, sg * (h + .06)).addScaledVector(up, .16)); });
     for (k = 0; k < 11; k++) { var uu = crv.getUtoTmapping((.1 + k * .078) * 1, null), j = Math.round(uu * N); spots.push(off(j, .062)); spots.push(off(j, -.062)); }
     for (k = 0; k < 3; k++) { var f = (k + .5) / 3; [1, -1].forEach(function (sg) { spots.push(e.clone().addScaledVector(te, hl * f * .9).addScaledVector(ne, sg * (Hd - .08) * (1 - f))); }); }
     spots.push(e.clone().addScaledVector(te, hl * .82));
-    [1, -1].forEach(function (sg) { spots.push(P[0].clone().addScaledVector(n0, sg * (h + .06)).addScaledVector(up, .16)); });
-    spots.push(P[0].clone().addScaledVector(up, -.04));
-    spots.sort(function (p, q) { return q.y - p.y; });   // top to bottom: the chase runs down to the machine
     var bg = new THREE.SphereGeometry(.03, 10, 8);
-    spots.forEach(function (q, n) { var bm = new THREE.Mesh(bg, bulbMats[(spots.length - n) % 3]); bm.position.set(q.x, q.y, .015); a.add(bm); });
-    var glow = new THREE.PointLight(0xff3a2a, 1.8, 3.4, 2); glow.position.set(.2, -1.1, .4); a.add(glow);
+    spots.forEach(function (q, n) { var bm = new THREE.Mesh(bg, bulbMats[(3000 - Math.floor(n / 2)) % 3]); bm.position.set(q.x, q.y, .015); a.add(bm); });
+    var glow = new THREE.PointLight(0xff3a2a, 1.8, 3.4, 2); glow.position.copy(new THREE.Vector3(P[N >> 1].x, P[N >> 1].y, .4)); a.add(glow);
     // brackets to the back railing (like the wall arms in the photo)
     var br = Std({ color: 0x5a0a10, roughness: .5, metalness: .6 });
-    [-.35, -1.25].forEach(function (y) { var b = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .5), br); b.position.set(-.02, y, -.32); add(b, a); var pl = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, .03), br); pl.position.set(-.02, y, -.58); add(pl, a); });
-    a.position.set(side * 1.9, 3.35, -.95); if (side > 0) a.scale.x = -1;
+    [P[Math.round(N * .2)], P[Math.round(N * .75)]].forEach(function (q) { var b = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .5), br); b.position.set(q.x, q.y, -.32); add(b, a); var pl = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, .03), br); pl.position.set(q.x, q.y, -.58); add(pl, a); });
+    a.position.set(o.x, o.y, -.95); a.rotation.z = o.rz || 0; a.scale.setScalar(o.s || 1);
     sta.add(a); a.traverse(function (o) { o.userData.noMerge = true; });
   }
-  marquee(-1); marquee(1);
+  // not a mirrored pair: the left one hangs long and hooks at the bottom, the right one is shorter and arcs over the top before diving in
+  marquee({ c: [0, 0, 0, -1.05, -.02, -1.42, .55, -1.62], x: -1.95, y: 3.45, rz: -.04 });
+  marquee({ c: [0, 0, 0, .8, -.9, .95, -1.05, .1], x: 2.05, y: 1.75, rz: -.7, s: .95 });
 
   var lastDraw = -1, lastT = 0;
   function tick(t) {
