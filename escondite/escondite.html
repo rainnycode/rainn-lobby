@@ -1954,32 +1954,41 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     var warm = new THREE.SpotLight(0xffa850, 13, 11, .95, .65, 1.5); warm.position.set(-.5, 3.9, -10.3); warm.target.position.set(-.5, 0, -10.3); scene.add(warm); scene.add(warm.target);
     var warm2 = new THREE.SpotLight(0xff9d4a, 6, 7, .8, .8, 1.5); warm2.position.set(-4.4, 3.8, -11); warm2.target.position.set(-4.4, 0, -11); scene.add(warm2); scene.add(warm2.target);
     life.warm = warm;
-    // the 1080 flag on a real pole (steel pipe in a bucket of concrete), waving in the draft from the broken windows
-    var FW = 3.4, FH = 2.2, POLE = { x: 3.7, z: -8.6 }, PH = 5.0;
-    var fg = new THREE.PlaneGeometry(FW, FH, 36, 18); fg.translate(FW / 2, -FH / 2, 0);
+    // the 1080 flag hanging from the mezzanine railing: real cloth, tied at 4 points, swags between them, folds, sways in the draft
+    var FW = 3.8, FH = 2.7, TIES = [-1.78, -.6, .6, 1.78];
+    var fg = new THREE.PlaneGeometry(FW, FH, 60, 40), fp = fg.attributes.position;
+    for (var vi = 0; vi < fp.count; vi++) {
+      var X = fp.getX(vi), Y = fp.getY(vi), down = (FH / 2 - Y) / FH;            // 0 at the top, 1 at the hem
+      var k = 0; while (k < TIES.length - 2 && X > TIES[k + 1]) k++;
+      var u = Math.max(0, Math.min(1, (X - TIES[k]) / (TIES[k + 1] - TIES[k])));
+      var swag = Math.sin(Math.PI * u) * .16 * Math.pow(1 - Math.min(1, down * 2.2), 2);   // the top edge sags between the ties
+      var fold = Math.cos(Math.PI * 2 * u) * .12 * (.35 + .65 * Math.min(1, down * 3)) + Math.sin(X * 6.3 + Y * 1.7) * .018 + Math.sin(X * 13.1 - Y * .8) * .008;
+      var hem = down > .93 ? Math.sin(X * 9.4) * .03 * (down - .93) / .07 : 0;
+      fp.setXYZ(vi, X * (1 - .012 * down), Y - swag - hem - Math.abs(Math.sin(Math.PI * u)) * .04 * down, fold);
+    }
+    fg.computeVertexNormals();
     var ft = new THREE.TextureLoader().load("tex/flag-1080.jpg"); ft.encoding = THREE.sRGBEncoding; ft.anisotropy = maxAniso;
-    var fmat = new THREE.MeshStandardMaterial({ map: ft, roughness: .8, side: THREE.DoubleSide });
+    var weave = canvasTex(64, 64, function (x, w, h) { px(x, "#808080", 0, 0, w, h); for (var i = 0; i < w; i += 2) { x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(i, 0, 1, h); x.fillStyle = "rgba(0,0,0,.3)"; x.fillRect(0, i, w, 1); } }, { color: false });
+    weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(60, 42);
+    var fmat = new THREE.MeshPhysicalMaterial({ map: ft, roughness: .92, metalness: 0, bumpMap: weave, bumpScale: .006, side: THREE.DoubleSide, sheen: new THREE.Color(0x553333), envMapIntensity: .4 });
+    fmat.userData.matte = true;   // cloth: no clearcoat
     flag = new THREE.Mesh(fg, fmat);
-    flag.position.set(POLE.x + .05, PH - .12, POLE.z); flag.rotation.y = .18; flag.userData.base = fg.attributes.position.array.slice(); flag.castShadow = !isTouch; scene.add(flag);
-    var pipe = new THREE.MeshStandardMaterial({ color: 0x6a6e74, roughness: .35, metalness: .85 });
-    var pole = new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, PH + .1, 14), pipe); pole.position.set(POLE.x, (PH + .1) / 2, POLE.z); pole.castShadow = !isTouch; scene.add(pole);
-    var knob = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshStandardMaterial({ color: 0xb08a3a, roughness: .25, metalness: .9 })); knob.position.set(POLE.x, PH + .2, POLE.z); scene.add(knob);
-    var bucket = new THREE.Mesh(new THREE.CylinderGeometry(.34, .28, .5, 20), new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: .5, metalness: .3 })); bucket.position.set(POLE.x, .25, POLE.z); bucket.castShadow = bucket.receiveShadow = true; scene.add(bucket);
-    var conc = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .04, 20), new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: .95 })); conc.position.set(POLE.x, .49, POLE.z); scene.add(conc);
-    // the rope down the pole
-    var rope = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, PH - .6, 5), new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: .9 })); rope.position.set(POLE.x + .06, PH / 2 + .1, POLE.z + .02); scene.add(rope);
-    var fl = new THREE.SpotLight(0xdfe6ff, 10, 13, .38, .6, 1.3); fl.position.set(POLE.x + 2.2, .6, POLE.z + 5.5); fl.target = flag; scene.add(fl);
+    flag.position.set(5.4, 5.4 - 1.35, -11.72); flag.userData.base = fp.array.slice(); flag.castShadow = !isTouch; flag.receiveShadow = true; scene.add(flag);
+    // the knots tying it to the railing
+    var knot = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: .95 }); knot.userData.matte = true;
+    TIES.forEach(function (tx) { var kn = new THREE.Mesh(new THREE.TorusGeometry(.06, .025, 8, 14), knot); kn.position.set(5.4 + tx, 5.42, -11.74); kn.rotation.y = Math.PI / 2; scene.add(kn); });
+    var fl = new THREE.SpotLight(0xdfe6ff, 9, 12, .42, .6, 1.3); fl.position.set(5.4, .8, -6.6); fl.target = flag; scene.add(fl);
     ticks.push(tickHome);
   }
   function tickHome(t) {
     if (flag) {
       var a = flag.geometry.attributes.position, b = flag.userData.base;
-      // fixed at the pole (x = 0), waves travel out to the free end; the gusts come and go
-      var gust = .75 + .25 * Math.sin(t * .37) * Math.sin(t * .23 + 1);
+      // tied at the top: the draft moves the lower part more; slow belly + small ripples
+      var gust = .7 + .3 * Math.sin(t * .37) * Math.sin(t * .23 + 1);
       for (var i = 0; i < a.count; i++) {
-        var x = b[i * 3], y = b[i * 3 + 1], f = x / 3.4, ff = f * f;
-        a.array[i * 3 + 2] = (Math.sin(x * 2.3 - t * 3.2 + y * .4) * .2 * f + Math.sin(x * 4.7 - t * 5.1 - y * 1.3) * .05 * ff) * gust;
-        a.array[i * 3] = x - ff * .1 * (1 - gust * .6); a.array[i * 3 + 1] = y - ff * .22 * (1.15 - gust) + Math.sin(x * 2 - t * 3.2) * .03 * f;
+        var x = b[i * 3], y = b[i * 3 + 1], d = Math.max(0, (1.35 - y) / 2.7), d2 = d * d;
+        a.array[i * 3 + 2] = b[i * 3 + 2] + (Math.sin(t * .8 + x * .5) * .11 * d2 + Math.sin(x * 2.2 + t * 1.7 - y) * .035 * d + Math.sin(x * 5.3 - t * 2.6 + y * 2) * .01 * d) * gust;
+        a.array[i * 3] = b[i * 3] + Math.sin(t * .6 + y) * .02 * d2 * gust;
       }
       a.needsUpdate = true; flag.geometry.computeVertexNormals();
     }
