@@ -731,7 +731,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     [[2.0, 2.3], [.75, .92]].forEach(function (r) { var ring = new THREE.Mesh(new THREE.RingGeometry(r[0], r[1], 40), redB); ring.rotation.x = -Math.PI / 2; g.add(ring); });
     [[0, 0, 5.4, .16], [0, 0, .16, 5.4]].forEach(function (l) { var bar = new THREE.Mesh(new THREE.PlaneGeometry(l[2], l[3]), redB); bar.rotation.x = -Math.PI / 2; g.add(bar); });
     g.position.y = .03; scene.add(g);
-    var hubLight = new THREE.SpotLight(0xdde6ff, 1.6, 16, .45, .5, 1); hubLight.position.set(0, 11, 0); hubLight.target.position.set(0, 0, 0); scene.add(hubLight); scene.add(hubLight.target);
+    var hubLight = new THREE.SpotLight(0xdde6ff, 1.6, 16, .45, .5, 1); hubLight.position.set(0, 11, 0); hubLight.target.position.set(0, 0, 0); /* perf: sin luz extra */
     // reserved spot: rainn sitting, hands together (placeholder)
     var seat = new THREE.Group();
     var block = at(box(2.2, .7, 1.05, concrete), 0, .35, -.05); block.castShadow = block.receiveShadow = true; seat.add(block);   // his seat (the model has no crate of its own)
@@ -898,7 +898,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var mq = new THREE.Mesh(new THREE.PlaneGeometry(W * .88, .34), new THREE.MeshBasicMaterial({ map: marq, toneMapped: false, color: 0xffffff }));
   mq.position.set(.548, 2.65, 0); mq.rotation.y = Math.PI / 2; cab.add(mq);
   var mqFrame = new THREE.Mesh(new THREE.BoxGeometry(.04, .42, W * .94), steel); mqFrame.position.set(.5, 2.65, 0); add(mqFrame);
-  var mqLight = new THREE.PointLight(0xff2a3c, 1.1, 2.6, 2); mqLight.position.set(1.0, 2.7, 0); cab.add(mqLight);
+  var mqLight = new THREE.PointLight(0xff2a3c, 1.1, 2.6, 2); mqLight.position.set(1.0, 2.7, 0);
 
   // control panel
   var cSeg = seg(prof[4], prof[5]);
@@ -1033,7 +1033,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   juke.add(record);
   var arm = add(new THREE.Mesh(new THREE.BoxGeometry(.22, .012, .012), chrome)); arm.position.set(.16, wy - .16, FZ - .1); arm.rotation.set(.55, .5, 0);
   var stack = add(new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .08, 40), black)); stack.position.set(.26, wy - .27, FZ - .22); stack.rotation.x = .2;
-  var inLight = new THREE.PointLight(0xffb36b, 1.4, 1.2, 2); inLight.position.set(0, wy + .2, FZ - .08); juke.add(inLight);
+  var inLight = new THREE.PointLight(0xffb36b, 1.4, 1.2, 2); inLight.position.set(0, wy + .2, FZ - .08);
   var winGlass = new THREE.Mesh(new THREE.ShapeGeometry(winShape, 30), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, transparent: true, opacity: .09, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false }));
   winGlass.position.z = FZ + .01; juke.add(winGlass);
   var winRing = new THREE.CatmullRomCurve3(archPts(wr + .02, wy - .32, 36).map(function (p) { p.y += 0; return p; }), false, "centripetal");
@@ -1163,7 +1163,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var vf = add(new THREE.Mesh(new THREE.BoxGeometry(.09, .07, .1), rubber), cam); vf.position.set(-.04, .13, -.15);
   var mic = add(new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .16, 10), Std({ color: 0x3a3a3a, roughness: .9 })), cam); mic.rotation.x = Math.PI / 2; mic.position.set(0, .14, .1);
   var tally = new THREE.Mesh(new THREE.SphereGeometry(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2338, toneMapped: false })); tally.position.set(.07, .07, .172); cam.add(tally);
-  var tallyLight = new THREE.PointLight(0xff2338, .4, .6, 2); tallyLight.position.set(.07, .07, .2); cam.add(tallyLight);
+  var tallyLight = new THREE.PointLight(0xff2338, .4, .6, 2); tallyLight.position.set(.07, .07, .2);
 
   // LED panel on a stand, cool fill
   var stand = new THREE.Group(); stand.position.set(-1.6, 0, .9); stand.rotation.y = .9; set.add(stand);
@@ -1299,7 +1299,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var lapScr = add(new THREE.Mesh(new THREE.BoxGeometry(.34, .23, .01), Std({ color: 0x8a8e94, roughness: .3, metalness: .8 })), table); lapScr.position.set(.1, 1.06, -.3); lapScr.rotation.x = -.25;
   var wave = canvasTex(128, 80, function (x, w, h) { px(x, "#05070c", 0, 0, w, h); x.strokeStyle = "#2a8cff"; x.lineWidth = 1; for (var i = 0; i < w; i++) { var a = Math.abs(Math.sin(i * .21) * Math.sin(i * .043)) * 14 + 2; x.beginPath(); x.moveTo(i, 22 - a); x.lineTo(i, 22 + a); x.stroke(); } x.strokeStyle = "#ff2338"; for (var j = 0; j < w; j++) { var b = Math.abs(Math.sin(j * .17 + 1) * Math.cos(j * .05)) * 12 + 2; x.beginPath(); x.moveTo(j, 58 - b); x.lineTo(j, 58 + b); x.stroke(); } });
   var lapGlow = new THREE.Mesh(new THREE.PlaneGeometry(.31, .2), new THREE.MeshBasicMaterial({ map: wave, toneMapped: false, color: 0x9a9a9a })); lapGlow.position.set(.1, 1.06, -.293); lapGlow.rotation.x = -.25; table.add(lapGlow);
-  var djLight = new THREE.PointLight(0x4a7dff, .6, 1.6, 2); djLight.position.set(0, 1.25, .1); table.add(djLight);
+  var djLight = new THREE.PointLight(0x4a7dff, .6, 1.6, 2); djLight.position.set(0, 1.25, .1);
 
   // setlist taped to the floor
   var setTex = canvasTex(256, 360, function (x, w, h) {
@@ -1361,7 +1361,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   // glow: blue from the gota tanks, red from the delivery slot
   var blue = new THREE.PointLight(0x3aa8ff, 1.4, 3.4, 2); blue.position.set(0, 1.5, .5); sta.add(blue);
-  var red = new THREE.PointLight(0xff2338, .5, 1.6, 2); red.position.set(0, .95, .45); sta.add(red);
+  var red = new THREE.PointLight(0xff2338, .5, 1.6, 2); red.position.set(0, .95, .45);
   // key light from the front-left, cold rim from behind-right: the machine reads as a shape, not a black block
   var key = new THREE.SpotLight(0xdfe8ff, 7, 7, .5, .6, 1.4); key.position.set(-1.6, 3.2, 2.6); key.target.position.set(0, 1.2, -.35); sta.add(key); sta.add(key.target);
   var rim = new THREE.SpotLight(0x7fb8ff, 6, 6, .55, .7, 1.4); rim.position.set(1.8, 3, -2.2); rim.target.position.set(0, 1.3, -.35); sta.add(rim); sta.add(rim.target);
@@ -1431,7 +1431,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       var sl = new THREE.SpotLight(0xffe2b8, 3, 6, .7, .6, 1.4); sl.position.set(0, sy + H / 2 + .9, -.2); sl.target = sign; sta.add(sl);
       sign.traverse(function (o) { o.userData.noMerge = true; });
     });
-    var plateGlow = new THREE.PointLight(0xffe6c4, .8, 1.4, 2); plateGlow.position.set(ALQ.sx, ALQ.gy + .05, ALQ.gz + .3); sta.add(plateGlow);
+    var plateGlow = new THREE.PointLight(0xffe6c4, .8, 1.4, 2); plateGlow.position.set(ALQ.sx, ALQ.gy + .05, ALQ.gz + .3);
     RAIN.top = ALQ.ry0; RAIN.bottom = ALQ.ry1; RAIN.x = ALQ.rx; RAIN.z = ALQ.rz; rain.visible = true;
   });
 
@@ -1464,7 +1464,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     spots.push(e.clone().addScaledVector(te, hl * .82));
     var bg = new THREE.SphereGeometry(.03, 10, 8);
     spots.forEach(function (q, n) { var bm = new THREE.Mesh(bg, bulbMats[(3000 - Math.floor(n / 2)) % 3]); bm.position.set(q.x, q.y, .015); a.add(bm); });
-    var glow = new THREE.PointLight(0xff3a2a, 1.8, 3.4, 2); glow.position.copy(new THREE.Vector3(P[N >> 1].x, P[N >> 1].y, .4)); a.add(glow);
+    var glow = new THREE.PointLight(0xff3a2a, 1.8, 3.4, 2); glow.position.copy(new THREE.Vector3(P[N >> 1].x, P[N >> 1].y, .4));
     // brackets to the back railing (like the wall arms in the photo)
     var br = Std({ color: 0x5a0a10, roughness: .5, metalness: .6 });
     [P[Math.round(N * .2)], P[Math.round(N * .75)]].forEach(function (q) { var b = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .5), br); b.position.set(q.x, q.y, -.32); add(b, a); var pl = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, .03), br); pl.position.set(q.x, q.y, -.58); add(pl, a); });
@@ -1578,7 +1578,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function bag(x, y, z, ry) { var g = new THREE.SphereGeometry(.3, 18, 12), p = g.attributes.position; for (var i = 0; i < p.count; i++) { p.setX(i, p.getX(i) * 1.35); p.setY(i, p.getY(i) * .62 * (1 - Math.abs(p.getX(i)) * .12)); p.setZ(i, p.getZ(i) * .85); } g.computeVertexNormals(); var m = add(new THREE.Mesh(g, bagM)); m.position.set(x, y, z); m.rotation.y = ry; }
   bag(-.85, .18, -.7, .06); bag(-.05, .18, -.74, -.03); bag(.75, .18, -.7, .05); bag(-.45, .5, -.72, -.04); bag(.35, .5, -.74, .03); bag(1.35, .18, -.35, -.7);
 
-  var dispLight = new THREE.PointLight(0xffb347, .7, 1.4, 2); dispLight.position.set(-.18, 1.2, .6); rd.add(dispLight);
+  var dispLight = new THREE.PointLight(0xffb347, .7, 1.4, 2); dispLight.position.set(-.18, 1.2, .6);
 
   function radioTick(t) {
     var x = disp.userData.ctx, w = 256, h = 64;
@@ -2973,7 +2973,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function resize() {
     if (!gl) return;
     var w = innerWidth, h = innerHeight;
-    var pr = Math.min(devicePixelRatio || 1, prCap);
+    // tope de píxeles: en pantallas grandes / retina no dibuja más de ~2.3 MP (1.5 MP en celular), el bloom y la luz cuestan por píxel
+    var pr = Math.min(devicePixelRatio || 1, prCap, Math.sqrt((isTouch ? 1.5e6 : 2.3e6) / Math.max(1, w * h)));
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
     if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr * Q.bloomK * 2, h * pr * Q.bloomK * 2); }
     camera.aspect = w / h;
