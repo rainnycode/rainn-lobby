@@ -50,7 +50,7 @@ Página = **mundo 3D que se explora como un juego**: "el escondite de rainn".
 | 5 monitores CRT en el mezzanine | Los números (máx. 5 líneas + screenshots) | ✅ código |
 | Radio "108.0 MHz", libreta, sacos de arena | Contacto + links a perfiles | ✅ código |
 | ~~Bultos envueltos en plástico~~ | ~~Lo que viene~~ | ❌ quitado el 6 dic a pedido de Rubén |
-| Pared con mapa "PTY · SECTOR 1080", polaroids, hilo rojo | Manga (entrada a `historia/`) | ✅ código |
+| Estación de computadoras (antes muro del mapa, cambiado el 6 dic) | Manga (entrada a `historia/`) | ✅ código |
 | Revista abierta sobre pallets + copias tiradas en el piso (lámpara de pinza) | Moodboard (revista que se lee pasando páginas) | ✅ código (fotos de prueba) |
 | Tablero de expedientes MÚSICA / OTRAS COSAS (BASKIAT, PASH, SYS VINTAGE) | Colaboraciones | ✅ código (Rubén lo aprobó: "así está bien") |
 | Repisa de figuras: rainn, Sebs (martillo/gorra), Kim Atenea (espíritu de agua), JD RED (piel roja, mono negro, llamas) | Bio + universo + personajes | ⏳ placeholder — falta 3D |
@@ -171,3 +171,4 @@ Rojo de la mira como acento, **Inter Tight** en títulos, letras grandes y fáci
 - Luces 41 → 31: quitadas las que casi no se notaban (luz del centro `hubLight`, brillitos del arcade/rockola/cámara/DJ/radio, placa y ranura roja de la tienda, luces de las flechas). Las variables siguen en el código pero sin `add` (los ticks no fallan). Los bombillos/pantallas brillan igual por el bloom.
 - Tope de píxeles en `resize()`: máx. ~2.3 MP en PC y 1.5 MP en celular (pantallas retina/grandes ya no dibujan 4–5 MP).
 - Texturas de relieve/brillo a 1024 (rainn, alambique, JustDiego), el color sigue a 2048: rainn 2.6 → 0.9 MB, descarga total 12 → 10 MB. Script: reescribe el buffer respetando `EXT_meshopt_compression` (NO usar `glbtex.write` con modelos de gltfpack: rompe el buffer de respaldo).
+- **Manga = estación de computadoras (6 dic):** Rubén: el muro del mapa "más como una laptop o unas computadoras, que no sea muy chico". `make_mood()` ahora: escritorio de metal 3.4 m, CRT grande beige con MANGA.EXE (NEPO + mira quieta + actos I/II/III + barra de tareas con "Archivo: Bounty Hunter"), CRT chico con consola verde "cargando acto II", laptop abierta (consola + PROGRESO 02 en Mochiy), repisa con 2 CRT (mira "OBJETIVO FIJADO" y mapa "PTY · SECTOR 1080"), torre, teclado, cables, post-its, la misma lámpara. Pantallas en canvas con paleta Hunter, se redibujan 8 veces/s (`screens`, `toneMapped:false`). Sin luces nuevas. Etiqueta "Las computadoras". `VIEW.mood = [5.4, 2.3, 1.7]`. Ojo: la pantalla va .03 delante del marco (con .017 hacía z-fighting en rayas).
