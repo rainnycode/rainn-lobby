@@ -1843,7 +1843,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   // each work lamp has its own character: warm tungsten, cold LED, a green-ish fluorescent tube
   var LCOL = { bio: [0xffc690, 1], juego: [0x8fb0ff, 1.05], musica: [0xffb06a, 1.05], videos: [0xe2ebff, .95], shows: [0xff9a5c, 1.1], "1080": [0xdfe8ff, 1], tienda: [0x9fd2ff, 1.15], mood: [0xffb070, 1], revista: [0xfff0d8, .7], colabs: [0xd2ffe2, .9], contacto: [0xffc27a, .95] };
-  function lampOf(k) { return LAMP * (LCOL[SECTIONS[k].id] || [0, 1])[1]; }
+  function lampOf(k) { return LAMP * (LCOL[SECTIONS[k].id] || [0, 1])[1] * (isTouch ? 1.25 : 1); }
   var LAMP = 15, SHADOW_IDS = ["juego", "musica", "shows", "videos"], beamMat;
   function buildObjects() {
     beamMat = new THREE.MeshBasicMaterial({ map: canvasTex(64, 256, function (x, w, h) { var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); var gx = x.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, "rgba(0,0,0,1)"); gx.addColorStop(.5, "rgba(0,0,0,0)"); gx.addColorStop(1, "rgba(0,0,0,1)"); x.globalCompositeOperation = "destination-out"; x.fillStyle = gx; x.fillRect(0, 0, w, h); }), color: 0x9fb4d8, transparent: true, opacity: .1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -1858,7 +1858,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       bb.getSize(size); bb.getCenter(ctr);
       var hit = new THREE.Mesh(new THREE.BoxGeometry(size.x + .6, size.y + .6, size.z + .6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
       hit.position.copy(ctr); hit.userData.idx = i; hit.visible = false; scene.add(hit); hitBoxes.push(hit);
-      var lc = LCOL[s.id] || [0xe6eeff, 1], sp = new THREE.SpotLight(lc[0], LAMP * lc[1], 16, .42, .4, 1.5); if (SHADOW_IDS.indexOf(s.id) >= 0 && !isTouch) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.0002; sp.shadow.normalBias = .03; }
+      var lc = LCOL[s.id] || [0xe6eeff, 1], sp = new THREE.SpotLight(lc[0], LAMP * lc[1] * (isTouch ? 1.25 : 1), 16, .42, .4, 1.5); if (SHADOW_IDS.indexOf(s.id) >= 0 && !isTouch) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -.0002; sp.shadow.normalBias = .03; }
       sp.position.set(p[0], y + 9.5, p[1]); sp.target.position.set(p[0], y, p[1]);
       scene.add(sp); scene.add(sp.target);
       var pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(lc[0]).lerp(new THREE.Color(0xbfd2ff), .4), transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -3030,11 +3030,11 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     if (gl) {
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x040507);
-      scene.fog = new THREE.FogExp2(0x040507, .022);
+      scene.fog = new THREE.FogExp2(0x040507, isTouch ? .015 : .022);
       camera = new THREE.PerspectiveCamera(50, 1, .1, 120);
       raycaster = new THREE.Raycaster();
       clock = new THREE.Clock();
-      renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+      renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = isTouch ? 1.32 : 1.05;
       renderer.shadowMap.enabled = !isTouch; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
       maxAniso = renderer.capabilities.getMaxAnisotropy();
       (function () {
@@ -3044,17 +3044,19 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
         panel(-9.9, 4.5, -4, 6, .25, 0x9fb0cc, Math.PI / 2); panel(9.9, 4.5, 4, 6, .25, 0x9fb0cc, -Math.PI / 2); panel(0, 2, -9.9, 2, 1, 0x8a1020);
         scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .04).texture;
       })();
-      scene.add(new THREE.AmbientLight(0x2a3444, .2));
-      scene.add(new THREE.HemisphereLight(0x5a6c88, 0x050505, .22));
+      scene.add(new THREE.AmbientLight(0x2a3444, isTouch ? .34 : .2));
+      scene.add(new THREE.HemisphereLight(0x5a6c88, 0x0d0d10, isTouch ? .5 : .22));
+      // phones have no point lights or shadows: a soft fill that follows the camera keeps everything readable
+      if (isTouch) { var fill = new THREE.DirectionalLight(0xc9d6ee, .4); scene.add(fill); scene.add(fill.target); ticks.push(function () { fill.position.copy(camera.position).add(new THREE.Vector3(0, 3, 0)); fill.target.position.copy(camState.look); }); }
       bar.style.width = "30%";
       buildRoom(); bar.style.width = "60%";
       buildObjects(); buildAtmos(); buildLife(); buildHome(); buildDogs(); buildQuest(); glossify(); bar.style.width = "100%";
       if (isTouch) scene.traverse(function (o) { if (o.isPointLight) o.visible = false; });
       composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene, camera));
       bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), .55, .5, .82); composer.addPass(bloom);
-      grade = new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+      grade = new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: isTouch ? .72 : .5 } },
         vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - .5; float v = smoothstep(.9, .3, length(d)); c.rgb *= mix(.5, 1.0, v); c.rgb += (h(vUv * 800.0) - .5) * .03; float l = dot(c.rgb, vec3(.299,.587,.114)); c.rgb = mix(c.rgb, c.rgb * vec3(.86,.98,1.1), (1.0 - smoothstep(.0, .45, l)) * .7); c.rgb = mix(c.rgb, c.rgb * vec3(1.08,1.0,.9), smoothstep(.35, .9, l) * .55); c.rgb = clamp((c.rgb - .5) * 1.08 + .5 - .01, 0.0, 1.0); gl_FragColor = c; }" });
+        fragmentShader: "uniform sampler2D tDiffuse; uniform float uTime; uniform float uVig; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - .5; float v = smoothstep(.9, .3, length(d)); c.rgb *= mix(uVig, 1.0, v); c.rgb += (h(vUv * 800.0) - .5) * .03; float l = dot(c.rgb, vec3(.299,.587,.114)); c.rgb = mix(c.rgb, c.rgb * vec3(.86,.98,1.1), (1.0 - smoothstep(.0, .45, l)) * .7); c.rgb = mix(c.rgb, c.rgb * vec3(1.08,1.0,.9), smoothstep(.35, .9, l) * .55); c.rgb = clamp((c.rgb - .5) * 1.08 + .5 - .01, 0.0, 1.0); gl_FragColor = c; }" });
       composer.addPass(grade);
       orbitPose(0, camState);
       // tiny props don't need to cast shadows (each one is drawn again for every shadow light)
