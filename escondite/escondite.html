@@ -277,17 +277,18 @@ body.pc-pov .hud-bottom, body.pc-pov #minimap, body.pc-pov .map-wrap, body.pc-po
 #pcpov { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease; overflow: hidden; }
 #pcpov.on { opacity: 1; }
 #pcpov.used .pcp-hint { opacity: 0; }
+@media (max-width: 700px) { .pcp-hint { top: auto; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } }
 #pcpov[hidden] { display: none; }
 .pcp-s { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: auto; overflow: hidden; background: #0b0c0f; cursor: default; backface-visibility: hidden; }
 .pcp-s::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,.07) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.3)); }
-.pcp-s.off { filter: brightness(.55) saturate(.8); cursor: pointer; transition: filter .3s; }
+.pcp-s.off { filter: brightness(.78) saturate(.9); cursor: pointer; transition: filter .3s; }
 .pcp-s.off:hover { filter: brightness(.75); }
 .pcp-s.off * { pointer-events: none; }
 .pcp-bar { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; font-family: "Share Tech Mono", monospace; }
 .pcp-bar button { font: 14px/1 "Share Tech Mono", monospace; letter-spacing: .06em; padding: 10px 14px; border: 0; cursor: pointer; background: rgba(10,12,16,.82); color: #c9d2e6; box-shadow: 0 0 0 1px rgba(244,251,251,.18) inset; white-space: nowrap; }
 .pcp-bar button.on { background: #f4fbfb; color: #2b4fc9; }
 .pcp-bar .pcp-x { color: #f4fbfb; background: var(--red, #ff2338); }
-.pcp-hint { position: absolute; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transition: opacity .4s; margin: 0; text-align: center; font: 12px "Share Tech Mono", monospace; letter-spacing: .14em; color: rgba(244,251,251,.6); text-transform: uppercase; }
+.pcp-hint { position: absolute; left: 0; right: 0; top: calc(18px + env(safe-area-inset-top, 0px)); transition: opacity .4s; margin: 0; text-align: center; font: 12px "Share Tech Mono", monospace; letter-spacing: .14em; color: rgba(244,251,251,.6); text-transform: uppercase; }
 
 /* HUD */
 .hud-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
@@ -1707,7 +1708,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   // ---- pantallas (canvas, se redibujan ~8 veces por segundo) ----
   var HB = "#2b4fc9", HB2 = "#3c6cf0", MINT = "#9cf0a8", YEL = "#f7f39a", GRID = "#8ea9f4", LAV = "#e8eef7", CON = "#24403f", CONT = "#9cff9c", WHITE = "#f4fbfb", PINK = "#e9577a";
   var screens = [];
-  function screen(w, h, draw) { var tx = canvasTex(w, h, function () {}); var m = new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }); m.color.setScalar(.85); m.userData.live = true; var s = { tx: tx, x: tx.userData.ctx, w: w, h: h, draw: draw, mat: m }; screens.push(s); return s; }
+  // sin sRGB: los colores del canvas llegan tal cual a la pantalla, igual que la versión interactiva (HTML)
+  function screen(w, h, draw) { var tx = canvasTex(w, h, function () {}, { color: false }); var m = new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }); m.color.setScalar(.86); m.userData.live = true; var s = { tx: tx, x: tx.userData.ctx, w: w, h: h, draw: draw, mat: m }; screens.push(s); return s; }
   function scan(x, w, h) { var g = x.createRadialGradient(w / 2, h / 2, h * .3, w / 2, h / 2, w * .7); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.45)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
   function win(x, X, Y, W, H, title, fill) { px(x, WHITE, X - 3, Y - 3, W + 6, H + 6); var g = x.createLinearGradient(X, 0, X + W, 0); g.addColorStop(0, HB); g.addColorStop(1, HB2); x.fillStyle = g; x.fillRect(X, Y, W, 18); x.fillStyle = WHITE; x.font = "13px 'Share Tech Mono', monospace"; x.fillText(title, X + 6, Y + 13); px(x, WHITE, X + W - 16, Y + 4, 10, 10); px(x, fill, X, Y + 18, W, H - 18); }
   function gridBg(x, w, h, c) { px(x, c, 0, 0, w, h); x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 1; for (var i = 0; i < w; i += 24) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, h); x.stroke(); } for (var j = 0; j < h; j += 24) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(w, j + .5); x.stroke(); } }
@@ -1715,7 +1717,10 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function taskbar(x, w, h, tabs, t) { var g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, HB); g.addColorStop(1, HB2); x.fillStyle = g; x.fillRect(0, h - 26, w, 26); px(x, YEL, 6, h - 21, 50, 16); x.fillStyle = HB; x.font = "12px 'Share Tech Mono', monospace"; x.fillText("INICIO", 11, h - 9); var X = 64; tabs.forEach(function (tb) { x.font = "12px 'Share Tech Mono', monospace"; var tw = x.measureText(tb).width + 14; px(x, "rgba(255,255,255,.2)", X, h - 21, tw, 16); x.fillStyle = WHITE; x.fillText(tb, X + 7, h - 9); X += tw + 6; }); x.fillStyle = WHITE; x.fillText(Math.floor(t) % 2 ? "02:14" : "02 14", w - 46, h - 9); }
 
   // pantalla grande: el manga, arco NEPO
-  var main = screen(512, 328, function (x, w, h, t) {
+  // las pantallas se pintan igual que las interactivas de parts/pc.js (PC.paint); lo de abajo es solo respaldo
+  var main = screen(960, 615, function (x, w, h, t) {
+    if (window.PC && window.PC.paint && window.PC.paint(0, x, w, h)) return;
+    x.save(); x.scale(w / 512, h / 328); w = 512; h = 328;
     gridBg(x, w, h, GRID);
     win(x, 18, 14, w - 36, 182, "MANGA.EXE — rainn", "#14161c");
     x.save(); x.beginPath(); x.rect(18, 32, w - 36, 164); x.clip();
@@ -1729,10 +1734,12 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       x.fillStyle = "#14161c"; x.font = "italic 900 30px 'Exo 2', sans-serif"; x.fillText(a[0], X + 10, Y + 50); x.font = "12px 'Share Tech Mono', monospace"; x.fillText(a[1], X + 10, Y + 68);
       if (i === 2) { x.fillStyle = PINK; x.fillText("BLOQUEADO", X + 72, Y + 50); }
     });
-    taskbar(x, w, h, ["MANGA.EXE", "Archivo: Bounty Hunter"], t); scan(x, w, h);
+    taskbar(x, w, h, ["MANGA.EXE", "Archivo: Bounty Hunter"], t); scan(x, w, h); x.restore();
   });
   // laptop: escritorio azul con consola + cuadro amarillo
-  var lap = screen(512, 320, function (x, w, h, t) {
+  var lap = screen(960, 615, function (x, w, h, t) {
+    if (window.PC && window.PC.paint && window.PC.paint(1, x, w, h)) return;
+    x.save(); x.scale(w / 512, h / 320); w = 512; h = 320;
     gridBg(x, w, h, GRID);
     win(x, 16, 14, 290, 196, "consola — sector1080", CON);
     x.font = "13px 'Share Tech Mono', monospace"; x.fillStyle = CONT;
@@ -1741,7 +1748,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     win(x, 322, 24, 170, 120, "PROGRESO", YEL);
     x.fillStyle = PINK; x.font = "44px 'Mochiy Pop One', sans-serif"; x.fillText("02", 352, 108); x.font = "12px 'Share Tech Mono', monospace"; x.fillStyle = "#14161c"; x.fillText("actos abiertos", 342, 132);
     win(x, 322, 160, 170, 96, "LAV.TXT", LAV); x.fillStyle = "#14161c"; x.fillText("la mira se queda", 332, 198); x.fillText("derecha y quieta.", 332, 216);
-    taskbar(x, w, h, ["consola", "PROGRESO"], t); scan(x, w, h);
+    taskbar(x, w, h, ["consola", "PROGRESO"], t); scan(x, w, h); x.restore();
   });
   // las 2 pantallas (izq. manga, der. escritorio): el POV de "Computer" se pega a ellas
   var pcScr = window.escPC.screens;
@@ -1824,7 +1831,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   });
   var lastF = -1;
   function mapaTick(t) {
-    var f = Math.floor(t * 8); if (f === lastF) return; lastF = f;
+    var f = Math.floor(t); if (f === lastF) return; lastF = f;   // 1 vez por segundo: solo cambia el reloj (y las letras al cargar)
     screens.forEach(function (s) { s.draw(s.x, s.w, s.h, t); s.tx.needsUpdate = true; });
   }
   screens.forEach(function (s) { s.draw(s.x, s.w, s.h, 0); s.tx.needsUpdate = true; });
@@ -3228,4 +3235,4 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 <script src="parts/gotas.js?v=1203b"></script>
 <script src="parts/tienda.js?v=1203b"></script>
 <script src="parts/revista.js?v=1203d"></script>
-<script src="parts/pc.js?v=1208c"></script>
+<script src="parts/pc.js?v=1208e"></script>
