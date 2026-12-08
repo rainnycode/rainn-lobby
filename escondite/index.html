@@ -1687,7 +1687,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function make_mood() {
   /* ---------- estación de computadoras (manga): CRTs + laptop con la interfaz retro-futurista ---------- */
   var grp = new THREE.Group();
-  function add(m, parent) { m.castShadow = true; m.receiveShadow = true; (parent || grp).add(m); return m; }
+  var fb;
+  function add(m, parent) { m.castShadow = true; m.receiveShadow = true; (parent || fb || grp).add(m); return m; }
   var steel = Std({ color: 0x7a8088, roughness: .32, metalness: .9 });
   var black = Std({ color: 0x0b0b0d, roughness: .4, metalness: .2 });
   var beige = Std({ color: 0x8f8a7c, roughness: .55, metalness: .05 });   // plástico viejo de CRT, sucio
@@ -1704,19 +1705,19 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   function taskbar(x, w, h, tabs, t) { var g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, HB); g.addColorStop(1, HB2); x.fillStyle = g; x.fillRect(0, h - 26, w, 26); px(x, YEL, 6, h - 21, 50, 16); x.fillStyle = HB; x.font = "12px 'Share Tech Mono', monospace"; x.fillText("INICIO", 11, h - 9); var X = 64; tabs.forEach(function (tb) { x.font = "12px 'Share Tech Mono', monospace"; var tw = x.measureText(tb).width + 14; px(x, "rgba(255,255,255,.2)", X, h - 21, tw, 16); x.fillStyle = WHITE; x.fillText(tb, X + 7, h - 9); X += tw + 6; }); x.fillStyle = WHITE; x.fillText(Math.floor(t) % 2 ? "02:14" : "02 14", w - 46, h - 9); }
 
   // pantalla grande: el manga, arco NEPO
-  var main = screen(512, 384, function (x, w, h, t) {
+  var main = screen(512, 328, function (x, w, h, t) {
     gridBg(x, w, h, GRID);
-    win(x, 18, 14, w - 36, 236, "MANGA.EXE — rainn", "#14161c");
-    x.save(); x.beginPath(); x.rect(18, 32, w - 36, 218); x.clip();
-    mira(x, w - 120, 140, 70, "rgba(255,35,56,.9)");
-    x.fillStyle = WHITE; x.font = "italic 900 92px 'Exo 2', sans-serif"; x.fillText("NEPO", 36, 150);
-    x.font = "13px 'Share Tech Mono', monospace"; px(x, PINK, 38, 172, 150, 20); x.fillStyle = WHITE; x.fillText("ARCO ACTUAL · AHORA", 44, 186);
-    x.fillStyle = "rgba(244,251,251,.7)"; x.fillText("> leer el manga" + (Math.floor(t * 2) % 2 ? " ▮" : ""), 38, 226);
+    win(x, 18, 14, w - 36, 182, "MANGA.EXE — rainn", "#14161c");
+    x.save(); x.beginPath(); x.rect(18, 32, w - 36, 164); x.clip();
+    mira(x, w - 118, 114, 56, "rgba(255,35,56,.9)");
+    x.fillStyle = WHITE; x.font = "italic 900 84px 'Exo 2', sans-serif"; x.fillText("NEPO", 36, 118);
+    x.font = "13px 'Share Tech Mono', monospace"; px(x, PINK, 38, 134, 150, 20); x.fillStyle = WHITE; x.fillText("ARCO ACTUAL · AHORA", 44, 148);
+    x.fillStyle = "rgba(244,251,251,.7)"; x.fillText("> leer el manga" + (Math.floor(t * 2) % 2 ? " ▮" : ""), 38, 182);
     x.restore();
     [["I", "Casi te da", MINT], ["II", "Aún nos siguen…", YEL], ["III", "???", LAV]].forEach(function (a, i) {
-      var X = 18 + i * 162, Y = 268; win(x, X, Y, 150, 82, "ACTO " + a[0], a[2]);
-      x.fillStyle = "#14161c"; x.font = "italic 900 30px 'Exo 2', sans-serif"; x.fillText(a[0], X + 10, Y + 54); x.font = "12px 'Share Tech Mono', monospace"; x.fillText(a[1], X + 10, Y + 72);
-      if (i === 2) { x.fillStyle = PINK; x.fillText("BLOQUEADO", X + 72, Y + 54); }
+      var X = 18 + i * 162, Y = 214; win(x, X, Y, 150, 76, "ACTO " + a[0], a[2]);
+      x.fillStyle = "#14161c"; x.font = "italic 900 30px 'Exo 2', sans-serif"; x.fillText(a[0], X + 10, Y + 50); x.font = "12px 'Share Tech Mono', monospace"; x.fillText(a[1], X + 10, Y + 68);
+      if (i === 2) { x.fillStyle = PINK; x.fillText("BLOQUEADO", X + 72, Y + 50); }
     });
     taskbar(x, w, h, ["MANGA.EXE", "Archivo: Bounty Hunter"], t); scan(x, w, h);
   });
@@ -1732,6 +1733,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     win(x, 322, 160, 170, 96, "LAV.TXT", LAV); x.fillStyle = "#14161c"; x.fillText("la mira se queda", 332, 198); x.fillText("derecha y quieta.", 332, 216);
     taskbar(x, w, h, ["consola", "PROGRESO"], t); scan(x, w, h);
   });
+  // respaldo hecho en código (se ve mientras carga el modelo 3D, o si no carga)
+  fb = new THREE.Group(); grp.add(fb);
   // ---- setup: escritorio negro con 2 monitores grandes (sin pared atrás) ----
   var DY = .8, DZ = 0;
   var deskM = Std({ color: 0x141518, roughness: .35, metalness: .4 });
@@ -1743,7 +1746,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   });
   add(new THREE.Mesh(new THREE.BoxGeometry(2.9, .05, .05), steel)).position.set(0, .55, DZ - .42);
   // tira LED azul debajo del borde de atrás (sin luz real, brilla con el bloom)
-  var led = new THREE.Mesh(new THREE.BoxGeometry(3.0, .012, .012), new THREE.MeshBasicMaterial({ color: 0x3c6cf0, toneMapped: false })); led.position.set(0, DY - .035, DZ - .47); grp.add(led);
+  var led = new THREE.Mesh(new THREE.BoxGeometry(3.0, .012, .012), new THREE.MeshBasicMaterial({ color: 0x3c6cf0, toneMapped: false })); led.position.set(0, DY - .035, DZ - .47); fb.add(led);
 
   // monitor de pantalla plana: marco negro fino, brazo y base
   function monitor(s, W, H) {
@@ -1759,8 +1762,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   // izquierda: MANGA.EXE (4:3) · derecha: consola + PROGRESO (16:10)
   var MH = .96, mA = monitor(main, 1.28, MH), mB = monitor(lap, 1.4, .875);
   var footY = function (H) { return DY + .025 + .025 + .2 + H / 2; };
-  mA.position.set(-.7, footY(MH), DZ - .12); mA.rotation.y = .16; grp.add(mA);
-  mB.position.set(.74, footY(.875), DZ - .12); mB.rotation.y = -.16; grp.add(mB);
+  mA.position.set(-.7, footY(MH), DZ - .12); mA.rotation.y = .16; fb.add(mA);
+  mB.position.set(.74, footY(.875), DZ - .12); mB.rotation.y = -.16; fb.add(mB);
   // teclado mecánico, mouse y pad
   var pad = add(new THREE.Mesh(new THREE.BoxGeometry(1.5, .006, .42), Std({ color: 0x0c0d10, roughness: .9 }))); pad.position.set(0, DY + .028, DZ + .26); pad.userData.matte = true;
   var kbd = add(new THREE.Mesh(new THREE.BoxGeometry(.78, .035, .25), black)); kbd.position.set(-.12, DY + .05, DZ + .26);
@@ -1769,8 +1772,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   add(new THREE.Mesh(new THREE.BoxGeometry(.07, .03, .12), black)).position.set(.5, DY + .046, DZ + .28);
   // torre en el piso con ventana de vidrio y brillo azul adentro
   var tower = add(new THREE.Mesh(new THREE.BoxGeometry(.24, .5, .5), black)); tower.position.set(1.15, .25, DZ - .05);
-  var tg = new THREE.Mesh(new THREE.PlaneGeometry(.38, .3), new THREE.MeshBasicMaterial({ color: 0x1d3a8a, toneMapped: false })); tg.rotation.y = -Math.PI / 2; tg.position.set(1.15 - .121, .28, DZ - .05); grp.add(tg);
-  var tl = new THREE.Mesh(new THREE.BoxGeometry(.01, .02, .02), new THREE.MeshBasicMaterial({ color: 0x4cff6a })); tl.position.set(1.15, .44, DZ + .201); tl.rotation.y = Math.PI / 2; grp.add(tl);
+  var tg = new THREE.Mesh(new THREE.PlaneGeometry(.38, .3), new THREE.MeshBasicMaterial({ color: 0x1d3a8a, toneMapped: false })); tg.rotation.y = -Math.PI / 2; tg.position.set(1.15 - .121, .28, DZ - .05); fb.add(tg);
+  var tl = new THREE.Mesh(new THREE.BoxGeometry(.01, .02, .02), new THREE.MeshBasicMaterial({ color: 0x4cff6a })); tl.position.set(1.15, .44, DZ + .201); tl.rotation.y = Math.PI / 2; fb.add(tl);
   // taza, audífonos colgados del borde
   var mug = add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .04, .1, 14), Std({ color: 0xd9d6cf, roughness: .3 }))); mug.position.set(-1.3, DY + .075, DZ + .2);
   var hp = add(new THREE.Mesh(new THREE.TorusGeometry(.1, .014, 8, 20, Math.PI), black)); hp.position.set(-1.5, DY - .06, DZ + .2); hp.rotation.set(0, Math.PI / 2, Math.PI);
@@ -1782,13 +1785,31 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   });
 
   // lámpara de brazo prensada al escritorio, alumbra el teclado
-  var lampG = new THREE.Group(); lampG.position.set(-1.45, DY + .025, DZ - .4); grp.add(lampG);
+  var lampG = new THREE.Group(); lampG.position.set(-1.45, DY + .025, DZ - .4); fb.add(lampG);
   add(new THREE.Mesh(new THREE.BoxGeometry(.08, .08, .08), steel), lampG).position.set(0, .04, 0);
   var a1 = add(new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, 1.3, 8), steel), lampG); a1.position.set(.08, .68, .05); a1.rotation.z = -.15;
   var a2 = add(new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, .7, 8), steel), lampG); a2.position.set(.4, 1.38, .25); a2.rotation.set(.6, 0, -1.1);
   var shade = add(new THREE.Mesh(new THREE.ConeGeometry(.13, .2, 20, 1, true), Std({ color: 0x1b1d20, roughness: .4, metalness: .6, side: THREE.DoubleSide })), lampG); shade.position.set(.72, 1.42, .45); shade.rotation.set(-.4, 0, .5);
   var bulbW = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff4dc, toneMapped: false })); bulbW.position.set(.7, 1.36, .46); lampG.add(bulbW);
   var lampL = new THREE.SpotLight(0xfff0d8, 4, 4, .8, .6, 1.5); lampL.position.set(-.75, DY + 1.4, DZ + .1); lampL.target.position.set(0, DY, DZ + .2); grp.add(lampL); grp.add(lampL.target);
+  // ---- modelo 3D (Higgsfield/Tripo, opción C): tablones negros sobre bloques de concreto, 2 monitores viejos ----
+  // el modelo mira hacia +x; las pantallas (medidas con rayos) llevan encima las pantallas animadas
+  var SU = { k: 2.9 };
+  loadGLTF(["setup/setup.glb", "setup/setup.json"], function (gltf) {
+    var m = gltf.scene, inner = new THREE.Group(); inner.add(m);
+    m.traverse(function (o) { if (!o.isMesh) return; o.castShadow = !isTouch; o.receiveShadow = true; o.material.envMapIntensity = 1.1; });
+    // pantallas en coordenadas del modelo: [z centro, x centro, ancho, giro y, pantalla]
+    [[.075, -.056, .2815, 1.464, main], [-.255, -.028, .286, 1.366, lap]].forEach(function (d) {
+      var sc = new THREE.Mesh(new THREE.PlaneGeometry(d[2], .18), d[4].mat); sc.rotation.y = d[3];
+      sc.position.set(d[1] + Math.sin(d[3]) * .008, .175, d[0] + Math.cos(d[3]) * .008); sc.userData.noMerge = true; m.add(sc);
+    });
+    inner.scale.setScalar(SU.k); inner.rotation.y = -Math.PI / 2; inner.updateMatrixWorld(true);
+    var bb = new THREE.Box3().setFromObject(inner);
+    inner.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    grp.add(inner); grp.remove(fb);
+    // la lámpara de la luz va sobre la lámpara del modelo (cabeza arriba a la izquierda)
+    lampL.position.set(-1.0, 1.95, .55); lampL.target.position.set(-.2, 1.05, .4);
+  });
   var lastF = -1;
   function mapaTick(t) {
     var f = Math.floor(t * 8); if (f === lastF) return; lastF = f;
