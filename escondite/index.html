@@ -584,7 +584,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       '<p><strong>Próximo drop.</strong> ' + P + '</p>' },
     { id: "tienda", obj: "Alambique 1080", name: "Tienda", html:
       '<div class="shop" id="shop"></div><p class="note">Las gotas se ganan con misiones y secretos del escondite. Nada aquí se compra con dinero.</p>' },
-    { id: "mood", obj: "Las computadoras", name: "Manga", html:
+    { id: "mood", obj: "El setup", name: "Computer", html:
       '<h2>El manga de rainn</h2><p>El arco <strong>Nepo</strong>, acto por acto. Lo que está pasando ahora.</p>' +
       '<a class="cta" href="historia/">Leer el manga →</a>' },
     { id: "revista", obj: "Revista", name: "Moodboard", html: '<div class="mag" id="mag"></div>' },
@@ -610,7 +610,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var sheet = document.getElementById("sheet"), sheetList = document.getElementById("sheet-list");
   var activeIdx = -1, hoverIdx = -1, focusIdx = -1, fromFocus = false;
   // One line per section: what you get if you go in.
-  var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", tienda: "Cambia tus gotas por cosas que nadie más tiene.", mood: "El manga de rainn: el arco Nepo.", revista: "El mundo visual de rainn, página por página.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles." };
+  var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", tienda: "Cambia tus gotas por cosas que nadie más tiene.", mood: "Dos monitores: el manga de NEPO y el escritorio de rainn.", revista: "El mundo visual de rainn, página por página.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles." };
   var focusCard = document.getElementById("focus");
   var touchAim = { x: innerWidth / 2, y: innerHeight / 2 };
 
@@ -2583,25 +2583,27 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     activeIdx = i; hideLock(); sfx("open"); updateMusic();
     panelEb.textContent = s.obj + " · " + s.name;
     panelBody.innerHTML = s.html;
-    var isShop = s.id === "tienda", isMag = s.id === "revista";
+    var isShop = s.id === "tienda", isMag = s.id === "revista", isPC = s.id === "mood";
     document.body.classList.toggle("shop-open", isShop);
     document.body.classList.toggle("mag-open", isMag);
+    document.body.classList.toggle("pc-open", isPC);
     if (isMag && window.renderMag) window.renderMag(panelBody);
+    if (isPC && window.renderPC) window.renderPC(panelBody);
     if (isShop) { if (window.renderShop) window.renderShop(panelBody); if (window.alambiqueEnter) window.alambiqueEnter(); window.escMachine.hum(true); }
     menu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("hot", +b.dataset.i === i); });
     document.body.classList.add("panel-open"); camShift.target = narrowView() ? .28 : 0;
     panel.setAttribute("aria-hidden", "false");
     var reveal = function () { panel.classList.add("open"); panelBody.scrollTop = 0; if (!isTouch) setTimeout(function () { document.getElementById("back").focus({ preventScroll: true }); }, 50); };
     // the shop waits for the machine to wake up before taking the whole screen
-    if (gl) { objects.forEach(function (o, k) { o.light.intensity = lampOf(k) * (k === i ? 1.4 : .45); }); startTween(viewFor(i), 1.1, isShop || isMag ? null : reveal); setTimeout(reveal, isShop ? 1700 : isMag ? 950 : 450); } else reveal();
+    if (gl) { objects.forEach(function (o, k) { o.light.intensity = lampOf(k) * (k === i ? 1.4 : .45); }); startTween(viewFor(i), 1.1, isShop || isMag || isPC ? null : reveal); setTimeout(reveal, isShop ? 1700 : isMag || isPC ? 950 : 450); } else reveal();
     hideHint(); lastAction = performance.now();
   }
   function closeSection() {
     if (activeIdx < 0) return;
     sfx("back");
-    document.body.classList.remove("shop-open", "mag-open"); window.escMachine.hum(false);
+    document.body.classList.remove("shop-open", "mag-open", "pc-open"); window.escMachine.hum(false);
     if (fromFocus) { var back = activeIdx; fromFocus = false; panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("panel-open"); menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); }); focusSection(back); return; }
-    activeIdx = -1; camShift.target = 0; updateMusic(); document.body.classList.remove("shop-open", "mag-open"); window.escMachine.hum(false);
+    activeIdx = -1; camShift.target = 0; updateMusic(); document.body.classList.remove("shop-open", "mag-open", "pc-open"); window.escMachine.hum(false);
     panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("panel-open");
     menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); });
@@ -3071,7 +3073,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       var startQ = Q.level; Q.level = 3; applyQuality(startQ);
       resize();
       window.addEventListener("resize", resize);
-      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, camera: camera, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality, talk: talkRainn, diego: talkDiego, phone: talkPhone, focus: function (id) { focusSection(SECTIONS.findIndex(function (x) { return x.id === id; })); } };
+      if (/[?&]debug\b/.test(location.search)) window.__esc = { renderer: renderer, scene: scene, camera: camera, composer: composer, bloom: bloom, Q: Q, setQ: applyQuality, talk: talkRainn, diego: talkDiego, phone: talkPhone, focus: function (id) { focusSection(SECTIONS.findIndex(function (x) { return x.id === id; })); }, open: function (id) { openSection(SECTIONS.findIndex(function (x) { return x.id === id; })); } };
       requestAnimationFrame(frame);
     } else { bar.style.width = "100%"; introDone = true; }
     var seen = false; try { seen = localStorage.getItem("rainn-escondite-visto") === "1"; } catch (e) {}
@@ -3090,6 +3092,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 <script src="parts/gotas.js?v=1203b"></script>
 <script src="parts/tienda.js?v=1203b"></script>
 <script src="parts/revista.js?v=1203d"></script>
+<script src="parts/pc.js?v=1208a"></script>
 
 </body>
 </html>
