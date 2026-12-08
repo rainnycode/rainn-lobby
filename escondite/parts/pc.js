@@ -84,6 +84,12 @@
     '.pc-lock{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 0}.pc-lock .pc-mira{width:70px;fill:none;stroke:#ff2338;stroke-width:2.4}.pc-lock b{color:#e9577a;font-size:16px}' +
     '.pc-note{background:#e8eef7;margin:-12px;padding:12px}.pc-note p{margin:0 0 6px}' +
     '.pc-empty{text-align:center;margin:10px 0;font-size:15px}.pc-empty span{font-size:11px;color:#5b6684}' +
+    // POV sobre los monitores 3D: la pantalla mide lo que diga escondite.html (grande 960×615 · chica 600×385)
+    '.pcv{width:100%;height:100%}.pcv .pc-scr{width:100%;height:100%;aspect-ratio:auto}'+
+    '.pcv .pc-nepo{font-size:118px}.pcv .pc-manga .pc-mira{max-width:230px}.pcv .pc-open-w{top:7%;width:min(66%,560px)}.pcv .pc-open-w .pc-in{max-height:470px}.pcv.sm .pc-open-w .pc-in{max-height:270px}'+
+    '.pcv:not(.sm) .pc-ic{width:112px;font-size:15px;gap:8px}.pcv:not(.sm) .pc-i{transform:scale(1.25);margin:5px 0}.pcv .pc-ic span{background:rgba(20,22,28,.55)}.pcv .pc-ic.on span,.pcv .pc-ic:hover span{background:#2b4fc9}'+
+    '.pcv.sm .pc-nepo{font-size:66px}.pcv.sm .pc-chip{font-size:11px;margin-top:6px}.pcv.sm .pc-go{margin-top:8px;font-size:13px;padding:6px 10px}.pcv.sm .pc-acts{height:24%}.pcv.sm .pc-acts b{font-size:17px}.pcv.sm .pc-acts small{font-size:10px}'+
+    '.pcv.sm .pc-ic{width:70px;font-size:11px;padding:3px 2px}.pcv.sm .pc-icons{gap:0 8px}.pcv.sm .pc-i{width:36px;height:30px}.pcv.sm .pc-i-note,.pcv.sm .pc-i-trash,.pcv.sm .pc-i-txt{width:26px}.pcv.sm .pc-prog b{font-size:24px}.pcv.sm .pc-open-w{left:26%;width:70%;top:5%}.pcv.sm .pc-files{grid-template-columns:repeat(2,1fr);gap:6px}'+
     // zoom: el monitor elegido se agranda, el otro se va
     '.pc.z .pc-desk{grid-template-columns:1fr}' +
     '.pc.z-l .pc-mon:nth-child(2),.pc.z-r .pc-mon:nth-child(1){display:none}' +
@@ -94,62 +100,88 @@
     '.pc-hint{text-align:center;color:#9aa6c4;font-size:13px;margin-top:14px;letter-spacing:.08em}.pc.z .pc-hint{display:none}' +
     '@media (max-width:760px){.pc-desk{grid-template-columns:1fr;gap:16px;align-content:start}.pc-mon:nth-child(n){transform:none}.pc-top h2{font-size:30px}' +
     '.pc-ic{width:62px;font-size:11px;padding:3px 2px}.pc-icons{gap:2px 8px}.pc:not(.z) .pc-i{width:34px;height:28px}.pc:not(.z) .pc-i-note,.pc:not(.z) .pc-i-trash,.pc:not(.z) .pc-i-txt{width:26px}.pc.z .pc-top span{display:none}.pc-prog{width:34%}.pc-prog b{font-size:22px}.pc-acts small{display:none}.pc-acts b{font-size:16px}.pc-open-w{left:5%;width:90%;top:6%}.pc.z .pc-mon{max-width:100%}' +
-    '.pc.z-l .pc-scr{aspect-ratio:3/4}.pc.z-l .pc-manga{height:58%}.pc.z-l .pc-mira{top:30%;width:44%}.pc.z-r .pc-scr{aspect-ratio:3/4}.pc.z-r .pc-prog{top:auto;bottom:34px}}';
+    '.pc.z-l .pc-scr{aspect-ratio:3/4}.pc.z-l .pc-manga{height:58%}.pc.z-l .pc-mira{top:30%;width:44%}.pc.z-r .pc-scr{aspect-ratio:3/4}.pc.z-r .pc-prog{top:auto;bottom:34px}}' +
+    '.pcv.pc.z-l .pc-manga{height:62%}.pcv.pc.z-l .pc-mira{top:50%;width:34%}.pcv.pc.z-r .pc-prog{top:6%;bottom:auto}';
 
   function addCSS() { if (document.getElementById("pc-css")) return; var st = document.createElement("style"); st.id = "pc-css"; st.textContent = CSS; document.head.appendChild(st); }
   function sfx(k) { if (window.escSfx) window.escSfx(k); }
   function clock() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
   function tb(title, close) { return '<div class="pc-tb">' + title + (close ? '<button type="button" data-close>×</button>' : '<i></i>') + '</div>'; }
 
-  window.renderPC = function (root) {
-    addCSS();
+  function screenL() {
+    return '<div class="pc-w pc-manga">' + tb("MANGA.EXE — rainn") + '<div class="pc-in">' + MIRA + '<div class="pc-nepo">NEPO</div><span class="pc-chip">ARCO ACTUAL · AHORA</span>' +
+        '<a class="pc-go" href="historia/">Leer el manga →</a></div></div>' +
+      '<div class="pc-acts">' +
+        '<div class="pc-w">' + tb("ACTO I") + '<div class="pc-in" style="background:#9cf0a8"><b>I</b><small>Casi te da</small></div></div>' +
+        '<div class="pc-w">' + tb("ACTO II") + '<div class="pc-in" style="background:#f7f39a"><b>II</b><small>Aún nos siguen apuntando</small></div></div>' +
+        '<div class="pc-w">' + tb("ACTO III") + '<div class="pc-in" style="background:#e8eef7"><b>III</b><small style="color:#e9577a">BLOQUEADO</small></div></div>' +
+      '</div>' +
+      '<div class="pc-task"><b>INICIO</b><span>MANGA.EXE</span><span>Archivo: Bounty Hunter</span><em class="pc-clock">' + clock() + '</em></div>';
+  }
+  function screenR() {
     var icons = ICONS.map(function (c) { return '<button type="button" class="pc-ic" data-ic="' + c.id + '"><i class="pc-i pc-i-' + c.ico + '"></i><span>' + c.name + '</span></button>'; }).join("");
-    root.innerHTML =
-      '<div class="pc">' +
-        '<div class="pc-top"><h2>COMPUTER</h2><span>el setup de rainn</span><button type="button" class="pc-back">‹ Monitores</button></div>' +
-        '<div class="pc-desk">' +
-          '<div role="button" tabindex="0" class="pc-mon" data-m="l" aria-label="Monitor izquierdo: el manga, arco NEPO"><div class="pc-scr">' +
-            '<div class="pc-w pc-manga">' + tb("MANGA.EXE — rainn") + '<div class="pc-in">' + MIRA + '<div class="pc-nepo">NEPO</div><span class="pc-chip">ARCO ACTUAL · AHORA</span>' +
-              '<a class="pc-go" href="historia/">Leer el manga →</a></div></div>' +
-            '<div class="pc-acts">' +
-              '<div class="pc-w">' + tb("ACTO I") + '<div class="pc-in" style="background:#9cf0a8"><b>I</b><small>Casi te da</small></div></div>' +
-              '<div class="pc-w">' + tb("ACTO II") + '<div class="pc-in" style="background:#f7f39a"><b>II</b><small>Aún nos siguen apuntando</small></div></div>' +
-              '<div class="pc-w">' + tb("ACTO III") + '<div class="pc-in" style="background:#e8eef7"><b>III</b><small style="color:#e9577a">BLOQUEADO</small></div></div>' +
-            '</div>' +
-            '<div class="pc-task"><b>INICIO</b><span>MANGA.EXE</span><span>Archivo: Bounty Hunter</span><em class="pc-clock">' + clock() + '</em></div>' +
-          '</div><span class="pc-label">MONITOR 1 · MANGA</span></div>' +
-          '<div role="button" tabindex="0" class="pc-mon" data-m="r" aria-label="Monitor derecho: el escritorio"><div class="pc-scr">' +
-            '<div class="pc-icons">' + icons + '</div>' +
-            '<div class="pc-w pc-prog">' + tb("PROGRESO") + '<div class="pc-in"><b>02</b><small>actos abiertos</small></div></div>' +
-            '<div class="pc-w pc-open-w" role="dialog">' + tb('<span class="pc-wt">C:\\</span>', true) + '<div class="pc-in"></div></div>' +
-            '<div class="pc-task"><b>INICIO</b><span class="pc-tw">Escritorio</span><em class="pc-clock">' + clock() + '</em></div>' +
-          '</div><span class="pc-label">MONITOR 2 · ESCRITORIO</span></div>' +
-        '</div>' +
-        '<p class="pc-hint">Elige una pantalla</p>' +
-      '</div>';
-
-    var pc = root.querySelector(".pc"), win = root.querySelector(".pc-open-w"), tw = root.querySelector(".pc-tw");
-    function zoom(side) {
-      pc.classList.remove("z", "z-l", "z-r"); closeWin();
-      if (side) { pc.classList.add("z", "z-" + side); sfx("open"); } else sfx("back");
-    }
-    function closeWin() { win.classList.remove("show"); tw.textContent = "Escritorio"; root.querySelectorAll(".pc-ic").forEach(function (b) { b.classList.remove("on"); }); }
-    root.querySelectorAll(".pc-mon").forEach(function (m) {
-      m.addEventListener("click", function (e) { if (!pc.classList.contains("z")) { e.preventDefault(); zoom(m.dataset.m); } });
-      m.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !pc.classList.contains("z") && e.target === m) { e.preventDefault(); zoom(m.dataset.m); } });
-    });
-    root.querySelector(".pc-back").addEventListener("click", function () { zoom(null); });
-    root.querySelectorAll(".pc-ic").forEach(function (b) {
+    return '<div class="pc-icons">' + icons + '</div>' +
+      '<div class="pc-w pc-prog">' + tb("PROGRESO") + '<div class="pc-in"><b>02</b><small>actos abiertos</small></div></div>' +
+      '<div class="pc-w pc-open-w" role="dialog">' + tb('<span class="pc-wt">C:\\</span>', true) + '<div class="pc-in"></div></div>' +
+      '<div class="pc-task"><b>INICIO</b><span class="pc-tw">Escritorio</span><em class="pc-clock">' + clock() + '</em></div>';
+  }
+  // escritorio: los íconos abren su ventana (live() dice si ya se puede usar)
+  function wireDesk(scope, live) {
+    var win = scope.querySelector(".pc-open-w"), tw = scope.querySelector(".pc-tw");
+    function closeWin() { win.classList.remove("show"); tw.textContent = "Escritorio"; scope.querySelectorAll(".pc-ic").forEach(function (b) { b.classList.remove("on"); }); }
+    scope.querySelectorAll(".pc-ic").forEach(function (b) {
       b.addEventListener("click", function (e) {
-        if (!pc.classList.contains("z")) return; e.stopPropagation();
+        if (!live()) return; e.stopPropagation();
         var c = ICONS.filter(function (x) { return x.id === b.dataset.ic; })[0];
-        root.querySelectorAll(".pc-ic").forEach(function (o) { o.classList.toggle("on", o === b); });
+        scope.querySelectorAll(".pc-ic").forEach(function (o) { o.classList.toggle("on", o === b); });
         win.querySelector(".pc-wt").textContent = c.title; win.querySelector(".pc-in").innerHTML = c.win; win.classList.add("show");
         tw.textContent = c.title; sfx("select");
       });
     });
     win.querySelector("[data-close]").addEventListener("click", function (e) { e.stopPropagation(); closeWin(); sfx("back"); });
-    // reloj de la barra de tareas
-    var iv = setInterval(function () { if (!document.body.contains(pc)) return clearInterval(iv); root.querySelectorAll(".pc-clock").forEach(function (c) { c.textContent = clock(); }); }, 20000);
+    return closeWin;
+  }
+  function tickClock(el) {
+    var iv = setInterval(function () { if (!document.body.contains(el)) return clearInterval(iv); el.querySelectorAll(".pc-clock").forEach(function (c) { c.textContent = clock(); }); }, 20000);
+  }
+
+  // POV: las dos pantallas van encima de los monitores del modelo 3D (escondite.html las proyecta cada cuadro)
+  window.PC = {
+    mount: function (elL, elR, small) {
+      addCSS();
+      elL.innerHTML = '<div class="pc pcv z z-l' + (small ? ' sm' : '') + '"><div class="pc-scr">' + screenL() + '</div></div>';
+      elR.innerHTML = '<div class="pc pcv z z-r' + (small ? ' sm' : '') + '"><div class="pc-scr">' + screenR() + '</div></div>';
+      var closeWin = wireDesk(elR, function () { return !elR.classList.contains("off"); });
+      tickClock(elL); tickClock(elR);
+      return { closeWin: closeWin };
+    }
+  };
+
+  window.renderPC = function (root) {
+    addCSS();
+    root.innerHTML =
+      '<div class="pc">' +
+        '<div class="pc-top"><h2>COMPUTER</h2><span>el setup de rainn</span><button type="button" class="pc-back">‹ Monitores</button></div>' +
+        '<div class="pc-desk">' +
+          '<div role="button" tabindex="0" class="pc-mon" data-m="l" aria-label="Monitor izquierdo: el manga, arco NEPO"><div class="pc-scr">' + screenL() +
+          '</div><span class="pc-label">MONITOR 1 · MANGA</span></div>' +
+          '<div role="button" tabindex="0" class="pc-mon" data-m="r" aria-label="Monitor derecho: el escritorio"><div class="pc-scr">' + screenR() +
+          '</div><span class="pc-label">MONITOR 2 · ESCRITORIO</span></div>' +
+        '</div>' +
+        '<p class="pc-hint">Elige una pantalla</p>' +
+      '</div>';
+
+    var pc = root.querySelector(".pc");
+    var closeWin = wireDesk(root, function () { return pc.classList.contains("z"); });
+    function zoom(side) {
+      pc.classList.remove("z", "z-l", "z-r"); closeWin();
+      if (side) { pc.classList.add("z", "z-" + side); sfx("open"); } else sfx("back");
+    }
+    root.querySelectorAll(".pc-mon").forEach(function (m) {
+      m.addEventListener("click", function (e) { if (!pc.classList.contains("z")) { e.preventDefault(); zoom(m.dataset.m); } });
+      m.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !pc.classList.contains("z") && e.target === m) { e.preventDefault(); zoom(m.dataset.m); } });
+    });
+    root.querySelector(".pc-back").addEventListener("click", function () { zoom(null); });
+    tickClock(pc);
   };
 })();

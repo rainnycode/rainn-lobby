@@ -42,7 +42,8 @@ body.desktop.panel-open #scene { cursor: default; }
 #mira .dot { fill: var(--red); }
 #mira.locked svg { transform: rotate(45deg) scale(.82); }
 #mira.locked .ring { stroke-width: 3.2; opacity: 1; filter: drop-shadow(0 0 6px rgba(255,35,56,.8)); }
-body.panel-open #mira, body.focus #mira, body.focus #lock-label { opacity: 0; }
+body.panel-open #mira, body.focus #mira, body.focus #lock-label, body.pc-pov #mira, body.pc-pov #lock-label { opacity: 0; }
+body.desktop.pc-pov #scene { cursor: default; }
 body.focus .hud-bottom, body.focus #hint { opacity: 0; pointer-events: none; }
 .hud-bottom { transition: opacity 200ms ease; }
 
@@ -271,6 +272,22 @@ body.shop-open .panel-body { box-sizing: border-box; max-width: 1040px; width: 1
   body.shop-open .sh-cat li { padding: 18px 0; }
 }
 body.shop-open .hud-bottom, body.shop-open #minimap, body.shop-open .map-wrap { opacity: 0; pointer-events: none; }
+/* Computer: POV sobre los monitores 3D. Las pantallas HTML se pegan a los monitores del modelo (matrix3d cada cuadro). */
+body.pc-pov .hud-bottom, body.pc-pov #minimap, body.pc-pov .map-wrap, body.pc-pov #hint { opacity: 0; pointer-events: none; }
+#pcpov { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease; overflow: hidden; }
+#pcpov.on { opacity: 1; }
+#pcpov.used .pcp-hint { opacity: 0; }
+#pcpov[hidden] { display: none; }
+.pcp-s { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: auto; overflow: hidden; background: #0b0c0f; cursor: default; backface-visibility: hidden; }
+.pcp-s::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,.07) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.3)); }
+.pcp-s.off { filter: brightness(.55) saturate(.8); cursor: pointer; transition: filter .3s; }
+.pcp-s.off:hover { filter: brightness(.75); }
+.pcp-s.off * { pointer-events: none; }
+.pcp-bar { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; font-family: "Share Tech Mono", monospace; }
+.pcp-bar button { font: 14px/1 "Share Tech Mono", monospace; letter-spacing: .06em; padding: 10px 14px; border: 0; cursor: pointer; background: rgba(10,12,16,.82); color: #c9d2e6; box-shadow: 0 0 0 1px rgba(244,251,251,.18) inset; white-space: nowrap; }
+.pcp-bar button.on { background: #f4fbfb; color: #2b4fc9; }
+.pcp-bar .pcp-x { color: #f4fbfb; background: var(--red, #ff2338); }
+.pcp-hint { position: absolute; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transition: opacity .4s; margin: 0; text-align: center; font: 12px "Share Tech Mono", monospace; letter-spacing: .14em; color: rgba(244,251,251,.6); text-transform: uppercase; }
 
 /* HUD */
 .hud-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
@@ -601,6 +618,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   var hint = document.getElementById("hint");
   var sheet = document.getElementById("sheet"), sheetList = document.getElementById("sheet-list");
   var activeIdx = -1, hoverIdx = -1, focusIdx = -1, fromFocus = false;
+  window.escPC = { screens: [] };
   // One line per section: what you get if you go in.
   var TEASER = { bio: "Quién es rainn y los personajes de su universo.", juego: "Juega SALVAME KIM! aquí mismo.", musica: "Los temas, con un click a cada plataforma.", videos: "Los videos, cómo se hacen y el equipo detrás.", shows: "Shows en vivo, con video.", "1080": "La marca y el clan 1080colorado.", tienda: "Cambia tus gotas por cosas que nadie más tiene.", mood: "Dos monitores: el manga de NEPO y el escritorio de rainn.", revista: "El mundo visual de rainn, página por página.", colabs: "Con quién ha trabajado.", contacto: "Booking, prensa y perfiles." };
   var focusCard = document.getElementById("focus");
@@ -1725,6 +1743,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     win(x, 322, 160, 170, 96, "LAV.TXT", LAV); x.fillStyle = "#14161c"; x.fillText("la mira se queda", 332, 198); x.fillText("derecha y quieta.", 332, 216);
     taskbar(x, w, h, ["consola", "PROGRESO"], t); scan(x, w, h);
   });
+  // las 2 pantallas (izq. manga, der. escritorio): el POV de "Computer" se pega a ellas
+  var pcScr = window.escPC.screens;
   // respaldo hecho en código (se ve mientras carga el modelo 3D, o si no carga)
   fb = new THREE.Group(); grp.add(fb);
   // ---- setup: escritorio negro con 2 monitores grandes (sin pared atrás) ----
@@ -1745,7 +1765,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     var g = new THREE.Group();
     add(new THREE.Mesh(new THREE.BoxGeometry(W + .06, H + .06, .05), black), g);
     add(new THREE.Mesh(new THREE.BoxGeometry(W * .5, H * .5, .07), black), g).position.set(0, 0, -.05);
-    var sc = new THREE.Mesh(new THREE.PlaneGeometry(W, H), s.mat); sc.position.set(0, 0, .05); g.add(sc);
+    var sc = new THREE.Mesh(new THREE.PlaneGeometry(W, H), s.mat); sc.position.set(0, 0, .05); g.add(sc); pcScr[s === main ? 0 : 1] = sc;
     var lg = new THREE.Mesh(new THREE.BoxGeometry(.03, .012, .01), new THREE.MeshBasicMaterial({ color: 0xf4fbfb })); lg.position.set(W * .42, -H / 2 - .016, .028); g.add(lg);
     var neck = add(new THREE.Mesh(new THREE.BoxGeometry(.07, H * .5 + .2, .05), steel)); neck.position.set(0, -H * .25 - .1, -.1); g.add(neck);
     var foot = add(new THREE.Mesh(new THREE.BoxGeometry(.46, .025, .3), steel)); foot.position.set(0, -H / 2 - .2 + .0125, -.04); g.add(foot);
@@ -1793,7 +1813,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     // pantallas en coordenadas del modelo: [z centro, x centro, ancho, giro y, pantalla]
     [[.075, -.056, .2815, 1.464, main], [-.255, -.028, .286, 1.366, lap]].forEach(function (d) {
       var sc = new THREE.Mesh(new THREE.PlaneGeometry(d[2], .18), d[4].mat); sc.rotation.y = d[3];
-      sc.position.set(d[1] + Math.sin(d[3]) * .008, .175, d[0] + Math.cos(d[3]) * .008); sc.userData.noMerge = true; m.add(sc);
+      sc.position.set(d[1] + Math.sin(d[3]) * .008, .175, d[0] + Math.cos(d[3]) * .008); sc.userData.noMerge = true; m.add(sc); pcScr[d[4] === main ? 0 : 1] = sc;
     });
     inner.scale.setScalar(SU.k); inner.rotation.y = -Math.PI / 2; inner.updateMatrixWorld(true);
     var bb = new THREE.Box3().setFromObject(inner);
@@ -2601,7 +2621,9 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     document.body.classList.toggle("mag-open", isMag);
     document.body.classList.toggle("pc-open", isPC);
     if (isMag && window.renderMag) window.renderMag(panelBody);
-    if (isPC && window.renderPC) window.renderPC(panelBody);
+    var pov = isPC && gl && window.PC && window.escPC.screens.length === 2;
+    if (isPC && !pov && window.renderPC) window.renderPC(panelBody);
+    if (pov) { document.body.classList.remove("pc-open"); menu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("hot", +b.dataset.i === i); }); objects.forEach(function (o, k) { o.light.intensity = lampOf(k) * (k === i ? 1.4 : .45); }); pcPov.start(); hideHint(); lastAction = performance.now(); return; }
     if (isShop) { if (window.renderShop) window.renderShop(panelBody); if (window.alambiqueEnter) window.alambiqueEnter(); window.escMachine.hum(true); }
     menu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("hot", +b.dataset.i === i); });
     document.body.classList.add("panel-open"); camShift.target = narrowView() ? .28 : 0;
@@ -2613,7 +2635,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   }
   function closeSection() {
     if (activeIdx < 0) return;
-    sfx("back");
+    sfx("back"); pcPov.stop();
     document.body.classList.remove("shop-open", "mag-open", "pc-open"); window.escMachine.hum(false);
     if (fromFocus) { var back = activeIdx; fromFocus = false; panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); document.body.classList.remove("panel-open"); menu.querySelectorAll("button").forEach(function (b) { b.classList.remove("hot"); }); focusSection(back); return; }
     activeIdx = -1; camShift.target = 0; updateMusic(); document.body.classList.remove("shop-open", "mag-open", "pc-open"); window.escMachine.hum(false);
@@ -2623,6 +2645,106 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     if (gl) { objects.forEach(function (o, k) { o.light.intensity = lampOf(k); }); startTween(orbitPose(orbit.theta, { pos: new THREE.Vector3(), look: new THREE.Vector3() }), 1.0, null); }
     lastAction = performance.now();
   }
+
+  /* ---------- Computer: POV sobre los dos monitores del modelo 3D ----------
+     Entrar = la cámara se sienta frente al escritorio y se acerca al monitor izquierdo (manga).
+     Deslizar / ← → / botones = gira al otro monitor. Las pantallas son HTML de verdad (parts/pc.js)
+     pegadas encima de los monitores 3D con una transformación de perspectiva que se recalcula cada cuadro. */
+  var pcPov = (function () {
+    var el = null, S = [], bar = null, P = { on: false, k: 0, shown: false, small: false, DW: 960, DH: 615 };
+    var v = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    function build() {
+      if (el) return;
+      el = document.createElement("div"); el.id = "pcpov"; el.hidden = true;
+      el.innerHTML = '<div class="pcp-s" data-k="0"></div><div class="pcp-s" data-k="1"></div><p class="pcp-hint">Desliza o usa ← → para cambiar de pantalla</p>' +
+        '<div class="pcp-bar"><button type="button" class="pcp-x">‹ Salir</button><button type="button" data-go="0">◀ Manga</button><button type="button" data-go="1">Escritorio ▶</button></div>';
+      document.body.appendChild(el);
+      S = [].slice.call(el.querySelectorAll(".pcp-s")); bar = el.querySelector(".pcp-bar");
+      S.forEach(function (d, k) { d.addEventListener("click", function () { if (P.k !== k) go(k); }); });
+      el.querySelector(".pcp-x").addEventListener("click", function () { closeSection(); });
+      bar.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.go); }); });
+      // deslizar (dedo o mouse arrastrando) cambia de monitor
+      var sw = null;
+      window.addEventListener("pointerdown", function (e) { sw = P.on ? { x: e.clientX, y: e.clientY } : null; }, true);
+      window.addEventListener("resize", function () { if (P.on) startTween(poseFor(P.k), .2, null); });
+      window.addEventListener("pointerup", function (e) {
+        if (!sw || !P.on) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : 0);
+      }, true);
+      window.addEventListener("keydown", function (e) {
+        if (!P.on || e.target.closest && e.target.closest("input,textarea")) return;
+        if (e.key === "ArrowRight") { go(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { go(0); e.preventDefault(); }
+      });
+    }
+    // cámara frente a la pantalla k, a la distancia justa para que llene la vista (deja aire para la barra)
+    function poseFor(k) {
+      var m = window.escPC.screens[k]; m.updateMatrixWorld(true);
+      m.getWorldPosition(v); m.getWorldQuaternion(q); m.getWorldScale(sc);
+      n.set(0, 0, 1).applyQuaternion(q);
+      var W = m.geometry.parameters.width * sc.x, H = m.geometry.parameters.height * sc.y;
+      var t = Math.tan(camera.fov * Math.PI / 360), a = innerWidth / innerHeight;
+      var fillW = a < 1 ? .94 : .8, fillH = a < 1 ? .5 : .74;
+      var d = Math.max((W / fillW) / 2 / (t * a), (H / fillH) / 2 / t);
+      var look = v.clone(); look.y += H * .04;     // un pelito arriba: la barra de abajo no tapa la pantalla
+      return { pos: v.clone().addScaledVector(n, d).setY(v.y + H * .04), look: look };
+    }
+    function go(k) {
+      if (!P.on || k === P.k) return;
+      P.k = k; sfx(k ? "select" : "hover"); el.classList.add("used");
+      S.forEach(function (d, j) { d.classList.toggle("off", j !== k); });
+      bar.querySelectorAll("[data-go]").forEach(function (b) { b.classList.toggle("on", +b.dataset.go === k); });
+      startTween(poseFor(k), .75, null);
+    }
+    function start() {
+      build();
+      P.small = Math.min(innerWidth, innerHeight) < 560;
+      P.DW = P.small ? 600 : 960; P.DH = Math.round(P.DW / 1.5625);
+      S.forEach(function (d) { d.style.width = P.DW + "px"; d.style.height = P.DH + "px"; });
+      window.PC.mount(S[0], S[1], P.small);
+      P.on = true; P.k = 0; P.shown = false; el.hidden = false; el.classList.remove("on", "used");
+      document.body.classList.add("pc-pov"); camShift.target = 0;
+      S.forEach(function (d, j) { d.classList.toggle("off", j !== 0); });
+      bar.querySelectorAll("[data-go]").forEach(function (b) { b.classList.toggle("on", +b.dataset.go === 0); });
+      startTween(poseFor(0), 1.25, function () { P.shown = true; el.classList.add("on"); });
+    }
+    function stop() {
+      if (!P.on) return; P.on = false;
+      document.body.classList.remove("pc-pov");
+      if (el) { el.classList.remove("on"); el.hidden = true; S.forEach(function (d) { d.innerHTML = ""; }); }
+    }
+    // mapea el rectángulo DW×DH a las 4 esquinas proyectadas del monitor (homografía → matrix3d)
+    function homo(w, h, p) {
+      var A = [], B = [], src = [[0, 0], [w, 0], [0, h], [w, h]];
+      for (var i = 0; i < 4; i++) {
+        var x = src[i][0], y = src[i][1], X = p[i][0], Y = p[i][1];
+        A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); B.push(X);
+        A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); B.push(Y);
+      }
+      for (var c = 0; c < 8; c++) {   // eliminación de Gauss
+        var r = c; for (var j = c + 1; j < 8; j++) if (Math.abs(A[j][c]) > Math.abs(A[r][c])) r = j;
+        var tA = A[c]; A[c] = A[r]; A[r] = tA; var tB = B[c]; B[c] = B[r]; B[r] = tB;
+        for (j = 0; j < 8; j++) { if (j === c) continue; var f = A[j][c] / A[c][c]; if (!f) continue; for (var k = c; k < 8; k++) A[j][k] -= f * A[c][k]; B[j] -= f * B[c]; }
+      }
+      var h8 = B.map(function (b, i) { return b / A[i][i]; });
+      return "matrix3d(" + [h8[0], h8[3], 0, h8[6], h8[1], h8[4], 0, h8[7], 0, 0, 1, 0, h8[2], h8[5], 0, 1].join(",") + ")";
+    }
+    var C = [[-.5, .5], [.5, .5], [-.5, -.5], [.5, -.5]];
+    function tick() {
+      camera.updateMatrixWorld();
+      var w = innerWidth, h = innerHeight;
+      S.forEach(function (d, k) {
+        var m = window.escPC.screens[k], gp = m.geometry.parameters, pts = [], ok = true;
+        for (var i = 0; i < 4; i++) {
+          v.set(C[i][0] * gp.width, C[i][1] * gp.height, 0).applyMatrix4(m.matrixWorld);
+          if (v.clone().sub(camera.position).dot(camera.getWorldDirection(n)) < .05) { ok = false; break; }
+          v.project(camera); pts.push([(v.x + 1) / 2 * w, (1 - v.y) / 2 * h]);
+        }
+        if (!ok) { d.style.visibility = "hidden"; return; }
+        d.style.visibility = ""; d.style.transform = homo(P.DW, P.DH, pts);
+      });
+    }
+    return { start: start, stop: stop, tick: tick, get on() { return P.on; } };
+  })();
 
   /* ---------- hover / lock ---------- */
   var mouse = new THREE.Vector2(0, 0), mouseClient = { x: innerWidth / 2, y: innerHeight / 2 }, haveMouse = false;
@@ -3019,6 +3141,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     camShift.cur += (camShift.target - camShift.cur) * Math.min(1, dt * 4.5);
     if (Math.abs(camShift.cur) > .002) camera.setViewOffset(innerWidth, innerHeight, 0, camShift.cur * innerHeight, innerWidth, innerHeight);
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+    if (pcPov.on) pcPov.tick();
 
     if (activeIdx < 0 && !tween) {
       if (!isTouch && haveMouse) setHover(pick((mouseClient.x / innerWidth) * 2 - 1, -(mouseClient.y / innerHeight) * 2 + 1));
@@ -3105,4 +3228,4 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 <script src="parts/gotas.js?v=1203b"></script>
 <script src="parts/tienda.js?v=1203b"></script>
 <script src="parts/revista.js?v=1203d"></script>
-<script src="parts/pc.js?v=1208a"></script>
+<script src="parts/pc.js?v=1208c"></script>
