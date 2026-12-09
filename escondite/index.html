@@ -2285,7 +2285,8 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     updateMusic();
   }
   // Music per section: the arcade plays its song and the rain steps back.
-  var MUSIC_LOOP = { tienda: 20 };
+  // [inicio, fin] del bucle en segundos: la intro con voz suena una vez y luego se repite la parte instrumental sin cortes (Web Audio, sin hueco)
+  var MUSIC_LOOP = { tienda: [40.3, 98.8] }, musicBuf = {};
   var MUSIC = { juego: "audio/arcade.mp3", tienda: "alambique/musica-doowop.mp3" }, music = { el: null, id: null, gain: null };
   function updateMusic() {
     var id = activeIdx >= 0 && activeIdx !== RAINN && SECTIONS[activeIdx] ? SECTIONS[activeIdx].id : null;
@@ -2296,11 +2297,19 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     music = { el: null, id: want, gain: null };
     if (audio.rain) { audio.rain.gain.cancelScheduledValues(t); audio.rain.gain.setValueAtTime(audio.rain.gain.value, t); audio.rain.gain.linearRampToValueAtTime(want ? .12 : 1, t + (want ? .6 : 1.4)); }
     if (!want) return;
-    // MUSIC_LOOP: segundo desde donde se repite (la intro con voz suena una vez y luego se queda en la parte instrumental)
-    var el = new Audio(MUSIC[want]), lf = MUSIC_LOOP[want];
-    if (lf) el.addEventListener("ended", function () { el.currentTime = lf; el.play().catch(function () {}); }); else el.loop = true;
-    var src = ctx.createMediaElementSource(el), g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(audio.master);
+    var lp = MUSIC_LOOP[want], g = ctx.createGain(); g.gain.value = 0; g.connect(audio.master);
     g.gain.linearRampToValueAtTime(1.6, t + 1.2);
+    if (lp) {
+      var me = music, node = null, stopped = false;
+      me.el = { pause: function () { stopped = true; if (node) try { node.stop(); } catch (e) {} } }; me.gain = g;
+      var go = function (buf) { if (stopped || music !== me) return; node = ctx.createBufferSource(); node.buffer = buf; node.loop = true; node.loopStart = lp[0]; node.loopEnd = Math.min(lp[1], buf.duration); node.connect(g); node.start(); };
+      if (musicBuf[want]) go(musicBuf[want]);
+      else fetch(MUSIC[want]).then(function (r) { return r.arrayBuffer(); }).then(function (a) { return new Promise(function (ok, no) { ctx.decodeAudioData(a, ok, no); }); })
+        .then(function (b) { musicBuf[want] = b; go(b); }).catch(function () {});
+      return;
+    }
+    var el = new Audio(MUSIC[want]); el.loop = true;
+    var src = ctx.createMediaElementSource(el); src.connect(g);
     music.el = el; music.gain = g;
     el.play().catch(function () { /* sin archivo todavía: solo se baja la lluvia */ });
   }
