@@ -2285,6 +2285,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     updateMusic();
   }
   // Music per section: the arcade plays its song and the rain steps back.
+  var MUSIC_LOOP = { tienda: 38 };
   var MUSIC = { juego: "audio/arcade.mp3", tienda: "alambique/musica-doowop.mp3" }, music = { el: null, id: null, gain: null };
   function updateMusic() {
     var id = activeIdx >= 0 && activeIdx !== RAINN && SECTIONS[activeIdx] ? SECTIONS[activeIdx].id : null;
@@ -2295,7 +2296,9 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     music = { el: null, id: want, gain: null };
     if (audio.rain) { audio.rain.gain.cancelScheduledValues(t); audio.rain.gain.setValueAtTime(audio.rain.gain.value, t); audio.rain.gain.linearRampToValueAtTime(want ? .12 : 1, t + (want ? .6 : 1.4)); }
     if (!want) return;
-    var el = new Audio(MUSIC[want]); el.loop = true;
+    // MUSIC_LOOP: segundo desde donde se repite (la intro con voz suena una vez y luego se queda en la parte instrumental)
+    var el = new Audio(MUSIC[want]), lf = MUSIC_LOOP[want];
+    if (lf) el.addEventListener("ended", function () { el.currentTime = lf; el.play().catch(function () {}); }); else el.loop = true;
     var src = ctx.createMediaElementSource(el), g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(audio.master);
     g.gain.linearRampToValueAtTime(1.6, t + 1.2);
     music.el = el; music.gain = g;
