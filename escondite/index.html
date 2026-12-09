@@ -2285,7 +2285,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     updateMusic();
   }
   // Music per section: the arcade plays its song and the rain steps back.
-  var MUSIC = { juego: "audio/arcade.mp3", tienda: "alambique/musica-creepy.mp3" }, music = { el: null, id: null, gain: null };
+  var MUSIC = { juego: "audio/arcade.mp3", tienda: "alambique/musica-doowop.mp3" }, music = { el: null, id: null, gain: null };
   function updateMusic() {
     var id = activeIdx >= 0 && activeIdx !== RAINN && SECTIONS[activeIdx] ? SECTIONS[activeIdx].id : null;
     var want = id && MUSIC[id] ? id : null;
