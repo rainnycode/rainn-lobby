@@ -287,6 +287,8 @@ body.shop-open .hud-bottom, body.shop-open #minimap, body.shop-open .map-wrap { 
 body.pc-pov .hud-bottom, body.pc-pov #minimap, body.pc-pov .map-wrap, body.pc-pov #hint { opacity: 0; pointer-events: none; }
 #pcpov { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease; overflow: hidden; }
 #pcpov.on { opacity: 1; }
+body.pc-pov, body.pc-pov canvas, .pcp-s, .pcp-s * { touch-action: pan-y; }
+body.pc-pov { overscroll-behavior: none; }
 .pcp-hint { display: none; }
 .pcp-edge { position: absolute; top: 50%; margin-top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(244,251,251,.28); background: rgba(10,12,16,.62); color: #f4fbfb; font: 30px/1 "Share Tech Mono", monospace; cursor: pointer; pointer-events: auto; display: grid; place-items: center; padding: 0 0 4px; }
 .pcp-edge[data-e="0"] { left: max(12px, env(safe-area-inset-left, 0px)); } .pcp-edge[data-e="1"] { right: max(12px, env(safe-area-inset-right, 0px)); }
@@ -2734,12 +2736,21 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
       // deslizar (dedo o mouse arrastrando) cambia de monitor
       var sw = null;
       // (arrastrar una ventana del escritorio no cuenta como deslizar)
-      window.addEventListener("pointerdown", function (e) { sw = P.on && !(e.target.closest && e.target.closest(".pcp-s:not(.off) .pc-w, .pc-start")) ? { x: e.clientX, y: e.clientY } : null; }, true);
+      // solo la barra de una ventana del escritorio (que se arrastra) y el menú INICIO no cuentan; en el resto de la pantalla sí se desliza
+      window.addEventListener("pointerdown", function (e) { sw = P.on && e.isPrimary !== false && !(e.target.closest && e.target.closest(".pcp-s:not(.off) .pc-dk .pc-w > .pc-tb, .pc-start, .pcp-bar")) ? { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now() } : null; }, true);
+      window.addEventListener("pointermove", function (e) { if (sw && e.isPrimary !== false) { sw.lx = e.clientX; sw.ly = e.clientY; } }, true);
+      function swEnd(e, cancel) {
+        if (!sw || !P.on) { sw = null; return; }
+        var x = cancel ? sw.lx : e.clientX, y = cancel ? sw.ly : e.clientY, dx = x - sw.x, dy = y - sw.y, dt = performance.now() - sw.t; sw = null;
+        var need = Math.min(60, innerWidth * .09); if (dt < 300) need *= .6; // un toque rápido de dedo basta
+        if (Math.abs(dx) > need && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = performance.now(); go(dx < 0 ? 1 : 0); }
+      }
+      var swiped = 0;
+      window.addEventListener("pointercancel", function (e) { swEnd(e, true); }, true);
+      // tras deslizar, el click que sigue no abre nada
+      window.addEventListener("click", function (e) { if (P.on && performance.now() - swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
       window.addEventListener("resize", function () { if (P.on) startTween(poseFor(P.k), .2, null); });
-      window.addEventListener("pointerup", function (e) {
-        if (!sw || !P.on) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : 0);
-      }, true);
+      window.addEventListener("pointerup", function (e) { swEnd(e, false); }, true);
       window.addEventListener("keydown", function (e) {
         if (!P.on || e.target.closest && e.target.closest("input,textarea")) return;
         if (e.key === "ArrowRight") { go(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { go(0); e.preventDefault(); }
