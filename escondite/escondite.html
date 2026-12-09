@@ -42,7 +42,10 @@ body.desktop.panel-open #scene { cursor: default; }
 #mira .dot { fill: var(--red); }
 #mira.locked svg { transform: rotate(45deg) scale(.82); }
 #mira.locked .ring { stroke-width: 3.2; opacity: 1; filter: drop-shadow(0 0 6px rgba(255,35,56,.8)); }
-body.panel-open #mira, body.focus #mira, body.focus #lock-label, body.pc-pov #mira, body.pc-pov #lock-label { opacity: 0; }
+body.panel-open #mira, body.focus #mira, body.focus #lock-label, #mangaov { position: fixed; inset: 0; z-index: 60; background: #0b0c10; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+#mangaov.on { opacity: 1; visibility: visible; transition: opacity .25s; }
+#mangaov iframe { width: 100%; height: 100%; border: 0; display: block; }
+body.pc-pov #mira, body.pc-pov #lock-label { opacity: 0; }
 body.desktop.pc-pov #scene { cursor: default; }
 body.focus .hud-bottom, body.focus #hint { opacity: 0; pointer-events: none; }
 .hud-bottom { transition: opacity 200ms ease; }
@@ -276,9 +279,25 @@ body.shop-open .hud-bottom, body.shop-open #minimap, body.shop-open .map-wrap { 
 body.pc-pov .hud-bottom, body.pc-pov #minimap, body.pc-pov .map-wrap, body.pc-pov #hint { opacity: 0; pointer-events: none; }
 #pcpov { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .35s ease; overflow: hidden; }
 #pcpov.on { opacity: 1; }
-#pcpov.used .pcp-hint { opacity: 0; }
+.pcp-hint { display: none; }
+.pcp-edge { position: absolute; top: 50%; margin-top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(244,251,251,.28); background: rgba(10,12,16,.62); color: #f4fbfb; font: 30px/1 "Share Tech Mono", monospace; cursor: pointer; pointer-events: auto; display: grid; place-items: center; padding: 0 0 4px; }
+.pcp-edge[data-e="0"] { left: max(12px, env(safe-area-inset-left, 0px)); } .pcp-edge[data-e="1"] { right: max(12px, env(safe-area-inset-right, 0px)); }
+.pcp-edge[hidden] { display: none; }
+#pcpov.teach .pcp-edge { animation: pcpPulse 1.1s ease-in-out infinite; background: #e9577a; border-color: #f4fbfb; }
+@keyframes pcpPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14) translateX(4px); } }
+.pcp-coach { position: absolute; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 9px 14px 9px 9px; background: #f4fbfb; color: #14161c; font: 14px/1.3 "Share Tech Mono", monospace; box-shadow: 0 0 0 3px #2b4fc9, 0 10px 24px rgba(0,0,0,.45); pointer-events: none; animation: pcpIn .35s cubic-bezier(.2,.8,.2,1); }
+.pcp-coach[hidden] { display: none; }
+.pcp-coach em { font-style: normal; background: #e9577a; color: #f4fbfb; padding: 2px 6px; font-size: 12px; flex: none; }
+.pcp-coach b { font-weight: 400; }
+.pcp-hand { position: relative; width: 46px; height: 18px; flex: none; border-bottom: 2px dashed #8ea9f4; }
+.pcp-hand i { position: absolute; left: 30px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: #2b4fc9; box-shadow: 0 0 0 3px rgba(43,79,201,.25); animation: pcpSwipe 1.4s ease-in-out infinite; }
+.pcp-coach.drag .pcp-hand { border-bottom: 0; } .pcp-coach.drag .pcp-hand i { border-radius: 2px; width: 22px; height: 8px; top: 5px; animation: pcpDrag 1.8s ease-in-out infinite; }
+@keyframes pcpSwipe { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateX(-30px); opacity: 1; } 100% { transform: translateX(-30px); opacity: 0; } }
+@keyframes pcpDrag { 0%, 100% { transform: translate(-28px, 0); } 50% { transform: translate(0, -2px); } }
+@keyframes pcpIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (max-width: 700px) { .pcp-coach { font-size: 12px; } .pcp-edge { width: 42px; height: 42px; margin-top: -21px; font-size: 26px; } }
 @media (max-width: 700px) { .pcp-hint { top: auto; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } }
-#pcpov[hidden] { display: none; }
+#pcpov:not(.live) { visibility: hidden; }
 .pcp-s { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: auto; overflow: hidden; background: #0b0c0f; cursor: default; backface-visibility: hidden; }
 .pcp-s::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,.07) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.3)); }
 .pcp-s.off { filter: brightness(.78) saturate(.9); cursor: pointer; transition: filter .3s; }
@@ -658,6 +677,31 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 
   document.getElementById("back").addEventListener("click", closeSection);
   document.getElementById("open-chip").addEventListener("click", function () { var i = hoverIdx; if (i === RAINN) talkRainn(); else if (i === DIEGO) talkDiego(); else if (i === PHONE) talkPhone(); else if (i >= 0) openSection(i); });
+  // manga encima del escondite (iframe): no se recarga el 3D al volver, y el 3D se pausa mientras lees
+  var mangaView = { on: false, el: null };
+  function openManga() {
+    if (!mangaView.el) {
+      var d = document.createElement("div"); d.id = "mangaov";
+      d.innerHTML = '<iframe title="Manga · NEPO" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>';
+      document.body.appendChild(d); mangaView.el = d;
+      d.querySelector("iframe").src = "historia/?embed";
+    }
+    mangaView.on = true; mangaView.el.classList.add("on"); document.body.classList.add("manga-open");
+    try { mangaView.el.querySelector("iframe").focus(); } catch (e) {}
+    try { sfx("open"); } catch (e) {}
+  }
+  function closeManga() {
+    if (!mangaView.on) return;
+    mangaView.on = false; mangaView.el.classList.remove("on"); document.body.classList.remove("manga-open");
+    try { mangaView.el.querySelector("iframe").contentWindow.postMessage({ manga: "pause" }, "*"); } catch (e) {}
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="historia/"]'); if (!a) return;
+    e.preventDefault(); openManga();
+  }, true);
+  window.addEventListener("message", function (e) { if (e.data && e.data.manga === "close") closeManga(); });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && mangaView.on) { e.stopImmediatePropagation(); closeManga(); } }, true);
+  window.escManga = { open: openManga, close: closeManga };
   window.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (talk.on) endTalk(); else if (sheet.classList.contains("open")) closeSheet(); else if (focusIdx >= 0) unfocus(); else if (activeIdx >= 0) closeSection(); });
 
   /* ---------- 3D ---------- */
@@ -1829,9 +1873,11 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     // la lámpara de la luz va sobre la lámpara del modelo (cabeza arriba a la izquierda)
     lampL.position.set(-1.0, 1.95, .55); lampL.target.position.set(-.2, 1.05, .4);
   });
-  var lastF = -1;
+  var lastF = -1, lastSig = null;
   function mapaTick(t) {
-    var f = Math.floor(t); if (f === lastF) return; lastF = f;   // 1 vez por segundo: solo cambia el reloj (y las letras al cargar)
+    var f = Math.floor(t); if (f === lastF) return; lastF = f;
+    // 1 vez por segundo mira si algo cambió (ventanas movidas/abiertas/cerradas, el reloj, las letras al cargar)
+    var sg = window.PC && window.PC.sig ? window.PC.sig() : f; if (sg === lastSig) return; lastSig = sg;
     screens.forEach(function (s) { s.draw(s.x, s.w, s.h, t); s.tx.needsUpdate = true; });
   }
   screens.forEach(function (s) { s.draw(s.x, s.w, s.h, 0); s.tx.needsUpdate = true; });
@@ -2658,21 +2704,24 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
      Deslizar / ← → / botones = gira al otro monitor. Las pantallas son HTML de verdad (parts/pc.js)
      pegadas encima de los monitores 3D con una transformación de perspectiva que se recalcula cada cuadro. */
   var pcPov = (function () {
-    var el = null, S = [], bar = null, P = { on: false, k: 0, shown: false, small: false, DW: 960, DH: 615 };
+    var el = null, S = [], bar = null, coach = null, P = { on: false, k: 0, shown: false, small: false, DW: 960, DH: 615 };
     var v = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     function build() {
       if (el) return;
-      el = document.createElement("div"); el.id = "pcpov"; el.hidden = true;
-      el.innerHTML = '<div class="pcp-s" data-k="0"></div><div class="pcp-s" data-k="1"></div><p class="pcp-hint">Desliza o usa ← → para cambiar de pantalla</p>' +
+      el = document.createElement("div"); el.id = "pcpov";
+      el.innerHTML = '<p class="pcp-hint"></p><button type="button" class="pcp-edge" data-e="0" aria-label="Monitor izquierdo">‹</button><button type="button" class="pcp-edge" data-e="1" aria-label="Monitor derecho">›</button>' +
+        '<div class="pcp-coach" hidden><em>TIP</em><span class="pcp-hand"><i></i></span><b></b></div>' +
         '<div class="pcp-bar"><button type="button" class="pcp-x">‹ Salir</button><button type="button" data-go="0">◀ Manga</button><button type="button" data-go="1">Escritorio ▶</button></div>';
       document.body.appendChild(el);
-      S = [].slice.call(el.querySelectorAll(".pcp-s")); bar = el.querySelector(".pcp-bar");
-      S.forEach(function (d, k) { d.addEventListener("click", function () { if (P.k !== k) go(k); }); });
+      bar = el.querySelector(".pcp-bar"); coach = el.querySelector(".pcp-coach");
+      el.querySelectorAll(".pcp-edge").forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.e); }); });
+      adopt(window.PC.desk(Math.min(innerWidth, innerHeight) < 560));
       el.querySelector(".pcp-x").addEventListener("click", function () { closeSection(); });
       bar.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.go); }); });
       // deslizar (dedo o mouse arrastrando) cambia de monitor
       var sw = null;
-      window.addEventListener("pointerdown", function (e) { sw = P.on ? { x: e.clientX, y: e.clientY } : null; }, true);
+      // (arrastrar una ventana del escritorio no cuenta como deslizar)
+      window.addEventListener("pointerdown", function (e) { sw = P.on && !(e.target.closest && e.target.closest(".pcp-s:not(.off) .pc-w, .pc-start")) ? { x: e.clientX, y: e.clientY } : null; }, true);
       window.addEventListener("resize", function () { if (P.on) startTween(poseFor(P.k), .2, null); });
       window.addEventListener("pointerup", function (e) {
         if (!sw || !P.on) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
@@ -2682,6 +2731,19 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
         if (!P.on || e.target.closest && e.target.closest("input,textarea")) return;
         if (e.key === "ArrowRight") { go(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { go(0); e.preventDefault(); }
       });
+    }
+    // las pantallas son las de parts/pc.js (viven siempre: lo que muevas en el escritorio se queda)
+    function adopt(D) {
+      S = [D.L, D.R];
+      S.forEach(function (d, k) {
+        if (d.parentNode !== el) {
+          d.className = "pcp-s"; d.dataset.k = k; el.insertBefore(d, el.querySelector(".pcp-hint"));
+          d.addEventListener("click", function () { if (P.k !== k) go(k); });
+          d._toLocal = function (cx, cy) { return unproject(k, cx, cy); };
+          if (k === 1) d.addEventListener("pointerdown", function (e) { if (P.k === 1 && e.target.closest(".pc-w > .pc-tb, .pc-ic")) learn(2); }, true);
+        }
+      });
+      P.DW = D.W; P.DH = D.H;
     }
     // cámara frente a la pantalla k, a la distancia justa para que llene la vista (deja aire para la barra)
     function poseFor(k) {
@@ -2697,30 +2759,42 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
     }
     function go(k) {
       if (!P.on || k === P.k) return;
-      P.k = k; sfx(k ? "select" : "hover"); el.classList.add("used");
+      P.k = k; sfx(k ? "select" : "hover"); el.classList.add("used"); learn(1); side();
       S.forEach(function (d, j) { d.classList.toggle("off", j !== k); });
       bar.querySelectorAll("[data-go]").forEach(function (b) { b.classList.toggle("on", +b.dataset.go === k); });
-      startTween(poseFor(k), .75, null);
+      startTween(poseFor(k), .75, function () { if (k === 1) tip(2); });
     }
+    // pistas solo las primeras veces: 1 = deslizar al otro monitor, 2 = usar el escritorio (arrastrar / abrir)
+    var TIPS = { 1: "Desliza o toca › para ver el otro monitor", 2: "Arrastra las ventanas por su barra azul · toca un ícono para abrirlo" };
+    function known() { try { return +localStorage.getItem("rainn-pc-tips") || 0; } catch (e) { return 0; } }
+    function learn(b) {
+      var k = known(); if (!(k & b)) { try { localStorage.setItem("rainn-pc-tips", String(k | b)); } catch (e) {} }
+      if (coach && +coach.dataset.t === b) { coach.hidden = true; el.classList.remove("teach"); }
+    }
+    function tip(b) {
+      if (!P.on || (known() & b)) return;
+      coach.dataset.t = b; coach.querySelector("b").textContent = TIPS[b]; coach.classList.toggle("drag", b === 2);
+      coach.hidden = false; el.classList.toggle("teach", b === 1);
+    }
+    function side() { el.querySelectorAll(".pcp-edge").forEach(function (b) { b.hidden = +b.dataset.e === P.k; }); }
     function start() {
       build();
-      P.small = Math.min(innerWidth, innerHeight) < 560;
-      P.DW = P.small ? 600 : 960; P.DH = Math.round(P.DW / 1.5625);
-      S.forEach(function (d) { d.style.width = P.DW + "px"; d.style.height = P.DH + "px"; });
-      window.PC.mount(S[0], S[1], P.small);
-      P.on = true; P.k = 0; P.shown = false; el.hidden = false; el.classList.remove("on", "used");
+      adopt(window.PC.desk(Math.min(innerWidth, innerHeight) < 560));
+      P.on = true; P.k = 0; P.shown = false; el.classList.add("live"); el.classList.remove("on", "used");
       document.body.classList.add("pc-pov"); camShift.target = 0;
       S.forEach(function (d, j) { d.classList.toggle("off", j !== 0); });
       bar.querySelectorAll("[data-go]").forEach(function (b) { b.classList.toggle("on", +b.dataset.go === 0); });
-      startTween(poseFor(0), 1.25, function () { P.shown = true; el.classList.add("on"); });
+      coach.hidden = true; el.classList.remove("teach"); side();
+      startTween(poseFor(0), 1.25, function () { P.shown = true; el.classList.add("on"); setTimeout(function () { tip(1); }, 600); });
     }
     function stop() {
       if (!P.on) return; P.on = false;
       document.body.classList.remove("pc-pov");
-      if (el) { el.classList.remove("on"); el.hidden = true; S.forEach(function (d) { d.innerHTML = ""; }); }
+      if (el) { el.classList.remove("on", "live"); window.PC.closeStart(); }
     }
     // mapea el rectángulo DW×DH a las 4 esquinas proyectadas del monitor (homografía → matrix3d)
-    function homo(w, h, p) {
+    var HM = [];   // la homografía de cada pantalla (para pasar el dedo/mouse a coordenadas del escritorio)
+    function homo(w, h, p, sk) {
       var A = [], B = [], src = [[0, 0], [w, 0], [0, h], [w, h]];
       for (var i = 0; i < 4; i++) {
         var x = src[i][0], y = src[i][1], X = p[i][0], Y = p[i][1];
@@ -2732,8 +2806,16 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
         var tA = A[c]; A[c] = A[r]; A[r] = tA; var tB = B[c]; B[c] = B[r]; B[r] = tB;
         for (j = 0; j < 8; j++) { if (j === c) continue; var f = A[j][c] / A[c][c]; if (!f) continue; for (var k = c; k < 8; k++) A[j][k] -= f * A[c][k]; B[j] -= f * B[c]; }
       }
-      var h8 = B.map(function (b, i) { return b / A[i][i]; });
+      var h8 = B.map(function (b, i) { return b / A[i][i]; }); HM[sk] = h8;
       return "matrix3d(" + [h8[0], h8[3], 0, h8[6], h8[1], h8[4], 0, h8[7], 0, 0, 1, 0, h8[2], h8[5], 0, 1].join(",") + ")";
+    }
+    // inversa de la homografía: punto de la ventana del navegador → punto dentro de la pantalla
+    function unproject(k, X, Y) {
+      var h = HM[k]; if (!h) return { x: 0, y: 0 };
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], i = h[7];
+      var A = e - f * i, B = c * i - b, Cc = b * f - c * e, Dd = f * g - d, E = a - c * g, F = c * d - a * f, G = d * i - e * g, Hh = b * g - a * i, I = a * e - b * d;
+      var w = G * X + Hh * Y + I;
+      return { x: (A * X + B * Y + Cc) / w, y: (Dd * X + E * Y + F) / w };
     }
     var C = [[-.5, .5], [.5, .5], [-.5, -.5], [.5, -.5]];
     function tick() {
@@ -2747,7 +2829,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
           v.project(camera); pts.push([(v.x + 1) / 2 * w, (1 - v.y) / 2 * h]);
         }
         if (!ok) { d.style.visibility = "hidden"; return; }
-        d.style.visibility = ""; d.style.transform = homo(P.DW, P.DH, pts);
+        d.style.visibility = ""; d.style.transform = homo(P.DW, P.DH, pts, k);
       });
     }
     return { start: start, stop: stop, tick: tick, get on() { return P.on; } };
@@ -3129,6 +3211,7 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
   }
 
   function frame() {
+    if (mangaView.on) { clock.getDelta(); requestAnimationFrame(frame); return; } // manga encima: el 3D se pausa
     var raw = clock.getDelta(), dt = Math.min(raw, .05), t = clock.elapsedTime;
     watchFps(raw); Q.frame++; if (mergeState.phase < 2) mergeWatch();
     // shadows only re-render every few frames (the static scene doesn't need them every frame)
@@ -3235,4 +3318,4 @@ body.talking .hud-bottom, body.talking #hint { opacity: 0; pointer-events: none;
 <script src="parts/gotas.js?v=1203b"></script>
 <script src="parts/tienda.js?v=1203b"></script>
 <script src="parts/revista.js?v=1203d"></script>
-<script src="parts/pc.js?v=1208e"></script>
+<script src="parts/pc.js?v=1209b"></script>

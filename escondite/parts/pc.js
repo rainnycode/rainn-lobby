@@ -4,7 +4,7 @@
 //   Derecha: un escritorio retro-futurista con íconos (carpeta rainn, juego, misión, notas, papelera).
 // Las ideas del escritorio se van agregando poco a poco en ICONS.
 (function () {
-  var MIRA = '<svg class="pc-mira" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="6"/><path d="M20 1v12M20 27v12M1 20h12M27 20h12"/></svg>';
+  var MIRA = '<span class="pc-mira"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="6"/><path d="M20 1v12M20 27v12M1 20h12M27 20h12"/></svg></span>';
 
   // Íconos del escritorio. win = contenido de la ventana que abre.
   var ICONS = [
@@ -104,174 +104,262 @@
     '@media (max-width:760px){.pc-desk{grid-template-columns:1fr;gap:16px;align-content:start}.pc-mon:nth-child(n){transform:none}.pc-top h2{font-size:30px}' +
     '.pc-ic{width:62px;font-size:11px;padding:3px 2px}.pc-icons{gap:2px 8px}.pc:not(.z) .pc-i{width:34px;height:28px}.pc:not(.z) .pc-i-note,.pc:not(.z) .pc-i-trash,.pc:not(.z) .pc-i-txt{width:26px}.pc.z .pc-top span{display:none}.pc-prog{width:34%}.pc-prog b{font-size:22px}.pc-acts small{display:none}.pc-acts b{font-size:16px}.pc-open-w{left:5%;width:90%;top:6%}.pc.z .pc-mon{max-width:100%}' +
     '.pc.z-l .pc-scr{aspect-ratio:3/4}.pc.z-l .pc-manga{height:58%}.pc.z-l .pc-mira{top:30%;width:44%}.pc.z-r .pc-scr{aspect-ratio:3/4}.pc.z-r .pc-prog{top:auto;bottom:34px}}' +
+    '.pc-mira{display:block}.pc-mira svg{display:block;width:100%;height:auto;fill:none;stroke:inherit;stroke-width:inherit}' +
+    '.pc-tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+    '.pc-dk .pc-w>.pc-tb{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.pc-dk .pc-w.drag>.pc-tb{cursor:grabbing}.pc-dk .pc-w.drag{box-shadow:0 16px 34px rgba(0,0,0,.38)}' +
+    '.pc-dk .pc-w:not(.act)>.pc-tb{background:linear-gradient(90deg,#5d6f9e,#8193c2)}' +
+    '.pc-w>.pc-tb button{font-size:14px;line-height:16px;padding:0 7px;margin-right:-3px}' +
+    '.pc-app>.pc-in{max-height:400px;overflow:auto}.pcv.sm .pc-app>.pc-in{max-height:220px}' +
+    '.pc-task .pc-inicio{background:#f7f39a;color:#2b4fc9;border:0;font:11px "Share Tech Mono",monospace;padding:2px 7px;cursor:pointer;flex:none}' +
+    '.pc-tabs{display:flex;gap:6px;min-width:0;overflow:hidden;flex:1}' +
+    '.pc-tab{background:rgba(255,255,255,.2);color:#f4fbfb;border:0;font:11px "Share Tech Mono",monospace;padding:2px 7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;flex:0 1 auto}.pc-tab.act{background:#f4fbfb;color:#2b4fc9}' +
+    '.pc-start{position:absolute;left:4px;bottom:26px;z-index:9999;width:190px;background:#f4fbfb;padding:3px;box-shadow:0 8px 20px rgba(0,0,0,.3);display:none}.pc-start.show{display:block}' +
+    '.pc-st-h{background:linear-gradient(90deg,#2b4fc9,#3c6cf0);color:#f4fbfb;font-size:12px;padding:3px 8px;margin-bottom:3px}' +
+    '.pc-start button{display:block;width:100%;text-align:left;background:none;border:0;font:13px "Share Tech Mono",monospace;color:#14161c;padding:5px 8px;cursor:pointer}.pc-start button:hover{background:#2b4fc9;color:#f4fbfb}' +
     '.pcv.pc.z-l .pc-manga{height:62%}.pcv.pc.z-l .pc-mira{top:50%;width:34%}.pcv.pc.z-r .pc-prog{top:6%;bottom:auto}';
 
   function addCSS() { if (document.getElementById("pc-css")) return; var st = document.createElement("style"); st.id = "pc-css"; st.textContent = CSS; document.head.appendChild(st); }
   function sfx(k) { if (window.escSfx) window.escSfx(k); }
   function clock() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
-  function tb(title, close) { return '<div class="pc-tb">' + title + (close ? '<button type="button" data-close>×</button>' : '<i></i>') + '</div>'; }
+  function tb(title, close) { return '<div class="pc-tb"><span class="pc-tt">' + title + '</span>' + (close ? '<button type="button" data-close aria-label="Cerrar">×</button>' : '<i></i>') + '</div>'; }
 
   function screenL() {
-    return '<div class="pc-w pc-manga">' + tb("MANGA.EXE — rainn") + '<div class="pc-in">' + MIRA + '<div class="pc-nepo">NEPO</div><span class="pc-chip">ARCO ACTUAL · AHORA</span>' +
+    return '<div class="pc-w pc-manga act">' + tb("MANGA.EXE — rainn") + '<div class="pc-in">' + MIRA + '<div class="pc-nepo">NEPO</div><span class="pc-chip">ARCO ACTUAL · AHORA</span>' +
         '<a class="pc-go" href="historia/">Leer el manga →</a></div></div>' +
       '<div class="pc-acts">' +
-        '<div class="pc-w">' + tb("ACTO I") + '<div class="pc-in" style="background:#9cf0a8"><b>I</b><small>Casi te da</small></div></div>' +
-        '<div class="pc-w">' + tb("ACTO II") + '<div class="pc-in" style="background:#f7f39a"><b>II</b><small>Aún nos siguen apuntando</small></div></div>' +
-        '<div class="pc-w">' + tb("ACTO III") + '<div class="pc-in" style="background:#e8eef7"><b>III</b><small style="color:#e9577a">BLOQUEADO</small></div></div>' +
+        '<div class="pc-w act">' + tb("ACTO I") + '<div class="pc-in" style="background:#9cf0a8"><b>I</b><small>Casi te da</small></div></div>' +
+        '<div class="pc-w act">' + tb("ACTO II") + '<div class="pc-in" style="background:#f7f39a"><b>II</b><small>Aún nos siguen apuntando</small></div></div>' +
+        '<div class="pc-w act">' + tb("ACTO III") + '<div class="pc-in" style="background:#e8eef7"><b>III</b><small style="color:#e9577a">BLOQUEADO</small></div></div>' +
       '</div>' +
       '<div class="pc-task"><b>INICIO</b><span>MANGA.EXE</span><span>Archivo: Bounty Hunter</span><em class="pc-clock">' + clock() + '</em></div>';
   }
   var CONS = ["&gt; conectar 108.0 MHz", "&nbsp; señal ......... OK", "&gt; buscar NEPO", "&nbsp; acto I ........ listo", "&nbsp; acto II ....... 64%", "&nbsp; acto III ...... ???", "&gt; ping sebs", "&nbsp; respuesta: ahí vamos"];
+
+  // Programas del escritorio. x/y/w = posición y ancho al abrir (fracción de la pantalla); sm = en celular.
+  // consola, PROGRESO y LAV.TXT arrancan abiertas; los demás se abren con su ícono o desde INICIO.
+  var APPS = {
+    cons: { name: "consola", title: "consola — sector1080", cls: "pc-cons", x: .25, y: .06, w: .38, sm: { x: .27, w: .4 },
+      win: CONS.map(function (l) { return '<p>' + l + '</p>'; }).join("") + '<p>&gt; <span class="pc-blink">▮</span></p>' },
+    prog: { name: "PROGRESO", title: "PROGRESO", cls: "pc-prog", x: .66, y: .06, w: .3, sm: { x: .69, w: .29 }, win: '<b>02</b><small>actos abiertos</small>' },
+    lav: { name: "LAV.TXT", title: "LAV.TXT", cls: "pc-lav", x: .66, y: .4, w: .3, sm: { x: .69, y: .44, w: .29 }, win: '<p>la mira se queda</p><p>derecha y quieta.</p>' }
+  };
+  ICONS.forEach(function (c) { APPS[c.id] = { name: c.name, title: c.title, win: c.win, ico: c.ico }; });
+  var BOOT = ["cons", "prog", "lav"];
+
   function screenR() {
-    var icons = ICONS.map(function (c) { return '<button type="button" class="pc-ic" data-ic="' + c.id + '"><i class="pc-i pc-i-' + c.ico + '"></i><span>' + c.name + '</span></button>'; }).join("");
+    var icons = ICONS.map(function (c) { return '<button type="button" class="pc-ic" data-app="' + c.id + '"><i class="pc-i pc-i-' + c.ico + '"></i><span>' + c.name + '</span></button>'; }).join("");
+    var menu = Object.keys(APPS).map(function (id) { return '<button type="button" data-app="' + id + '">' + APPS[id].name + '</button>'; }).join("");
     return '<div class="pc-icons">' + icons + '</div>' +
-      '<div class="pc-w pc-cons">' + tb("consola — sector1080") + '<div class="pc-in">' + CONS.map(function (l) { return '<p>' + l + '</p>'; }).join("") + '<p>&gt; <span class="pc-blink">▮</span></p></div></div>' +
-      '<div class="pc-w pc-prog">' + tb("PROGRESO") + '<div class="pc-in"><b>02</b><small>actos abiertos</small></div></div>' +
-      '<div class="pc-w pc-lav">' + tb("LAV.TXT") + '<div class="pc-in"><p>la mira se queda</p><p>derecha y quieta.</p></div></div>' +
-      '<div class="pc-w pc-open-w" role="dialog">' + tb('<span class="pc-wt">C:\\</span>', true) + '<div class="pc-in"></div></div>' +
-      '<div class="pc-task"><b>INICIO</b><span class="pc-tw">Escritorio</span><em class="pc-clock">' + clock() + '</em></div>';
-  }
-  // escritorio: los íconos abren su ventana (live() dice si ya se puede usar)
-  function wireDesk(scope, live) {
-    var win = scope.querySelector(".pc-open-w"), tw = scope.querySelector(".pc-tw");
-    function closeWin() { win.classList.remove("show"); tw.textContent = "Escritorio"; scope.querySelectorAll(".pc-ic").forEach(function (b) { b.classList.remove("on"); }); }
-    scope.querySelectorAll(".pc-ic").forEach(function (b) {
-      b.addEventListener("click", function (e) {
-        if (!live()) return; e.stopPropagation();
-        var c = ICONS.filter(function (x) { return x.id === b.dataset.ic; })[0];
-        scope.querySelectorAll(".pc-ic").forEach(function (o) { o.classList.toggle("on", o === b); });
-        win.querySelector(".pc-wt").textContent = c.title; win.querySelector(".pc-in").innerHTML = c.win; win.classList.add("show");
-        tw.textContent = c.title; sfx("select");
-      });
-    });
-    win.querySelector("[data-close]").addEventListener("click", function (e) { e.stopPropagation(); closeWin(); sfx("back"); });
-    return closeWin;
-  }
-  function tickClock(el) {
-    var iv = setInterval(function () { if (!document.body.contains(el)) return clearInterval(iv); el.querySelectorAll(".pc-clock").forEach(function (c) { c.textContent = clock(); }); }, 20000);
+      '<div class="pc-start" role="menu"><div class="pc-st-h">rainn OS</div>' + menu + '</div>' +
+      '<div class="pc-task"><button type="button" class="pc-inicio">INICIO</button><div class="pc-tabs"></div><em class="pc-clock">' + clock() + '</em></div>';
   }
 
-  // POV: las dos pantallas van encima de los monitores del modelo 3D (escondite.html las proyecta cada cuadro)
+  var ver = 1;   // sube cada vez que algo cambia en el escritorio → el monitor 3D se vuelve a pintar
+  function dirty() { ver++; }
 
-  // ---- las pantallas del modelo 3D (antes de entrar) se dibujan igualitas a las interactivas ----
-  // Se monta el mismo HTML escondido a 960×615, se miden sus piezas y se pintan en el canvas del monitor.
-  var lay = null, layFonts = "";
-  function measure() {
-    var fs = document.fonts ? document.fonts.status : "loaded";
-    if (lay && layFonts === fs) return lay;
-    if (!lay) {
-      var host = document.createElement("div"); host.setAttribute("aria-hidden", "true");
-      host.style.cssText = "position:fixed;left:-12000px;top:0;visibility:hidden;pointer-events:none;contain:layout";
-      var L = document.createElement("div"), R = document.createElement("div");
-      [L, R].forEach(function (d) { d.style.cssText = "position:relative;width:960px;height:615px;overflow:hidden"; host.appendChild(d); });
-      document.body.appendChild(host); window.PC.mount(L, R, false);
-      lay = { L: L, R: R };
+  // ---- el escritorio: ventanas que se arrastran por la barra, se apilan (la tocada pasa al frente) y se cierran con × ----
+  function wireDesk(scope, opts) {
+    var open = {}, z = 10, small = !!opts.small, cascade = 0, drag = null, raf = 0;
+    var tabs = scope.querySelector(".pc-tabs"), start = scope.querySelector(".pc-start");
+    function live() { return opts.live(); }
+    // de coordenadas de la pantalla del navegador a coordenadas del escritorio (la pantalla puede estar en 3D)
+    function local(cx, cy) {
+      for (var n = scope; n && n !== document; n = n.parentNode) if (n._toLocal) return n._toLocal(cx, cy);
+      var r = scope.getBoundingClientRect(), k = scope.offsetWidth / (r.width || 1);
+      return { x: (cx - r.left) * k, y: (cy - r.top) * k };
     }
-    layFonts = fs;
-    function rr(el, root) { var a = el.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
-    var L = lay.L, R = lay.R;
-    lay.l = {
-      manga: rr(L.querySelector(".pc-manga"), L), mira: rr(L.querySelector(".pc-mira"), L), nepo: rr(L.querySelector(".pc-nepo"), L),
-      chip: rr(L.querySelector(".pc-chip"), L), go: rr(L.querySelector(".pc-go"), L),
-      acts: [].map.call(L.querySelectorAll(".pc-acts .pc-w"), function (w) { return { r: rr(w, L), b: rr(w.querySelector("b"), L), s: rr(w.querySelector("small"), L), t: w.querySelector(".pc-tb").textContent, bt: w.querySelector("b").textContent, st: w.querySelector("small").textContent, bg: w.querySelector(".pc-in").style.background, lock: !!w.querySelector("small").style.color }; }),
-      task: [].map.call(L.querySelectorAll(".pc-task > *"), function (c) { return { r: rr(c, L), tag: c.tagName, t: c.textContent }; }), bar: rr(L.querySelector(".pc-task"), L)
-    };
-    lay.r = {
-      icons: [].map.call(R.querySelectorAll(".pc-ic"), function (b) { return { i: rr(b.querySelector(".pc-i"), R), s: rr(b.querySelector("span"), R), t: b.querySelector("span").textContent, k: b.querySelector(".pc-i").className.replace(/.*pc-i-/, "") }; }),
-      cons: rr(R.querySelector(".pc-cons"), R), consP: [].map.call(R.querySelectorAll(".pc-cons p"), function (q) { return { r: rr(q, R), t: q.textContent }; }),
-      lav: rr(R.querySelector(".pc-lav"), R), lavP: [].map.call(R.querySelectorAll(".pc-lav p"), function (q) { return { r: rr(q, R), t: q.textContent }; }),
-      prog: rr(R.querySelector(".pc-prog"), R), num: rr(R.querySelector(".pc-prog b"), R), small: rr(R.querySelector(".pc-prog small"), R),
-      task: [].map.call(R.querySelectorAll(".pc-task > *"), function (c) { return { r: rr(c, R), tag: c.tagName, t: c.textContent }; }), bar: rr(R.querySelector(".pc-task"), R)
-    };
-    return lay;
-  }
-  var BLUE = "#2b4fc9", BLUE2 = "#3c6cf0", WH = "#f4fbfb", INK = "#14161c", PINK = "#e9577a", YEL = "#f7f39a";
-  var MONO = "'Share Tech Mono', monospace";
-  function grad(x, X, W) { var g = x.createLinearGradient(X, 0, X + W, 0); g.addColorStop(0, BLUE); g.addColorStop(1, BLUE2); return g; }
-  function txt(x, s, X, Y, font, col, base) { x.font = font; x.fillStyle = col; x.textBaseline = base || "middle"; x.fillText(s, X, Y); }
-  function win(x, r, title, fill) {
-    x.fillStyle = WH; x.fillRect(r.x, r.y, r.w, r.h);
-    x.fillStyle = grad(x, r.x + 3, r.w - 6); x.fillRect(r.x + 3, r.y + 3, r.w - 6, 20);
-    txt(x, title, r.x + 9, r.y + 13.5, "12px " + MONO, WH);
-    x.fillStyle = WH; x.fillRect(r.x + r.w - 3 - 6 - 10, r.y + 8, 10, 10);
-    x.fillStyle = fill; x.fillRect(r.x + 3, r.y + 23, r.w - 6, r.h - 26);
-  }
-  function bg(x, w, h) {
-    x.fillStyle = "#8ea9f4"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.28)";
-    for (var i = 0; i < w; i += 22) x.fillRect(i, 0, 1, h); for (var j = 0; j < h; j += 22) x.fillRect(0, j, w, 1);
-  }
-  function task(x, T, bar) {
-    x.fillStyle = grad(x, 0, bar.w); x.fillRect(bar.x, bar.y, bar.w, bar.h);
-    T.forEach(function (c) {
-      var t = c.tag === "EM" ? clock() : c.t;
-      if (c.tag === "B") { x.fillStyle = YEL; x.fillRect(c.r.x, c.r.y, c.r.w, c.r.h); txt(x, t, c.r.x + 6, c.r.y + c.r.h / 2, "11px " + MONO, BLUE); }
-      else if (c.tag === "SPAN") { x.fillStyle = "rgba(255,255,255,.2)"; x.fillRect(c.r.x, c.r.y, c.r.w, c.r.h); txt(x, t, c.r.x + 6, c.r.y + c.r.h / 2, "11px " + MONO, WH); }
-      else { x.textAlign = "right"; txt(x, t, c.r.x + c.r.w, c.r.y + c.r.h / 2, "11px " + MONO, WH); x.textAlign = "left"; }
+    function topmost() { var best = null; Object.keys(open).forEach(function (id) { if (!best || +open[id].style.zIndex > +best.style.zIndex) best = open[id]; }); return best; }
+    function syncTabs() {
+      tabs.innerHTML = Object.keys(open).map(function (id) { return '<button type="button" class="pc-tab' + (open[id].classList.contains("act") ? " act" : "") + '" data-tab="' + id + '">' + APPS[id].name + '</button>'; }).join("");
+    }
+    function focus(w) {
+      if (!w) return;
+      if (+w.style.zIndex !== z || !w.classList.contains("act")) { w.style.zIndex = ++z; Object.keys(open).forEach(function (id) { open[id].classList.toggle("act", open[id] === w); }); syncTabs(); dirty(); }
+    }
+    function openApp(id, quiet) {
+      if (open[id]) { focus(open[id]); if (!quiet) sfx("hover"); return; }
+      var a = APPS[id], s = (small && a.sm) || {}, w = document.createElement("div");
+      var x = s.x != null ? s.x : a.x, y = s.y != null ? s.y : a.y, wd = s.w || a.w;
+      if (x == null) { x = (small ? .3 : .3) + (cascade % 5) * .04; y = .06 + (cascade % 5) * .06; cascade++; wd = small ? .62 : .5; }
+      w.className = "pc-w pc-app " + (a.cls || ""); w.dataset.app = id;
+      w.innerHTML = tb(a.title, true) + '<div class="pc-in">' + a.win + '</div>';
+      w.style.left = x * 100 + "%"; w.style.top = y * 100 + "%"; w.style.width = wd * 100 + "%";
+      scope.insertBefore(w, start); open[id] = w; focus(w); if (!quiet) sfx("select");
+    }
+    function closeApp(id) {
+      var w = open[id]; if (!w) return; w.remove(); delete open[id];
+      var t = topmost(); if (t) { t.classList.remove("act"); focus(t); } else syncTabs();
+      sfx("back"); dirty();
+    }
+    function showStart(on) { start.classList.toggle("show", on); }
+    scope.addEventListener("click", function (e) {
+      if (!live()) return;
+      var t = e.target, b;
+      if ((b = t.closest("[data-close]"))) { e.stopPropagation(); closeApp(b.closest(".pc-w").dataset.app); return; }
+      if ((b = t.closest(".pc-inicio"))) { e.stopPropagation(); showStart(!start.classList.contains("show")); sfx("hover"); return; }
+      if ((b = t.closest(".pc-ic, .pc-start [data-app]"))) { e.stopPropagation(); showStart(false); openApp(b.dataset.app); return; }
+      if ((b = t.closest("[data-tab]"))) { e.stopPropagation(); focus(open[b.dataset.tab]); sfx("hover"); return; }
+      showStart(false);
     });
+    scope.addEventListener("pointerdown", function (e) {
+      if (!live()) return;
+      var w = e.target.closest(".pc-w"); if (!w || !scope.contains(w)) return;
+      focus(w);
+      var bar = e.target.closest(".pc-tb"); if (!bar || e.target.closest("button")) return;
+      e.preventDefault();
+      var p = local(e.clientX, e.clientY);
+      drag = { w: w, bar: bar, id: e.pointerId, px: p.x, py: p.y, x: w.offsetLeft, y: w.offsetTop, W: scope.clientWidth, H: scope.clientHeight, cx: e.clientX, cy: e.clientY };
+      try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+      w.classList.add("drag");
+    });
+    function move() {
+      raf = 0; if (!drag) return;
+      var p = local(drag.cx, drag.cy), ww = drag.w.offsetWidth;
+      var nx = Math.max(70 - ww, Math.min(drag.W - 70, drag.x + p.x - drag.px)), ny = Math.max(0, Math.min(drag.H - 48, drag.y + p.y - drag.py));
+      drag.w.style.left = nx / drag.W * 100 + "%"; drag.w.style.top = ny / drag.H * 100 + "%";
+    }
+    scope.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; drag.cx = e.clientX; drag.cy = e.clientY; if (!raf) raf = requestAnimationFrame(move); });
+    function end(e) { if (!drag || e.pointerId !== drag.id) return; if (raf) { cancelAnimationFrame(raf); raf = 0; move(); } drag.w.classList.remove("drag"); drag = null; dirty(); }
+    scope.addEventListener("pointerup", end); scope.addEventListener("pointercancel", end);
+    BOOT.forEach(function (id) { openApp(id, true); });
+    return { closeStart: function () { showStart(false); } };
   }
-  function crt(x, w, h) {
-    x.fillStyle = "rgba(0,0,0,.07)"; for (var j = 0; j < h; j += 3) x.fillRect(0, j, w, 1);
-    var g = x.createRadialGradient(w / 2, h / 2, h * .45, w / 2, h / 2, w * .62); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.3)"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+
+  // reloj de las barras de tareas
+  setInterval(function () { document.querySelectorAll(".pc-clock").forEach(function (c) { c.textContent = clock(); }); }, 20000);
+
+  // ---- las dos pantallas viven siempre (no se reinician al salir): POV las pone encima de los monitores 3D ----
+  var D = null, host = null;
+  function desk(small) {
+    small = !!small;
+    if (D && D.small === small) return D;
+    addCSS();
+    var L = D ? D.L : document.createElement("div"), R = D ? D.R : document.createElement("div");
+    var W = small ? 600 : 960, H = Math.round(W / 1.5625);
+    [L, R].forEach(function (d) { d.style.width = W + "px"; d.style.height = H + "px"; });
+    L.innerHTML = '<div class="pc pcv z z-l' + (small ? ' sm' : '') + '"><div class="pc-scr">' + screenL() + '</div></div>';
+    R.innerHTML = '<div class="pc pcv z z-r' + (small ? ' sm' : '') + '"><div class="pc-scr pc-dk">' + screenR() + '</div></div>';
+    if (!D) {
+      host = document.createElement("div"); host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:fixed;left:-12000px;top:0;visibility:hidden;pointer-events:none";
+      [L, R].forEach(function (d) { d.style.position = "absolute"; d.style.left = "0"; d.style.top = "0"; host.appendChild(d); });
+      document.body.appendChild(host);
+    }
+    var mgr = wireDesk(R.querySelector(".pc-scr"), { small: small, live: function () { return !R.classList.contains("off"); } });
+    D = { L: L, R: R, small: small, W: W, H: H, mgr: mgr }; dirty();
+    return D;
+  }
+
+  // ---- pintar el monitor 3D igualito a la pantalla HTML: recorre el HTML y dibuja cada caja y cada texto ----
+  var BLUE = "#2b4fc9", BLUE2 = "#3c6cf0", WH = "#f4fbfb", INK = "#14161c", PINK = "#e9577a", YEL = "#f7f39a";
+  function box(el, root) {
+    var x = 0, y = 0;
+    for (var n = el; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    var w = el.offsetWidth, h = el.offsetHeight, cs = getComputedStyle(el), m = cs.transform;
+    if (m && m !== "none") {   // escala/traslado propio (p. ej. los íconos agrandados)
+      var v = m.match(/matrix\(([^)]+)\)/); if (v) { v = v[1].split(",").map(parseFloat);
+        var o = cs.transformOrigin.split(" ").map(parseFloat), ox = x + (o[0] || 0), oy = y + (o[1] || 0);
+        x = ox + (x - ox) * v[0] + v[4]; y = oy + (y - oy) * v[3] + v[5]; w *= v[0]; h *= v[3]; }
+    }
+    return { x: x, y: y, w: w, h: h };
+  }
+  function grad(x, X, W, act) { var g = x.createLinearGradient(X, 0, X + W, 0); g.addColorStop(0, act ? BLUE : "#5d6f9e"); g.addColorStop(1, act ? BLUE2 : "#8193c2"); return g; }
+  function clear(c) { return !c || c === "transparent" || /rgba\(.*,\s*0\)$/.test(c); }
+  function wrap(x, s, max) {
+    if (!(max > 0) || x.measureText(s).width <= max) return [s];
+    var out = [], line = "";
+    s.split(" ").forEach(function (wd) { var t = line ? line + " " + wd : wd; if (line && x.measureText(t).width > max) { out.push(line); line = wd; } else line = t; });
+    if (line) out.push(line); return out;
+  }
+  function text(x, el, s, cs, b) {
+    if (cs.textTransform === "uppercase") s = s.toUpperCase();
+    x.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    if ("letterSpacing" in x) x.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+    x.fillStyle = cs.color; x.textBaseline = "alphabetic";
+    var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0;
+    var fs = parseFloat(cs.fontSize), lh = cs.lineHeight === "normal" ? fs * 1.2 : parseFloat(cs.lineHeight), maxW = b.w - pl - pr;
+    var lines = /nowrap|pre/.test(cs.whiteSpace) ? [s] : wrap(x, s, maxW + 1);
+    var mt = x.measureText("Hg"), asc = mt.fontBoundingBoxAscent || fs * .8, desc = mt.fontBoundingBoxDescent || fs * .22;
+    var al = cs.textAlign, X = al === "center" ? b.x + pl + maxW / 2 : (al === "right" || al === "end") ? b.x + b.w - pr : b.x + pl;
+    x.textAlign = al === "center" ? "center" : (al === "right" || al === "end") ? "right" : "left";
+    if (cs.display === "flex" && cs.alignItems === "center" && lines.length === 1) lh = b.h - pt - (parseFloat(cs.paddingBottom) || 0);
+    lines.forEach(function (ln, i) { x.fillText(ln, X, b.y + pt + i * lh + (lh - asc - desc) / 2 + asc); });
+    x.textAlign = "left"; if ("letterSpacing" in x) x.letterSpacing = "0px";
+  }
+  function mira(x, r, col) {
+    var k = r.w / 40, cx = r.x + r.w / 2, cy = r.y + r.h / 2;   // la mira: derecha y quieta
+    x.strokeStyle = col; x.lineWidth = 2.3 * k; x.beginPath(); x.arc(cx, cy, 13 * k, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(cx, cy, 6 * k, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(cx, r.y + k); x.lineTo(cx, r.y + 13 * k); x.moveTo(cx, r.y + 27 * k); x.lineTo(cx, r.y + 39 * k); x.moveTo(r.x + k, cy); x.lineTo(r.x + 13 * k, cy); x.moveTo(r.x + 27 * k, cy); x.lineTo(r.x + 39 * k, cy); x.stroke();
   }
   function icon(x, k, r) {
     var X = r.x, Y = r.y, W = r.w, H = r.h;
     if (k === "folder") { x.fillStyle = YEL; x.fillRect(X, Y - H * .15, W * .43, H * .2); x.fillRect(X, Y, W, H); x.fillStyle = "#e8df6a"; x.fillRect(X, Y + H * .7, W, H * .3); }
     else if (k === "exe") { x.fillStyle = WH; x.fillRect(X, Y, W, H); x.fillStyle = INK; x.fillRect(X + W * .065, Y + H * .075, W * .87, H * .85); x.strokeStyle = "#ff2338"; x.lineWidth = W * .045; x.beginPath(); x.ellipse(X + W / 2, Y + H / 2, W * .28, H * .3, 0, 0, Math.PI * 2); x.stroke(); x.fillStyle = "#ff2338"; x.fillRect(X + W / 2 - W * .022, Y + H * .15, W * .045, H * .7); }
-    else if (k === "mission") { x.fillStyle = PINK; x.beginPath(); x.moveTo(X + W / 2, Y); x.lineTo(X + W, Y + H / 2); x.lineTo(X + W / 2, Y + H); x.lineTo(X, Y + H / 2); x.closePath(); x.fill(); x.textAlign = "center"; txt(x, "?", X + W / 2, Y + H / 2 + 1, "900 " + Math.round(H * .5) + "px 'Exo 2', sans-serif", WH); x.textAlign = "left"; }
+    else if (k === "mission") { x.fillStyle = PINK; x.beginPath(); x.moveTo(X + W / 2, Y); x.lineTo(X + W, Y + H / 2); x.lineTo(X + W / 2, Y + H); x.lineTo(X, Y + H / 2); x.closePath(); x.fill(); x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 " + Math.round(H * .5) + "px 'Exo 2', sans-serif"; x.fillStyle = WH; x.fillText("?", X + W / 2, Y + H / 2 + 1); x.textAlign = "left"; }
     else if (k === "note" || k === "txt") { x.fillStyle = k === "note" ? "#e8eef7" : WH; x.fillRect(X, Y, W, H); x.fillStyle = "#9aa6c4"; for (var j = H * .2; j < H; j += H / 5) x.fillRect(X, Y + j, W, Math.max(1, H * .025)); }
     else if (k === "trash") { x.fillStyle = WH; x.fillRect(X - W * .12, Y - H * .12, W * 1.24, H * .1); x.fillRect(X, Y, W, H); x.fillStyle = "#c6d0e6"; for (var i = W * .19; i < W; i += W * .25) x.fillRect(X + i, Y, W * .06, H); }
+    else if (k === "audio") { x.fillStyle = "#9cf0a8"; x.fillRect(X, Y, W, H); x.textAlign = "center"; x.textBaseline = "middle"; x.font = Math.round(H * .45) + "px sans-serif"; x.fillStyle = "#24403f"; x.fillText("♪", X + W / 2, Y + H / 2); x.textAlign = "left"; }
+  }
+  // dibuja el fondo y el texto de cada elemento dentro de `el` (en orden del HTML)
+  function tree(x, el, root, self) {
+    if (!el.offsetWidth && !el.offsetHeight) return;
+    var cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none") return;
+    var b = box(el, root), kids = el.children;
+    if (el.classList.contains("pc-mira")) { mira(x, b, cs.stroke && cs.stroke !== "none" ? cs.stroke : "#ff2338"); return; }
+    if (el.classList.contains("pc-i")) { icon(x, (el.className.match(/pc-i-(\w+)/) || [])[1], b); return; }
+    if (self) {
+      if (/0px 0px 0px 3px/.test(cs.boxShadow)) { x.fillStyle = WH; x.fillRect(b.x - 3, b.y - 3, b.w + 6, b.h + 6); }
+      if (!clear(cs.backgroundColor)) { x.fillStyle = cs.backgroundColor; x.fillRect(b.x, b.y, b.w, b.h); }
+      var s = ""; for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) s += n.nodeValue;
+      s = s.replace(/[\n\t ]+/g, " "); if (!/\S/.test(cs.whiteSpace === "nowrap" ? s : s.trim())) s = ""; else if (!/pre|nowrap/.test(cs.whiteSpace)) s = s.trim();
+      if (el.classList.contains("pc-blink")) { x.fillStyle = cs.color; x.fillRect(b.x, b.y + b.h * .15, b.w * .6, b.h * .7); s = ""; }
+      if (s) text(x, el, s, cs, b);
+    }
+    for (var i = 0; i < kids.length; i++) tree(x, kids[i], root, true);
+  }
+  function drawWin(x, w, root, act) {
+    var r = box(w, root); if (!r.w) return;
+    x.save(); x.beginPath(); x.rect(r.x - 4, r.y - 4, r.w + 8, r.h + 8); x.clip();
+    x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(r.x + 4, r.y + 8, r.w, r.h);   // sombra
+    x.fillStyle = WH; x.fillRect(r.x, r.y, r.w, r.h);
+    var bar = w.querySelector(".pc-tb"), tr = box(bar, root);
+    x.fillStyle = grad(x, tr.x, tr.w, act); x.fillRect(tr.x, tr.y, tr.w, tr.h);
+    var tt = w.querySelector(".pc-tt"); tree(x, tt, root, true);
+    var cb = bar.querySelector("button, i");
+    if (cb) { var q = box(cb, root); x.fillStyle = WH; x.fillRect(q.x, q.y, q.w, q.h); if (cb.tagName === "BUTTON") { var cs = getComputedStyle(cb); x.textAlign = "center"; x.textBaseline = "middle"; x.font = cs.fontSize + " " + cs.fontFamily; x.fillStyle = BLUE; x.fillText("×", q.x + q.w / 2, q.y + q.h / 2); x.textAlign = "left"; } }
+    var inn = w.querySelector(":scope > .pc-in");
+    if (inn) { var ir = box(inn, root); x.beginPath(); x.rect(ir.x, ir.y, ir.w, ir.h); x.clip(); tree(x, inn, root, true); }
+    x.restore();
   }
   function paint(side, x, w, h) {
-    var L = measure(); if (!L || !L.l.manga.w) return false;
-    x.save(); x.scale(w / 960, h / 615); w = 960; h = 615;
-    bg(x, w, h);
-    if (side === 0) {
-      var l = L.l, m = l.manga;
-      win(x, m, "MANGA.EXE — rainn", INK);
-      var r = l.mira, k = r.w / 40, cx = r.x + r.w / 2, cy = r.y + r.h / 2;   // la mira, derecha y quieta
-      x.strokeStyle = "#ff2338"; x.lineWidth = 2.2 * k; x.beginPath(); x.arc(cx, cy, 13 * k, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(cx, cy, 6 * k, 0, Math.PI * 2); x.stroke();
-      x.beginPath(); x.moveTo(cx, r.y + k); x.lineTo(cx, r.y + 13 * k); x.moveTo(cx, r.y + 27 * k); x.lineTo(cx, r.y + 39 * k); x.moveTo(r.x + k, cy); x.lineTo(r.x + 13 * k, cy); x.moveTo(r.x + 27 * k, cy); x.lineTo(r.x + 39 * k, cy); x.stroke();
-      txt(x, "NEPO", l.nepo.x, l.nepo.y + l.nepo.h * .54, "italic 900 118px 'Exo 2', sans-serif", WH);
-      x.fillStyle = PINK; x.fillRect(l.chip.x, l.chip.y, l.chip.w, l.chip.h); txt(x, "ARCO ACTUAL · AHORA", l.chip.x + 8, l.chip.y + l.chip.h / 2, "12px " + MONO, WH);
-      x.fillStyle = WH; x.fillRect(l.go.x - 3, l.go.y - 3, l.go.w + 6, l.go.h + 6); x.fillStyle = YEL; x.fillRect(l.go.x, l.go.y, l.go.w, l.go.h); txt(x, "Leer el manga →", l.go.x + 14, l.go.y + l.go.h / 2, "15px " + MONO, INK);
-      l.acts.forEach(function (a) {
-        win(x, a.r, a.t, a.bg);
-        txt(x, a.bt, a.b.x, a.b.y + a.b.h / 2, "italic 900 22px 'Exo 2', sans-serif", INK);
-        txt(x, a.st, a.s.x, a.s.y + a.s.h / 2, "11px " + MONO, a.lock ? PINK : INK);
-      });
-      task(x, l.task, l.bar);
-    } else {
-      var R = L.r;
-      R.icons.forEach(function (c) {
-        icon(x, c.k, c.i);
-        x.fillStyle = "rgba(20,22,28,.55)"; x.fillRect(c.s.x, c.s.y, c.s.w, c.s.h);
-        x.textAlign = "center"; txt(x, c.t, c.s.x + c.s.w / 2, c.s.y + c.s.h / 2, "15px " + MONO, WH); x.textAlign = "left";
-      });
-      win(x, R.cons, "consola — sector1080", "#24403f");
-      R.consP.forEach(function (q) { txt(x, q.t, q.r.x, q.r.y + q.r.h / 2, "13px " + MONO, "#9cff9c"); });
-      win(x, R.lav, "LAV.TXT", "#e8eef7");
-      R.lavP.forEach(function (q) { txt(x, q.t, q.r.x, q.r.y + q.r.h / 2, "13px " + MONO, INK); });
-      win(x, R.prog, "PROGRESO", YEL);
-      x.textAlign = "center"; txt(x, "02", R.num.x + R.num.w / 2, R.num.y + R.num.h / 2, "32px 'Mochiy Pop One', sans-serif", PINK);
-      txt(x, "actos abiertos", R.small.x + R.small.w / 2, R.small.y + R.small.h / 2, "11px " + MONO, INK); x.textAlign = "left";
-      task(x, R.task, R.bar);
-    }
-    crt(x, w, h); x.restore();
+    var d = desk(D ? D.small : Math.min(innerWidth, innerHeight) < 560), root = side ? d.R : d.L, scr = root.querySelector(".pc-scr");
+    if (!root.offsetWidth) return false;
+    x.save(); x.scale(w / d.W, h / d.H); w = d.W; h = d.H;
+    x.fillStyle = "#8ea9f4"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.28)";   // cuadrícula de plano
+    for (var i = 0; i < w; i += 22) x.fillRect(i, 0, 1, h); for (var j = 0; j < h; j += 22) x.fillRect(0, j, w, 1);
+    var desk_ = scr.classList.contains("pc-dk");
+    [].forEach.call(scr.querySelectorAll(".pc-icons .pc-ic"), function (b) { tree(x, b, root, true); });
+    var wins = [].slice.call(scr.querySelectorAll(".pc-w")).map(function (el, k) { return { el: el, z: +el.style.zIndex || 0, k: k }; });
+    wins.sort(function (a, b) { return a.z - b.z || a.k - b.k; });
+    wins.forEach(function (o) { drawWin(x, o.el, root, !desk_ || o.el.classList.contains("act")); });
+    var task = scr.querySelector(".pc-task"), tr = box(task, root);
+    x.fillStyle = grad(x, 0, tr.w, true); x.fillRect(tr.x, tr.y, tr.w, tr.h);
+    [].forEach.call(task.children, function (c) { tree(x, c, root, true); });
+    x.fillStyle = "rgba(0,0,0,.07)"; for (j = 0; j < h; j += 3) x.fillRect(0, j, w, 1);   // líneas de CRT + viñeta
+    var g = x.createRadialGradient(w / 2, h / 2, h * .45, w / 2, h / 2, w * .62); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.3)"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.restore();
     return true;
   }
 
   window.PC = {
     paint: paint,
-    mount: function (elL, elR, small) {
-      addCSS();
-      elL.innerHTML = '<div class="pc pcv z z-l' + (small ? ' sm' : '') + '"><div class="pc-scr">' + screenL() + '</div></div>';
-      elR.innerHTML = '<div class="pc pcv z z-r' + (small ? ' sm' : '') + '"><div class="pc-scr">' + screenR() + '</div></div>';
-      var closeWin = wireDesk(elR, function () { return !elR.classList.contains("off"); });
-      tickClock(elL); tickClock(elR);
-      return { closeWin: closeWin };
-    }
+    desk: desk,
+    // cambia cuando hay que volver a pintar el monitor 3D (algo se movió / abrió / cerró, el reloj, o cargaron las letras)
+    sig: function () { return ver + "|" + clock() + "|" + (document.fonts ? document.fonts.status : ""); },
+    closeStart: function () { if (D) D.mgr.closeStart(); }
   };
 
+  // sin WebGL: el panel viejo con los dos monitores en HTML
   window.renderPC = function (root) {
     addCSS();
     root.innerHTML =
@@ -280,16 +368,15 @@
         '<div class="pc-desk">' +
           '<div role="button" tabindex="0" class="pc-mon" data-m="l" aria-label="Monitor izquierdo: el manga, arco NEPO"><div class="pc-scr">' + screenL() +
           '</div><span class="pc-label">MONITOR 1 · MANGA</span></div>' +
-          '<div role="button" tabindex="0" class="pc-mon" data-m="r" aria-label="Monitor derecho: el escritorio"><div class="pc-scr">' + screenR() +
+          '<div role="button" tabindex="0" class="pc-mon" data-m="r" aria-label="Monitor derecho: el escritorio"><div class="pc-scr pc-dk">' + screenR() +
           '</div><span class="pc-label">MONITOR 2 · ESCRITORIO</span></div>' +
         '</div>' +
         '<p class="pc-hint">Elige una pantalla</p>' +
       '</div>';
-
     var pc = root.querySelector(".pc");
-    var closeWin = wireDesk(root, function () { return pc.classList.contains("z"); });
+    wireDesk(root.querySelector(".pc-dk"), { small: innerWidth < 760, live: function () { return pc.classList.contains("z"); } });
     function zoom(side) {
-      pc.classList.remove("z", "z-l", "z-r"); closeWin();
+      pc.classList.remove("z", "z-l", "z-r");
       if (side) { pc.classList.add("z", "z-" + side); sfx("open"); } else sfx("back");
     }
     root.querySelectorAll(".pc-mon").forEach(function (m) {
@@ -297,6 +384,5 @@
       m.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !pc.classList.contains("z") && e.target === m) { e.preventDefault(); zoom(m.dataset.m); } });
     });
     root.querySelector(".pc-back").addEventListener("click", function () { zoom(null); });
-    tickClock(pc);
   };
 })();

@@ -233,6 +233,21 @@ h1 { margin: 10px 0 10px; font-family: var(--dot); font-style: italic; font-weig
 </div>
 
 <script>
+// dentro del escondite (iframe): "← Escondite" cierra el manga sin recargar el 3D; al cerrar se paran los videos
+(function () {
+  if (window.parent === window) return;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.back"); if (!a) return;
+    e.preventDefault(); window.parent.postMessage({ manga: "close" }, "*");
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") window.parent.postMessage({ manga: "close" }, "*"); });
+  window.addEventListener("message", function (e) {
+    if (!e.data || e.data.manga !== "pause") return;
+    document.querySelectorAll("video, audio").forEach(function (v) { try { v.pause(); } catch (x) {} });
+    document.querySelectorAll("iframe").forEach(function (f) { if (/youtube|vimeo/.test(f.src)) f.src = f.src; });
+  });
+})();
+
 (function () {
   // Contenido: solo se toca esta lista.
   // video: link embed de YouTube o null · desc: texto o null · locked: true = "???"
