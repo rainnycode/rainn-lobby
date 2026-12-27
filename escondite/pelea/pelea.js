@@ -45,6 +45,7 @@ const P = {
   agd: [-20, -22, 34, 60, -14, 26, 58, -14, 26, -44, 0],
   slip: [-46, -18, 128, 150, -104, -80, 84, 62, 40, 30, -8], back: [-24, 14, 82, 94, 74, 90, 44, -14, -26, -44, 0], cloud: [6, -16, 168, 176, 160, 172, 34, -22, 10, -40, 0], tuck: [64, 40, 60, 130, 50, 130, 112, -24, 100, -30, 0],
   sp0: [-26, -14, 172, 206, -50, 0, 60, -20, 14, -50, 0], sp1: [46, 14, 30, 16, -70, -20, 34, -40, -14, -70, 0], uk: [-40, 10, -30, 20, -70, -20, 140, 146, 30, -30, 0], hook: [18, -10, 78, 150, -30, 70, 40, 4, -28, -46, 0],
+  nk0: [6, 4, 30, 100, -40, 40, 78, -20, 40, -50, 0], nk1: [-16, 4, 20, 90, -50, 10, 92, 88, 20, -60, 0], nk2: [4, -4, -40, 20, 60, 110, 30, -60, 98, 94, 0], nk3: [24, 6, 60, 120, -30, 50, 60, -40, -20, -80, 0], nk4: [-38, 12, -50, -10, -80, -40, 112, 110, -10, -70, 0],
   dizzy: [20, 30, 10, 20, -4, 6, 24, -8, -14, -34, 0], fix: [-6, -6, 118, 196, -20, 60, 26, 0, -18, -36, 0], toss: [-4, 8, 40, 112, -34, 10, 22, 2, -20, -32, 0], win: [-6, -10, 164, 178, -30, 60, 14, 2, -14, -18, 0], help: [-10, -20, 150, 120, -150, -120, 24, -20, -10, -50, 0]
 };
 /* golpes. h = zonas de daño: [desde, hasta, x, y, radio, daño, ángulo, empuje base, crecimiento]
@@ -89,7 +90,9 @@ const MV = { jd: {}, rainn: { // cortos, rápidos y con patadas: todo está hech
   ut: { d: 22, h: [[5, 10, 26, -190, 52, 6, 88, 34, .62]], k: [[0, "crouch"], [4, "u1"], [16, "idle"]], tr: ["c", 0, -120, 94, .6, -1.9], jc: 1 },
   dt: { d: 18, h: [[5, 8, 80, -22, 36, 5.5, 80, 32, .5]], k: [[0, "crouch"], [4, "dt"], [13, "crouch"]], tr: ["l", -18, 96], low: 1, jc: 1 },
   da: { d: 33, roll: 1, h: [[6, 17, 34, -62, 50, 7, 80, 54, .34]], k: [[0, "tuck"], [20, "crouch"], [27, "idle"]], slide: 15, low: 1 }, // vuelta hacia adelante
-  na: { air: 1, d: 28, land: 5, h: [[3, 18, 36, -75, 56, 7, 48, 24, .75]], k: [[0, "jump"], [2, "na"], [21, "fall"]], tr: ["c", 0, -80, 86, 1.2, -.6] },
+  // tres patadas: pam, pam… PAM. Las dos primeras (2 al final) arrastran al rival con rainn y la tercera lo lanza
+  na: { air: 1, d: 38, land: 7, h: [[5, 6, 58, -88, 46, 3, 70, 26, 0, 2], [12, 13, 60, -96, 48, 3, 70, 26, 0, 2], [21, 24, 70, -104, 50, 7, 46, 34, .84]], k: [[0, "nk0"], [4, "nk1"], [8, "nk0"], [11, "nk2"], [15, "nk3"], [20, "nk4"], [30, "fall"]],
+    on(f, t) { const n = [5, 12, 21].indexOf(t); if (n < 0) return; if (n) sfx.swing(); push("arc", 0, 0, { tr: [["l", -92, 88], ["c", 0, -90, 82, .7, -.6], ["c", 0, -92, 104, 1.3, -.9]][n], dir: f.dir, f, c: CH[f.id].color, d: n > 1 ? .09 : .16 }); } },
   fa: { air: 1, d: 42, land: 12, one: 1, h: [[15, 17, 66, -62, 26, 13, 270, 34, .72, 1], [15, 19, 50, -104, 46, 9, 42, 24, .8]], k: [[0, "sp0"], [14, "sp1"], [32, "fall"]], tr: ["c", 6, -110, 98, -2.1, .9] }, // solo el puño clava: a tiempo y con el rival a tu altura o más abajo
   ba: { air: 1, d: 29, land: 7, h: [[6, 9, -80, -95, 43, 11, 145, 24, .92]], k: [[0, "jump"], [5, "ba"], [18, "fall"]], tr: ["l", -100, -106] },
   ua: { air: 1, d: 25, land: 5, h: [[4, 9, 14, -192, 54, 6.5, 82, 26, .62]], k: [[0, "jump"], [3, "uk"], [16, "fall"]], tr: ["c", 0, -120, 94, .4, -2.4] }
@@ -373,10 +376,10 @@ function brk(o) { set(o, "dizzy"); o.sh = 30; sfx.brk(); push("txt", o.x, o.y - 
 function strikes(f, o) { // golpes activos de f en este cuadro
   if (f.st !== "atk" || !f.mv.h || o.dead) return null;
   const m = f.mv, ch = f.charge, done = f.done, dir = f.dir; // se guardan: si los dos se pegan a la vez, f cambia de estado antes
-  for (let i = 0; i < m.h.length; i++) { const h = m.h[i]; if (f.t < h[0] || f.t > h[1] || f.done[i] || h[9] && o.y < f.y - 10) continue; const x = f.x + h[2] * f.dir, y = f.y + h[3]; if (!(canHit(o) || f.mv.agrab && o.st === "adodge" && o.inv <= 20) || !touch(x, y, h[4], o)) continue;
+  for (let i = 0; i < m.h.length; i++) { const h = m.h[i]; if (f.t < h[0] || f.t > h[1] || f.done[i] || h[9] === 1 && o.y < f.y - 10) continue; const x = f.x + h[2] * f.dir, y = f.y + h[3]; if (!(canHit(o) || f.mv.agrab && o.st === "adodge" && o.inv <= 20) || !touch(x, y, h[4], o)) continue;
     if (f.mv.agrab) { if (!air(o) || o.st === "ledge" || o.agl > 0) continue; const rd = o.st === "adodge", cb = o.st === "hit" ? f.combo : 0; return () => { if (f.st !== "atk" || ["held", "hold", "ahold"].includes(o.st)) return; done[i] = 1; airCatch(f, o, rd, cb); }; }
     if (f.mv.grab) { if (air(o) || ["down", "ledge"].includes(o.st)) continue; return () => { if (f.st !== "atk" || o.st === "held" || o.st === "hold") return; done[i] = 1; set(o, "held"); set(f, "hold", { grab: o, lim: 70 + o.pc * .5 }); f.vx = o.vx = 0; o.dir = -f.dir; sfx.block(); }; }
-    return () => { done[i] = 1; done.any = 1; if (m === M.ds || m.one) done[0] = done[1] = 1; const res = hurt(o, f, { dmg: h[5] * (1 + ch * .4) * (m.sp ? 1 : DMG[f.id]), ang: h[6], b: h[7], g: h[8], dir, x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), heavy: m.heavy }); if (res === 2) { if (f.mv === m) f.conn = 1; if (h[9] && air(o)) { o.bnc = 1; push("ring", x, y, { c: "#fff", r: 90 }); hype(.6); } } }; }
+    return () => { done[i] = 1; done.any = 1; if (m === M.ds || m.one) done[0] = done[1] = 1; const res = hurt(o, f, { dmg: h[5] * (1 + ch * .4) * (m.sp ? 1 : DMG[f.id]), ang: h[6], b: h[7], g: h[8], dir, x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), heavy: m.heavy }); if (res === 2) { if (f.mv === m) f.conn = 1; if (h[9] === 2) { const u = Math.max(0, Math.min(1, (o.x - x) * -dir / 60 + .5)); o.kx = air(o) ? f.vx * .62 + dir * (u - .5) * 3 : 0; o.ky = air(o) ? Math.min(2, f.vy * .55) + (f.y - o.y) * .03 : 0; o.stun = 13; o.di = o.tum = 0; } if (h[9] === 1 && air(o)) { o.bnc = 1; push("ring", x, y, { c: "#fff", r: 90 }); hype(.6); } } }; }
   return null;
 }
 // soltarse: solo cuenta el primer toque de "agarrar". La ventana corre desde el impacto y se achica con el % (menos daño = más fácil); en medio de un combo es más corta
