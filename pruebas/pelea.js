@@ -13,8 +13,8 @@ if (process.argv[2] === "sim") (async () => {
   const p = await open({ viewport: { width: 1200, height: 675 } }); await p.waitForTimeout(900); await p.screenshot({ path: out + "/1-home.png" });
   await p.click('[data-c=rainn]'); await p.waitForTimeout(300);
   // teclado real: avanza y pega
-  await p.evaluate(() => { __p.sim(70); __p.F[1].cpu = false; }); const x0 = await p.evaluate(() => __p.F[0].x);
-  await p.keyboard.down("d"); await p.waitForTimeout(900); await p.keyboard.up("d");
+  await p.evaluate(() => { __p.F[1].cpu = false; __p.sim(70); }); const x0 = await p.evaluate(() => __p.F[0].x);
+  await p.keyboard.down("d"); await p.waitForFunction(() => Math.abs(__p.F[1].x - __p.F[0].x) < 70); await p.keyboard.up("d");
   for (let i = 0; i < 4; i++) { await p.keyboard.press("j"); await p.waitForTimeout(170); } await p.waitForTimeout(400);
   console.log("teclado", await p.evaluate(x => ({ avanzo: __p.F[0].x > x, vidaRival: __p.F[1].hp, combo: __p.F[0].combo }), x0));
   const shot = async (n, f) => { await p.evaluate(f); await p.evaluate(() => { for (let i = 0; i < 40; i++) __p.draw(); }); await p.screenshot({ path: `${out}/${n}.png` }); };
