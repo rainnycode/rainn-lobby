@@ -24,9 +24,7 @@ if (process.argv[2] === "sim") (async () => {
   await shot("4-poder", new Function(set + `__p.sim(120);a.x=-150;b.x=170;a.buf={k:"p",t:9};b.buf={k:"p",t:9};b.cd=0;__p.sim(24)`));
   await shot("5-super", new Function(`__p.sim(140);` + set + `a.x=-150;b.x=150;a.meter=100;a.buf={k:"s",t:9};__p.sim(30)`)); await shot("6-lluvia", () => __p.sim(72));
   await shot("7-superjd", new Function(`__p.sim(260);` + set + `a.x=-150;b.x=150;b.meter=100;b.buf={k:"s",t:9};__p.sim(46)`)); await shot("8-fuego", () => __p.sim(43));
-  for (const [n, vp] of [["m1", { width: 390, height: 780 }], ["m2", { width: 780, height: 360 }]]) {
-    const q = await open({ viewport: vp, hasTouch: true, isMobile: true }); await q.waitForTimeout(600); await q.screenshot({ path: `${out}/${n}-home.png` }); await q.tap("[data-c=jd]"); await q.waitForTimeout(1700); const c = await q.evaluate(() => { __p.F[1].cpu = false; return 1; });
-    await q.tap("#pad [data-k=a]"); await q.waitForTimeout(110); await q.screenshot({ path: `${out}/${n}-pelea.png` }); console.log(n, await q.evaluate(() => [__p.F[0].st, document.documentElement.scrollWidth <= innerWidth])); }
+  const q = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }); await q.waitForTimeout(400); await q.screenshot({ path: out + "/m-aviso.png" }); console.log("celular: aviso", await q.isVisible(".solo"), "· botones", await q.isVisible(".pick"));
   const t = await open({ viewport: { width: 1200, height: 675 } }); await t.click("[data-c=rainn]"); console.log("ms por cuadro (dibujo, CPU)", await t.evaluate(() => { const a = performance.now(); for (let i = 0; i < 100; i++) __p.draw(); return (performance.now() - a) / 100; }));
   console.log("errores", errs); await b.close();
 })();

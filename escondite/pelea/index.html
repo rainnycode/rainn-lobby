@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Pelea 1080</title>
-<meta name="claude:search" content="Juego de pelea 1 contra 1 en el navegador, estilo anime a color con golpes que se congelan en manga blanco y negro. Eliges a rainn o a JD RED y peleas contra la máquina al mejor de tres rounds, con golpes, poder, súper, salto y defensa. Se juega con teclado o con botones táctiles. Es una prueba jugable tipo arcade o fighting game.">
+<meta name="claude:search" content="Juego de pelea 1 contra 1 en el navegador, estilo anime a color con golpes que se congelan en manga blanco y negro. Eliges a rainn o a JD RED y peleas contra la máquina al mejor de tres rounds, con golpes, poder, súper, salto y defensa. Se juega en computadora, con teclado. Es una prueba jugable tipo arcade o fighting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;1,900&family=Inter+Tight:wght@500;700&display=swap">
@@ -41,30 +41,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .chip{min-height:44px;padding:0 14px;background:rgba(13,10,20,.82);font-weight:700;font-size:14px}
 @media(max-width:560px){#hud{inset:8px 8px auto;grid-template-columns:1fr 44px 1fr;gap:4px}.side,.side.b{grid-template-columns:1fr}.side canvas{display:none}#clock{font-size:28px;line-height:36px}.nm{font-size:15px}.bar{height:15px}.mt{height:8px}}
 
-/* controles táctiles */
-#pad{display:none;touch-action:none}
-.touch.play #pad{display:block}
-#pad button{position:absolute;display:grid;place-items:center;width:var(--s,74px);height:var(--s,74px);border-radius:50%;background:rgba(13,10,20,.72);border:3px solid #fff;font:italic 900 14px/1 var(--pop);touch-action:none}
-#pad button.on{background:#fff;color:var(--ink)}
-#pad [data-k=a]{--s:92px;background:var(--red);font-size:18px}
-#pad [data-k=s]{opacity:.45}#pad [data-k=s].ready{opacity:1;background:#fff;color:var(--red);border-color:var(--red)}
-#pad svg{width:30px;height:30px;fill:currentColor}
-@media(orientation:portrait){
-  .touch.play #pad{position:relative;height:270px;margin-bottom:env(safe-area-inset-bottom);background:#1b1426;border-top:4px solid #fff}
-  .touch #pad [data-k=l]{left:12px;bottom:84px}.touch #pad [data-k=r]{left:94px;bottom:84px}
-}
-@media(orientation:landscape){
-  .touch.play #pad{position:absolute;inset:auto 0 0;height:0;margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-  .touch #pad [data-k=l]{left:14px;bottom:24px}.touch #pad [data-k=r]{left:98px;bottom:24px}
-  .touch #tools{right:auto;left:50%;transform:translateX(-50%);bottom:8px}
-}
-#pad [data-k=a]{right:14px;bottom:66px}
-#pad [data-k=g]{right:112px;bottom:20px}
-#pad [data-k=u]{right:114px;bottom:104px}
-#pad [data-k=p]{right:88px;bottom:174px;--s:66px}
-#pad [data-k=s]{right:12px;bottom:174px;--s:66px}
-@media(orientation:landscape){#pad [data-k=p]{right:86px;bottom:186px}#pad [data-k=s]{right:10px;bottom:166px}}
-
 /* menús */
 .menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:20px 16px calc(20px + env(safe-area-inset-bottom));text-align:center;overflow:auto}
 #home{background:linear-gradient(transparent 45%,rgba(13,10,20,.9) 78%)}
@@ -81,7 +57,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lv{display:flex;gap:4px}.lv button{min-height:44px;padding:0 16px;background:rgba(13,10,20,.85);font-weight:700}.lv button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .keys{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px}
 kbd{display:inline-block;padding:1px 7px;background:#fff;color:var(--ink);font:700 13px/1.5 var(--txt)}
-.touch .keys.pc{display:none}html:not(.touch) .keys.tc{display:none}
+.solo{display:none}
+@media(pointer:coarse) and (hover:none){#home .pick,#home .lv,#home .keys{display:none}.solo{display:block;font-size:18px}}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 @media(max-height:460px){.menu{gap:8px;padding-top:8px}#home h1{font-size:44px;top:6px}.pick button{min-height:50px;font-size:19px}}
 </style>
@@ -104,14 +81,9 @@ kbd{display:inline-block;padding:1px 7px;background:#fff;color:var(--ink);font:7
       </div>
       <div class="lv" role="group" aria-label="Dificultad"><button data-l="0">Fácil</button><button data-l="1">Normal</button><button data-l="2">Difícil</button></div>
       <div class="keys pc"><span><kbd>A</kbd> <kbd>D</kbd> moverte</span><span><kbd>W</kbd> saltar</span><span><kbd>S</kbd> cubrirte</span><span><kbd>J</kbd> golpe</span><span><kbd>K</kbd> poder</span><span><kbd>L</kbd> súper</span><span><kbd>S</kbd>+<kbd>J</kbd> gancho</span></div>
-      <div class="keys tc"><span>Toca Golpe 3 veces para el combo. Cubrirte + Golpe es el gancho.</span></div>
+      <p class="solo">Este juego es para computadora. Ábrelo en una con teclado para pelear.</p>
     </div>
     <div class="menu" id="over" hidden><h2 id="ot"></h2><p id="op"></p><div class="row"><button class="big" id="o1"></button><button class="big" id="o2">Cambiar personaje</button></div></div>
-  </div>
-  <div id="pad">
-    <button data-k="l" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button>
-    <button data-k="r" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button>
-    <button data-k="u">Saltar</button><button data-k="g">Cubrir</button><button data-k="a">Golpe</button><button data-k="p">Poder</button><button data-k="s">Súper</button>
   </div>
 </div>
 <script src="pelea.js"></script>

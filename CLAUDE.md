@@ -193,3 +193,5 @@ Rojo de la mira como acento, **Inter Tight** en títulos, letras grandes y fáci
 - Ajustes: poses `P`, golpes `M`, poderes `POW`/`SUP`, daño y meter en `hurt`, máquina en `think`. Abrir con `?debug` → `window.__p`.
 - Pruebas: `node pruebas/pelea.js <carpeta>` (capturas + controles) y `node pruebas/pelea.js sim 0|1|2` (60 peleas máquina vs máquina; ~50/50 en los 3 niveles).
 - Siguiente (con OK de Rubén): diseño de personajes (~0.75 cr por imagen) → 3D (~37 cr c/u) o seguir en 2D; luego Sebs y Kim Atenea; meterlo en `JUEGO.EXE` con gotas.
+- **Solo computadora (27 dic):** Rubén: "que sea solo de computadora para que pueda ser algo más top, después vemos si se puede adaptar". Quitados los controles táctiles; en celular sale un aviso. No limitar calidad ni diseño por el celular.
+- Costos consultados (sin gastar): esqueleto/rig 5 cr por modelo; saldo 533 cr. Por personaje: imagen ~0.75 + 3D ~37 + rig 5 ≈ 43 cr. La librería de animaciones de pelea existe (`animation_actions`, grupo Fighting), un clip por trabajo.

@@ -380,12 +380,11 @@ function rays(x, y, col, n, in0, W, seed) { g.fillStyle = col; g.beginPath(); fo
 function drops(n, col) { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < n; i++) { const x = (i * 137.5 + tick * 2) % (CW + 60) - 30, y = (i * 91.7 + tick * (15 + i % 5)) % (CHh + 60) - 40; g.moveTo(x, y); g.lineTo(x - 3, y + 22); } g.stroke(); }
 let tone; function dots() { if (!tone) { const c = layer(8, 8, k => { k.fillStyle = "#000"; k.beginPath(); k.arc(2, 2, 1.5, 0, 7); k.arc(6, 6, 1.5, 0, 7); k.fill(); }); tone = g.createPattern(c, "repeat"); } return tone; }
 
-const touch = () => document.documentElement.classList.contains("touch");
 function draw() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (cut) return cutin();
   const [a, b] = F, tall = CHh > CW * 1.05, d = Math.abs(a.x - b.x);
-  let want = clamp(d + (tall ? 260 : touch() ? 560 : 420), tall ? 460 : 660, 1180); if (mode === "home") want = tall ? 420 : 620;
+  let want = clamp(d + (tall ? 260 : 420), tall ? 460 : 660, 1180); if (mode === "home") want = tall ? 420 : 620;
   want = Math.max(want, CW / CHh * (mode === "home" ? 425 : 360)); want = Math.min(want, 1500);
   cam.w += (want - cam.w) * .09; const s = CW / cam.w, lim = Math.max(0, 860 - cam.w / 2); cam.x += (clamp((a.x + b.x) / 2, -lim, lim) - cam.x) * .14;
   const floor = CHh * (mode === "home" ? (tall ? .6 : .74) : tall ? .82 : .84), sx = rnd(-shake, shake), sy = rnd(-shake, shake) * .6;
@@ -420,7 +419,7 @@ function cutin() { // viñeta de manga del súper
   if (t > 8) big(C.super, CW / 2, CHh * .87, Math.min(CW * .115, CHh * .2) * (t < 14 ? 1.25 : 1), "#fff");
 }
 const els = [...document.querySelectorAll(".side")].map(s => ({ hp: s.querySelector(".hp"), lag: s.querySelector(".lag"), mt: s.querySelector(".mt i"), mb: s.querySelector(".mt"), pips: s.querySelectorAll(".pips i") }));
-function hud() { if (mode !== "fight") return; $("#hud").style.opacity = cut ? 0 : 1; $("#clock").textContent = time; F.forEach((f, i) => { const e = els[i]; e.hp.style.transform = `scaleX(${f.hp / 100})`; e.lag.style.transform = `scaleX(${clamp(f.lag, 0, 100) / 100})`; e.mt.style.transform = `scaleX(${f.meter / 100})`; e.mb.classList.toggle("full", f.meter >= 100); e.pips.forEach((p, k) => p.classList.toggle("on", f.wins > k)); }); $("[data-k=s]").classList.toggle("ready", F[0].meter >= 100); }
+function hud() { if (mode !== "fight") return; $("#hud").style.opacity = cut ? 0 : 1; $("#clock").textContent = time; F.forEach((f, i) => { const e = els[i]; e.hp.style.transform = `scaleX(${f.hp / 100})`; e.lag.style.transform = `scaleX(${clamp(f.lag, 0, 100) / 100})`; e.mt.style.transform = `scaleX(${f.meter / 100})`; e.mb.classList.toggle("full", f.meter >= 100); e.pips.forEach((p, k) => p.classList.toggle("on", f.wins > k)); }); }
 
 let last = 0, acc = 0;
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(80, now - last); last = now; if (!paused) { acc += dt; while (acc >= 16.6) { acc -= 16.6; const held = stop > 0 || cut; update(); if (!held) animate(); } } music(); draw(); hud(); }
@@ -428,20 +427,10 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.min(80, now 
 /* ───────── controles ───────── */
 const KEY = { KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r", KeyS: "g", ArrowDown: "g", KeyW: "u", ArrowUp: "u", Space: "u", KeyJ: "a", KeyZ: "a", KeyK: "p", KeyX: "p", KeyL: "s", KeyC: "s" };
 function press(k, on) { if (k === "l" || k === "r" || k === "g") inp[k] = on ? 1 : 0; else if (on) inp.press[k] = 1; }
-function releaseAll() { inp.l = inp.r = inp.g = 0; inp.press = {}; held.clear(); document.querySelectorAll("#pad .on").forEach(b => b.classList.remove("on")); }
-const held = new Map();
+function releaseAll() { inp.l = inp.r = inp.g = 0; inp.press = {}; }
 addEventListener("keydown", e => { if (mode !== "fight") return; if (e.code === "Escape" || e.code === "KeyP") { if (!e.repeat) pause(!paused); return; } const k = KEY[e.code]; if (k && !paused && phase !== "end") { e.preventDefault(); if (!e.repeat) press(k, 1); } });
 addEventListener("keyup", e => { const k = KEY[e.code]; if (k) press(k, 0); });
 addEventListener("blur", () => pause(true)); document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); });
-const pad = $("#pad");
-function grab(e, b) { const old = held.get(e.pointerId); if (old === b) return; if (old) { old.classList.remove("on"); press(old.dataset.k, 0); } if (b) { held.set(e.pointerId, b); b.classList.add("on"); press(b.dataset.k, 1); } else held.delete(e.pointerId); }
-pad.addEventListener("pointerdown", e => { e.preventDefault(); const b = e.target.closest("button"); if (b) { try { b.releasePointerCapture(e.pointerId); } catch (x) {} grab(e, b); } });
-addEventListener("pointermove", e => { const o = held.get(e.pointerId); if (!o || !"lr".includes(o.dataset.k)) return; const n = document.elementFromPoint(e.clientX, e.clientY)?.closest("#pad button"); if (n && "lr".includes(n.dataset.k)) grab(e, n); });
-["pointerup", "pointercancel"].forEach(t => addEventListener(t, e => { if (held.has(e.pointerId)) grab(e, null); }));
-pad.addEventListener("contextmenu", e => e.preventDefault());
-if (matchMedia("(pointer: coarse)").matches) document.documentElement.classList.add("touch");
-addEventListener("touchstart", () => { if (!document.documentElement.classList.contains("touch")) { document.documentElement.classList.add("touch"); resize(); } }, { passive: true });
-
 document.querySelectorAll(".pick button").forEach(b => b.onclick = () => startMatch(b.dataset.c));
 const lv = [...document.querySelectorAll(".lv button")], paintLv = () => lv.forEach((b, i) => b.setAttribute("aria-pressed", i === level)); lv.forEach((b, i) => b.onclick = () => { level = i; store.set("pelea-nivel", i); paintLv(); }); if (!(level >= 0 && level <= 2)) level = 1; paintLv();
 $("#o2").onclick = home; $("#pau").onclick = () => pause(true);
