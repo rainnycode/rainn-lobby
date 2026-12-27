@@ -25,6 +25,8 @@ const { chromium } = require("playwright"), [, , what, arg, n0] = process.argv, 
       { const [a, o] = T(); o.x = 560; __p.hit[0].j = 1; __p.down[0].j = 1; let n = 0; do { __p.sim(1); n++; } while ((a.gr === null || n < 6) && n < 200); delete __p.down[0].j; ok("cuadros de un salto completo", n); }
       { const [a, o] = T(); o.x = 500; o.pc = 60; const L = __p.F[0]; __p.press(a, "b", 0, 0); for (let i = 0; i < 90 && o.pc <= 60; i++) __p.sim(1); ok("el proyectil no congela al que lo lanza", o.pc > 60 && L.hl === 0); }
       { const [a, o] = T(); o.x = 500; __p.down[0].r = 1; __p.sim(12); const k = () => JSON.stringify(__p.F.map(f => [f.x, f.y, f.q, f.spin, f.fd])), b0 = k(); for (const t of [.25, .5, .75]) __p.drawAt(t); ok("dibujo suave no altera la partida", k() === b0); delete __p.down[0].r; }
+      { const [a, o] = T(); __p.setLevel(1); o.lives = 1; o.x = 1440; o.y = -200; o.gr = null; __p.set(o, "air"); __p.sim(150); ok("el que pierde no vuelve", o.dead > 0 && a.st === "win"); }
+      { const [a] = T(); __p.hit[0].t = 1; __p.sim(3); const t = a.st === "taunt"; __p.sim(70); ok("burla", t && a.st === "idle"); }
       const kb = pc => { const [a, o] = T(); o.pc = pc; __p.press(a, "h", 1, 0); let far = 0; for (let i = 0; i < 90; i++) { __p.sim(1); far = Math.max(far, o.x); if (o.dead) return "fuera"; } return far | 0; }; ok("fuerte: distancia a 0/50/120%", [kb(0), kb(50), kb(120)].join(" / "));
       { const [a, o] = T(); __p.F[0].x = 700; a.y = 60; a.gr = null; __p.set(a, "air"); __p.sim(30); ok("agarra el borde", a.st === "ledge"); __p.hit[0].u = 1; __p.sim(30); ok("sube del borde", a.gr === 0); }
       for (const c of ["rainn", "jd"]) { const [a, o] = T(c); a.x = 860; a.y = 330; a.gr = null; a.jumps = 0; __p.set(a, "air"); __p.down[0].l = 1; __p.press(a, "b", 0, -1); __p.sim(70); delete __p.down[0].l; ok(c + " vuelve con B arriba", ["ledge", "up", "idle", "walk", "run", "land"].includes(a.st) && !a.dead); }
@@ -37,15 +39,16 @@ const { chromium } = require("playwright"), [, , what, arg, n0] = process.argv, 
   }
   if (what === "fotos") {
     const shot = async (n, f) => { if (f) await p.evaluate(f); await p.evaluate(() => __p.cam()); await p.screenshot({ path: `${arg}/${n}.png` }); };
-    await p.waitForTimeout(500); await shot("1");
-    await shot("2", () => { const [a, o] = T(); a.x = -250; o.x = 260; __p.sim(5); });
-    await shot("3", () => { const [a, o] = T(); o.pc = 60; __p.press(a, "a", 0, -1); __p.sim(12); });
-    await shot("4", () => { const [a, o] = T(); o.pc = 110; __p.press(a, "h", 1, 0); __p.sim(24); });
-    await shot("5", () => { const [a, o] = T(); o.x = 300; __p.press(a, "b", 0, 1); __p.sim(40); });
-    await shot("6", () => { const [a, o] = T("jd"); o.x = 330; o.y = -205; o.gr = 2; a.x = 60; __p.press(a, "b", 0, -1); __p.sim(15); });
-    await shot("7", () => { const [a, o] = T("jd"); o.x = 700; o.y = 60; o.gr = null; __p.set(o, "air"); a.x = 480; __p.sim(12); __p.press(a, "b", 0, 1); __p.sim(17); });
-    await shot("8", () => { const [a, o] = T(); __p.press(a, "g"); __p.sim(20); o.pc = 87; });
-    await shot("9", () => { const [a, o] = T(); o.x = 1430; o.y = -200; o.gr = null; __p.sim(12); });
+    await p.waitForTimeout(700); await shot("1");
+    await shot("2", () => { document.querySelector("[data-c=rainn]").click(); __p.freeze(); __p.setLevel(3); __p.sim(29); });
+    await shot("3", () => { const [a, o] = T(); a.x = -250; o.x = 260; __p.sim(5); });
+    await shot("4", () => { const [a, o] = T(); o.x = 300; __p.hit[0].t = 1; __p.sim(17); });
+    await shot("5", () => { const [a, o] = T("jd"); o.x = 300; o.pc = 150; __p.hit[0].t = 1; __p.sim(18); });
+    await shot("6", () => { const [a, o] = T(); o.pc = 110; __p.press(a, "h", 1, 0); __p.sim(24); });
+    await shot("7", () => { const [a, o] = T(); a.x = -300; o.x = 1430; o.y = -200; o.gr = null; __p.sim(8); });
+    await shot("8", () => { const [a, o] = T("jd"); o.x = 700; o.y = 60; o.gr = null; __p.set(o, "air"); a.x = 480; __p.sim(12); __p.press(a, "b", 0, 1); __p.sim(17); });
+    await shot("9", () => { __p.setLevel(1); document.querySelector("[data-c=rainn]").click(); __p.freeze(); __p.sim(100); const [a, o] = __p.F; a.grab = o.grab = null; __p.set(a, "idle"); __p.set(o, "air"); a.x = -100; o.lives = 1; o.x = 1440; o.y = -200; o.gr = null; __p.sim(190); });
+    await shot("10", () => __p.sim(400));
   }
   if (errs.length) console.log("ERRORES", [...new Set(errs)]); await b.close();
 })();
