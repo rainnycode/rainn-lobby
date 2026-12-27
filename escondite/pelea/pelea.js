@@ -43,6 +43,8 @@ const P = {
   hit: [-28, -26, 30, 70, -10, 40, 34, 4, -8, -36, 0], gut: [38, 24, 40, 80, 10, 50, 20, -14, -24, -40, 0], fly: [-20, -30, 70, 110, 60, 90, 60, 20, 30, -10, -64], down: [-4, -6, 40, 20, -30, -10, 14, 2, 26, -14, -90],
   agr: [34, -12, 92, 84, 78, 88, 74, -20, -10, -76, 0], ahold: [10, 6, 82, 96, 68, 90, 70, -26, 6, -60, 0], slam: [30, 16, 40, 24, 24, 10, 80, -10, 20, -60, 0],
   agd: [-20, -22, 34, 60, -14, 26, 58, -14, 26, -44, 0],
+  slip: [-46, -18, 128, 150, -104, -80, 84, 62, 40, 30, -8], back: [-26, 12, 24, 70, 36, 66, 44, -14, -26, -44, 0], cloud: [6, -16, 168, 176, 160, 172, 34, -22, 10, -40, 0], tuck: [64, 40, 60, 130, 50, 130, 112, -24, 100, -30, 0],
+  sp0: [-26, -14, 172, 206, -50, 0, 60, -20, 14, -50, 0], sp1: [46, 14, 30, 16, -70, -20, 34, -40, -14, -70, 0], uk: [-40, 10, -30, 20, -70, -20, 140, 146, 30, -30, 0], hook: [18, -10, 78, 150, -30, 70, 40, 4, -28, -46, 0],
   dizzy: [20, 30, 10, 20, -4, 6, 24, -8, -14, -34, 0], fix: [-6, -6, 118, 196, -20, 60, 26, 0, -18, -36, 0], toss: [-4, 8, 40, 112, -34, 10, 22, 2, -20, -32, 0], win: [-6, -10, 164, 178, -30, 60, 14, 2, -14, -18, 0], help: [-10, -20, 150, 120, -150, -120, 24, -20, -10, -50, 0]
 };
 /* golpes. h = zonas de daño: [desde, hasta, x, y, radio, daño, ángulo, empuje base, crecimiento]
@@ -77,13 +79,38 @@ const M = {
   td: { thr: 1, d: 36, at: 14, v: [6, 72, 58, .42], k: [[0, "fa0"], [12, "fa1"], [26, "idle"]] }
 };
 /* especiales (B). on(f, t, o) corre en cada cuadro */
+/* golpes propios de cada uno; lo que no esté aquí usa M. jc = se cancela con salto si conecta, one = una sola zona pega */
+M.ut.jc = M.dt.jc = 1;
+const MV = { jd: {}, rainn: { // cortos, rápidos y con patadas: todo está hecho para seguir el combo
+  j1: { d: 14, h: [[3, 5, 62, -130, 32, 2.5, 65, 12, .18]], k: [[0, "j0"], [2, "j1"], [9, "idle"]], tr: ["l", -130, 78], next: "j2" },
+  j2: { d: 15, h: [[3, 6, 62, -128, 32, 2.5, 65, 14, .18]], k: [[0, "c0"], [2, "hook"], [10, "idle"]], tr: ["c", 0, -120, 74, .8, -.5], next: "j3" },
+  j3: { d: 25, h: [[6, 9, 78, -112, 38, 5, 42, 44, .66]], k: [[0, "k0"], [5, "k1"], [17, "idle"]], tr: ["c", 0, -95, 92, 1.2, -.5] },
+  ft: { d: 24, h: [[6, 9, 84, -98, 38, 8, 38, 20, .9]], k: [[0, "k0"], [5, "ft"], [16, "idle"]], tr: ["c", 0, -90, 96, .9, -.4] },
+  ut: { d: 22, h: [[5, 10, 26, -190, 52, 6, 88, 34, .62]], k: [[0, "crouch"], [4, "u1"], [16, "idle"]], tr: ["c", 0, -120, 94, .6, -1.9], jc: 1 },
+  dt: { d: 18, h: [[5, 8, 80, -22, 36, 5.5, 80, 32, .5]], k: [[0, "crouch"], [4, "dt"], [13, "crouch"]], tr: ["l", -18, 96], low: 1, jc: 1 },
+  da: { d: 33, roll: 1, h: [[6, 17, 34, -62, 50, 7, 80, 54, .34]], k: [[0, "tuck"], [20, "crouch"], [27, "idle"]], slide: 15, low: 1 }, // vuelta hacia adelante
+  na: { air: 1, d: 28, land: 5, h: [[3, 18, 36, -75, 56, 7, 48, 24, .75]], k: [[0, "jump"], [2, "na"], [21, "fall"]], tr: ["c", 0, -80, 86, 1.2, -.6] },
+  fa: { air: 1, d: 42, land: 12, one: 1, h: [[15, 17, 66, -62, 26, 13, 270, 34, .72, 1], [15, 19, 50, -104, 46, 9, 42, 24, .8]], k: [[0, "sp0"], [14, "sp1"], [32, "fall"]], tr: ["c", 6, -110, 98, -2.1, .9] }, // solo el puño clava: a tiempo y con el rival a tu altura o más abajo
+  ba: { air: 1, d: 29, land: 7, h: [[6, 9, -80, -95, 43, 11, 145, 24, .92]], k: [[0, "jump"], [5, "ba"], [18, "fall"]], tr: ["l", -100, -106] },
+  ua: { air: 1, d: 25, land: 5, h: [[4, 9, 14, -192, 54, 6.5, 82, 26, .62]], k: [[0, "jump"], [3, "uk"], [16, "fall"]], tr: ["c", 0, -120, 94, .4, -2.4] }
+} };
+const mo = (f, k) => MV[f.id][k] || M[k];
+/* la gota de rainn: K la saca, K otra vez la tira. Hacia abajo deja un charco */
+const GOTA = 300, PUDL = 190, PUDW = 82, puds = f => ent.filter(e => e.k === "pud" && e.own === f && !e.dead);
+function puddle(f, x, gr) { const L = puds(f), p = PL[gr]; if (L.length > 1) L[0].t = Math.max(L[0].t, PUDL - 8); ent.push({ k: "pud", own: f, x: clamp(x, p.a + 40, p.b - 40), y: p.y, gr, t: 0, w: PUDW }); push("ring", x, p.y - 4, { c: "#aee2ff", r: 80, flat: 1 }); spark(x, p.y - 8, "#7fd0ff", 14, 9); }
+function dropGota(f) { if (f.gota) { f.gota = 0; spark(f.x + f.dir * 40, f.y - 110, "#7fd0ff", 14, 8); } }
+const GT = { sp: 1, d: 19, k: [[0, "j0"], [4, "push"], [13, "idle"]], on(f, t) { if (t !== 5) return; sfx.water(); f.gota = 0; const [x, y] = f.aim, dn = y > 0, up = y < 0; if (x) f.dir = x;
+  ent.push({ k: "gota", own: f, x: f.x + (dn || up ? f.dir * 26 : f.dir * 52), y: f.y - (dn ? 60 : 125), vx: dn ? f.dir * 3 : up ? 0 : f.dir * 16, vy: dn ? 16 : up ? -21 : -3, dn, t: 0, dir: f.dir }); } };
 const lift = (f, v) => { f.vy = v; ungr(f); };
 const SP = {
   rainn: {
-    n: { name: "Gota", d: 42, k: [[0, "pray"], [13, "push"], [32, "idle"]], on(f, t) { if (t === 14 && !ent.some(e => e.k === "wat" && e.own === f)) { sfx.water(); ent.push({ k: "wat", own: f, x: f.x + f.dir * 70, y: f.y - 126, dir: f.dir, t: 0 }); } } },
-    s: { name: "Corriente", d: 48, h: [[11, 27, 56, -80, 54, 9, 55, 48, .55]], k: [[0, "crouch"], [9, "surf"], [32, "fall"]], once: "side", on(f, t) { if (t < 10) { f.vx *= .7; f.vy = Math.min(f.vy, 1.5); } else if (t < 28) { f.vx = f.dir * 17; f.vy = 0; if (t % 2) spark(f.x - f.dir * 20, f.y - rnd(4, 60), "#aee2ff", 2, 5); } else f.vx *= .86; if (t === 10) sfx.water(); } },
-    u: { name: "Chorro", d: 40, h: [[7, 9, 10, -110, 66, 2, 88, 66, 0], [12, 14, 10, -120, 66, 2, 88, 66, 0], [17, 19, 10, -120, 66, 2, 88, 66, 0], [22, 25, 10, -140, 72, 5, 80, 50, .75]], k: [[0, "crouch"], [6, "us1"], [30, "help"]], help: 1, on(f, t, o, I) { if (t < 6) { f.vx *= .6; f.vy *= .3; } else if (t < 24) { lift(f, -20); f.vx = clamp(f.vx + I.x * 1.3, -7, 7); ent.push({ k: "jet", x: f.x, y: f.y, t: 0, c: "#7fd0ff" }); } if (t === 6) sfx.water(); } },
-    d: { name: "La mira", d: 36, k: [[0, "sn0"], [8, "up"], [26, "idle"]], on(f, t, o) { if (t === 9 && !ent.some(e => e.k === "mira" && e.own === f)) { sfx.lock(); ent.push({ k: "mira", own: f, x: o.dead ? f.x + f.dir * 300 : o.x + o.vx * 8, y: o.dead ? f.y : Math.min(o.y, 0), t: 0 }); } } }
+    n: { name: "Gota", d: 17, k: [[0, "pray"], [9, "hold"]], on(f, t) { if (t === 8) { f.gota = GOTA; sfx.water(); spark(f.x + f.dir * 50, f.y - 120, "#aee2ff", 8, 5); } } },
+    s: { name: "Empujón de lluvia", d: 46, cj: 1, rev: [6, 34], h: [[9, 21, 42, -98, 50, 8, 76, 54, .34]], k: [[0, "crouch"], [6, "back"], [34, "idle"]], once: "side", on(f, t) { if (t < 9) { f.vx *= .7; f.vy = Math.min(f.vy, 1.5); } else if (f.conn) f.vx *= .6; else if (t < 23) { f.vx = f.dir * 19; f.vy = 0; } else f.vx *= .84; if (t === 8) sfx.water();
+      if (t > 4 && t < 23 && !f.conn) for (let i = 0; i < 3; i++) fx.push({ k: "s", x: f.x - f.dir * rnd(50, 190), y: f.y - rnd(10, 190), vx: f.dir * rnd(14, 24), vy: rnd(-1, 1), l: 1, d: .09, c: i ? "#aee2ff" : "#fff", r: rnd(4, 8) }); } },
+    u: { name: "La nube", d: 62, once: "nube", free: 1, k: [[0, "crouch"], [5, "cloud"]], on(f, t, o, I) { if (t < 7) { f.vx *= .7; f.vy = Math.min(f.vy, 1); if (t === 6) { sfx.jump(); sfx.water(); ent.push({ k: "nube", own: f, x: f.x, y: f.y - 262, t: 0, on: 1 }); } return; }
+      lift(f, t < 50 ? -11.5 : -11.5 + (t - 50)); f.vx = clamp(f.vx + I.x * .7, -7, 7) * (Math.abs(I.x) > .2 ? 1 : .94);
+      if (t > 13 && (I.p.d || f.buf && f.buf.k !== "b")) { set(f, "air", { vy: Math.max(f.vy, -5) }); f.ff = f.fft = 0; } } }, // se suelta con golpe, esquive, salto o abajo
+    d: { name: "Gota pesada", d: 47, k: [[0, "sn0"], [8, "up"], [34, "idle"]], on(f, t, o, I) { if (t < 20) { f.vx *= .8; f.vy = Math.min(f.vy, 2); } if (t === 9 && !ent.some(e => e.k === "hvy" && e.own === f)) { sfx.jump(); const x = f.x + f.dir * (I.x * f.dir > .4 ? 330 : 180); let gr = -1; PL.forEach((p, i) => { if (x > p.a && x < p.b && p.y >= f.y - 8 && (gr < 0 || p.y < PL[gr].y)) gr = i; }); const y1 = gr < 0 ? OUT.bot : PL[gr].y; ent.push({ k: "hvy", own: f, x, y: (gr < 0 ? f.y : y1) - 780, y1, gr, t: 0 }); } } }
   },
   jd: {
     n: { name: "Chasquido", d: 40, k: [[0, "sn0"], [11, "sn1"], [30, "jd"]], on(f, t) { if (t === 12) { sfx.snap(); ent.push({ k: "boom", own: f, x: f.x + f.dir * 235, y: f.y - 95, dir: f.dir, t: 0 }); } } },
@@ -171,7 +198,7 @@ function body(c, id, q, pal, o = {}) {
   const C = CH[id], hip = [0, 0], T = 47, S = 48;
   const kF = pt([6, 0], T, q[6]), fF = pt(kF, S, q[7]), kB = pt([-5, 0], T, q[8]), fB = pt(kB, S, q[9]);
   const low = Math.max(fF[1], fB[1]) + 11, flat = clamp(-q[10] / 90, 0, 1), hk = o.hk || 0, hy = -(low * (1 - flat) + 20 * flat) * (1 - hk) - 104 * hk, rot = q[10] + (o.spin || 0);
-  c.save(); c.translate(0, hy); c.rotate(rot * D);
+  c.save(); if (o.ball) { c.translate(0, -72); c.rotate(rot * D); c.translate(-34, 14); } else { c.translate(0, hy); c.rotate(rot * D); } // hecho bolita: gira sobre su centro
   const ln = q[0] * D, sh = [54 * Math.sin(ln), -54 * Math.cos(ln)], sF = [sh[0] + 7, sh[1] + 2], sB = [sh[0] - 9, sh[1] + 1];
   const eF = pt(sF, 33, q[2]), hF = pt(eF, 32, q[3]), eB = pt(sB, 33, q[4]), hB = pt(eB, 32, q[5]);
   const arm = (s, e, h, a, red) => {
@@ -292,7 +319,8 @@ let level = +(store.get("pelea-nivel") ?? 1), mine = "rainn", versus = "cpu";
 const cam = { x: 0, y: -150, w: 1500 };
 // ritmo: todo en cuadros (60/s) y píxeles del mundo
 const RT = { grav: 1.2, fall: 15.5, fast: 25, jump: -25, hop: -16.5, dbl: -23.5, squat: 3, buf: 9, accel: 1.05 };
-const PH = { rainn: { dash: 15.5, run: 12.8, air: 8.8, w: 94 }, jd: { dash: 16, run: 13.1, air: 8.8, w: 96 } };
+const DMG = { rainn: .97, jd: 1.03 };
+const PH = { rainn: { dash: 15.5, run: 12.8, air: 8.8, w: 98 }, jd: { dash: 16, run: 13.1, air: 8.8, w: 96 } };
 const none = () => ({ x: 0, y: 0, p: {}, h: {} });
 
 function mk(id, x, dir, ctl) { return { id, x, y: 0, vx: 0, vy: 0, kx: 0, ky: 0, dir, ctl, pc: 0, lives: 3, st: "idle", t: 0, gr: 0, jumps: 1, sh: 50, q: P.idle.slice(), hk: 0, spin: 0, hl: 0, ph: 0, sq: 0, sqv: 0, fd: dir, buf: null, inv: 0, flash: 0, sway: 0, combo: 0, ct: 99, lcd: 0, ai: { t: 0, x: 0, y: 0, h: {} }, stats: { ko: 0, dmg: 0 } }; }
@@ -338,10 +366,10 @@ function brk(o) { set(o, "dizzy"); o.sh = 30; sfx.brk(); push("txt", o.x, o.y - 
 function strikes(f, o) { // golpes activos de f en este cuadro
   if (f.st !== "atk" || !f.mv.h || o.dead) return null;
   const m = f.mv, ch = f.charge, done = f.done, dir = f.dir; // se guardan: si los dos se pegan a la vez, f cambia de estado antes
-  for (let i = 0; i < m.h.length; i++) { const h = m.h[i]; if (f.t < h[0] || f.t > h[1] || f.done[i]) continue; const x = f.x + h[2] * f.dir, y = f.y + h[3]; if (!(canHit(o) || f.mv.agrab && o.st === "adodge" && o.inv <= 20) || !touch(x, y, h[4], o)) continue;
+  for (let i = 0; i < m.h.length; i++) { const h = m.h[i]; if (f.t < h[0] || f.t > h[1] || f.done[i] || h[9] && o.y < f.y - 10) continue; const x = f.x + h[2] * f.dir, y = f.y + h[3]; if (!(canHit(o) || f.mv.agrab && o.st === "adodge" && o.inv <= 20) || !touch(x, y, h[4], o)) continue;
     if (f.mv.agrab) { if (!air(o) || o.st === "ledge" || o.agl > 0) continue; const rd = o.st === "adodge", cb = o.st === "hit" ? f.combo : 0; return () => { if (f.st !== "atk" || ["held", "hold", "ahold"].includes(o.st)) return; done[i] = 1; airCatch(f, o, rd, cb); }; }
     if (f.mv.grab) { if (air(o) || ["down", "ledge"].includes(o.st)) continue; return () => { if (f.st !== "atk" || o.st === "held" || o.st === "hold") return; done[i] = 1; set(o, "held"); set(f, "hold", { grab: o, lim: 70 + o.pc * .5 }); f.vx = o.vx = 0; o.dir = -f.dir; sfx.block(); }; }
-    return () => { done[i] = 1; done.any = 1; if (m === M.ds) done[0] = done[1] = 1; hurt(o, f, { dmg: h[5] * (1 + ch * .4) * (f.id === "jd" && !m.sp ? .97 : 1), ang: h[6], b: h[7], g: h[8], dir, x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), heavy: m.heavy }); }; }
+    return () => { done[i] = 1; done.any = 1; if (m === M.ds || m.one) done[0] = done[1] = 1; const res = hurt(o, f, { dmg: h[5] * (1 + ch * .4) * (m.sp ? 1 : DMG[f.id]), ang: h[6], b: h[7], g: h[8], dir, x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), heavy: m.heavy }); if (res === 2) { if (f.mv === m) f.conn = 1; if (h[9] && air(o)) { o.bnc = 1; push("ring", x, y, { c: "#fff", r: 90 }); hype(.6); } } }; }
   return null;
 }
 // soltarse: solo cuenta el primer toque de "agarrar". La ventana corre desde el impacto y se achica con el % (menos daño = más fácil); en medio de un combo es más corta
@@ -356,21 +384,22 @@ function carry(f, v, dx, dy) { v.x = f.x + dx; v.y = f.y + dy; v.gr = null; if (
 function release(f) { const o = f.grab; f.grab = null; if (o && o.st === "held") { set(o, "idle"); o.vx = f.dir * 8; } set(f, "idle"); f.vx = -f.dir * 6; }
 function die(f) {
   const o = foe(f), side = f.x < -OUT.x ? 0 : f.x > OUT.x ? Math.PI : f.y > 0 ? -Math.PI / 2 : Math.PI / 2; f.dead = 58; f.lives--; o.stats.ko++; if (o.grab) release(o); if (f.grab) release(f); f.x = clamp(f.x, -OUT.x, OUT.x); f.y = clamp(f.y, OUT.top, OUT.bot);
-  push("beam", f.x, f.y - 90, { a: side, c: CH[f.id].color, d: .022 }); sfx.out(); hype(1.1); bolt(); LIFE.gust = 1; if (!calm) shake = 26; stop = 3; ent = ent.filter(e => e.own !== f || e.k !== "mira"); f.kx = f.ky = f.vx = f.vy = 0;
+  push("beam", f.x, f.y - 90, { a: side, c: CH[f.id].color, d: .022 }); sfx.out(); hype(1.1); bolt(); LIFE.gust = 1; if (!calm) shake = 26; stop = 3; ent = ent.filter(e => e.own !== f || !["hvy", "gota", "nube"].includes(e.k)); f.kx = f.ky = f.vx = f.vy = 0; f.gota = f.slide = 0;
   if (f.lives <= 0) { phase = "ko"; pt0 = 0; msg = "¡FUERA!"; slow = 50; }
 }
 
 /* ───────── lógica de cada peleador ───────── */
-function doMove(f, m, x) { set(f, "atk", { mv: m, done: [], ...x }); if (!m.sp && !m.thr) sfx.swing(); }
+function doMove(f, m, x) { set(f, "atk", { mv: m, done: [], conn: 0, ...x }); if (!m.sp && !m.thr) sfx.swing(); }
 function attack(f, I, smash) { // qué golpe sale según la dirección
   const X = Math.abs(I.x) > .4, U = I.y < -.45, Dn = I.y > .45;
-  if (air(f)) return doMove(f, U ? M.ua : Dn ? M.dr : X ? (Math.sign(I.x) === f.dir ? M.fa : M.ba) : M.na);
-  if (smash) { if (X && !U && !Dn) f.dir = Math.sign(I.x); return doMove(f, U ? M.us : Dn ? M.ds : M.fs); }
-  if (f.st === "run" && f.t > 5 && !U && !Dn) return doMove(f, M.da, { vx: f.dir * 16 });
-  if (U) doMove(f, M.ut); else if (Dn) doMove(f, M.dt); else if (X) { f.dir = Math.sign(I.x); doMove(f, M.ft); } else doMove(f, M.j1);
+  if (air(f)) return doMove(f, U ? mo(f, "ua") : Dn ? mo(f, "dr") : X ? (Math.sign(I.x) === f.dir ? mo(f, "fa") : mo(f, "ba")) : mo(f, "na"));
+  if (smash) { if (X && !U && !Dn) f.dir = Math.sign(I.x); return doMove(f, U ? mo(f, "us") : Dn ? mo(f, "ds") : mo(f, "fs")); }
+  if (f.st === "run" && f.t > 5 && !U && !Dn) return doMove(f, mo(f, "da"), { vx: f.dir * 16 });
+  if (U) doMove(f, mo(f, "ut")); else if (Dn) doMove(f, mo(f, "dt")); else if (X) { f.dir = Math.sign(I.x); doMove(f, mo(f, "ft")); } else doMove(f, mo(f, "j1"));
 }
 function special(f, I) {
   const S = SP[f.id], k = I.y < -.45 ? "u" : I.y > .45 ? "d" : Math.abs(I.x) > .4 ? "s" : "n", m = S[k];
+  if (f.gota && !(air(f) && k === "u")) { const x = Math.abs(I.x) > .4 ? Math.sign(I.x) : 0; doMove(f, GT, { aim: k === "u" ? [x, -1] : k === "d" ? [x, 1] : [x, 0] }); return true; } if (f.id === "rainn" && k !== "n") dropGota(f);
   if (m.once && air(f) && f.used[m.once]) return false; if (m.once) f.used[m.once] = 1; if (Math.abs(I.x) > .4) f.dir = Math.sign(I.x);
   doMove(f, m); if (m.on) m.on(f, 0, foe(f), I); return true;
 }
@@ -406,7 +435,7 @@ function step(f, o, I) {
         if (hard && (f.st !== "run" || d !== f.dir)) { f.dir = d; set(f, "run"); f.vx = d * R0.dash; push("dust", f.x - d * 24, f.y, { d: .08 }); }
         else if (hard) f.vx += (d * (f.t < 11 ? R0.dash : R0.run) - f.vx) * .35; else { f.dir = d; if (f.st !== "walk") set(f, "walk"); f.vx += (d * 7 * Math.abs(m) - f.vx) * .4; } }
       else if (f.st !== "idle") set(f, "idle"); break; }
-    case "squat": if (f.t < 2 && f.sha && f.sha.k === "a" && I.p.u) f.sha = null; if (I.p.a || I.p.h) { if (I.y < -.45) { f.buf = null; doMove(f, M.us); break; } } if (f.t >= RT.squat) { const q = f.sha; f.sha = null; jump(f, I, I.h.j && !q ? RT.jump : RT.hop); if (q) { const J = { ...I, x: I.x || q.x, y: I.y || q.y }; if (q.k === "a") attack(f, J); else special(f, J); } } fric = 1; break; // salto + golpe juntos = salto corto con ataque
+    case "squat": if (f.t < 2 && f.sha && f.sha.k === "a" && I.p.u) f.sha = null; if (I.p.a || I.p.h) { if (I.y < -.45) { f.buf = null; doMove(f, mo(f, "us")); break; } } if (f.t >= RT.squat) { const q = f.sha; f.sha = null; jump(f, I, I.h.j && !q ? RT.jump : RT.hop); if (q) { const J = { ...I, x: I.x || q.x, y: I.y || q.y }; if (q.k === "a") attack(f, J); else special(f, J); } } fric = 1; break; // salto + golpe juntos = salto corto con ataque
     case "air": if (!airAct()) drift(); fric = 1; break;
     case "help": drift(.7); fric = 1; break;
     case "taunt": if (!g0) { set(f, "air"); break; } if (f.t === 14) { hype(.55); if (f.id === "jd") { sfx.snap(); sfx.fire(); flame(f.x + f.dir * 74, f.y - 150, 16, 34); } else { sfx.water(); spark(f.x, f.y - 215, "#aee2ff", 22, 7); push("ring", f.x, f.y - 100, { c: "#aee2ff", r: 90, d: .05 }); } } if (f.t > 52 || f.t > 20 && f.buf) set(f, "idle"); break;
@@ -419,12 +448,13 @@ function step(f, o, I) {
       if (m.thr && m.air) { const v = f.grab; if (f.t < m.at) { fall = 0; f.vy = -1; f.vx *= .8; } if (v && f.t < m.at) { const u = f.t / m.at; carry(f, v, f.dir * (m === M.ab ? 96 - 190 * u : m === M.af ? 96 : 96 - 60 * u), m === M.au ? -70 * u : m === M.ad ? 50 * u : 0); }
         else if (v) { f.grab = null; const cb = f.cb; set(v, "idle"); v.inv = 0; f.vy = m === M.au ? -9 : m === M.ad ? -7 : -5; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 90 }); v.agl = 1; if (m.bnc) v.bnc = 1; f.combo = f.show = cb + 1; } }
       else if (m.thr) { const v = f.grab; if (v && f.t < m.at) { const u = f.t / m.at; v.x = f.x + f.dir * (m === M.tb ? 70 - 140 * u : 70); v.y = f.y - (m === M.tu ? 60 * u : m === M.tb ? 90 * Math.sin(u * 3) : 0); } else if (v) { f.grab = null; set(v, "idle"); v.inv = 0; if (m === M.tb) v.x = f.x - f.dir * 60; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 100, heavy: 1 }); } }
-      if (m.next && B === "a" && f.t > m.h[0][1] && Math.abs(I.x) < .4 && Math.abs(I.y) < .45) { take(); doMove(f, M[m.next]); break; }
-      if (f.done.any && B === "j" && g0 && f.t > 10 && (m === M.ut || m === M.dt)) { take(); set(f, "squat"); break; }
+      if (m.next && B === "a" && f.t > m.h[0][1] && Math.abs(I.x) < .4 && Math.abs(I.y) < .45) { take(); doMove(f, mo(f, m.next)); break; }
+      if (f.done.any && B === "j" && g0 && f.t > 10 && m.jc || m.cj && f.conn && B === "j" && g0) { take(); set(f, "squat"); break; }
+      if (m.cj && f.conn && B === "j" && f.jumps > 0) { airAct(); break; } if (m.roll) f.spin = f.t < 20 ? f.t / 20 * 360 : 0;
       if (!g0) { fric = 1; if (!m.sp) drift(.8); else if (!m.once) drift(.4); }
       if (f.t >= m.d) { if (g0) set(f, "idle"); else { f.help = m.help; set(f, m.help ? "help" : "air"); } } break; }
     case "shield": f.sh -= .16; if (f.sh <= 0) { brk(f); break; } if (f.stun > 0) { f.stun--; break; }
-      if (B === "j") { take(); set(f, "squat"); } else if (B === "a" || B === "g") { take(); doMove(f, M.gr); } else if (B === "h" && I.y < -.45) { take(); doMove(f, M.us); } else if (B === "b" && I.y < -.45) special(f, take());
+      if (B === "j") { take(); set(f, "squat"); } else if (B === "a" || B === "g") { take(); doMove(f, M.gr); } else if (B === "h" && I.y < -.45) { take(); doMove(f, mo(f, "us")); } else if (B === "b" && I.y < -.45) special(f, take());
       else if (f.t > 3 && I.p.l | I.p.r) { set(f, "roll", { rd: I.p.r ? 1 : -1, inv: 17 }); } else if (f.t > 3 && I.p.d) set(f, "spot", { inv: 17 }); else if (!I.h.s && f.t > 3) set(f, "sdrop"); break;
     case "sdrop": if (B === "j") { take(); set(f, "squat"); } else if (B === "g") { take(); doMove(f, M.gr); } else if (f.t > 9) set(f, "idle"); break;
     case "roll": f.vx = f.t < 16 ? f.rd * 17 : 0; f.spin = f.t < 16 ? f.t / 16 * 360 * f.rd * f.dir : 0; if (f.t > 24) { f.spin = 0; f.dir = Math.sign(o.x - f.x) || f.dir; set(f, "idle"); } break;
@@ -439,6 +469,7 @@ function step(f, o, I) {
     case "hit": { const n = Math.hypot(f.kx, f.ky), k = Math.max(0, n - .62) / (n || 1); f.kx *= k; f.ky *= k; fall = .3; fric = 1; if (g0) { f.kx *= .9; } else if (f.tum) f.spin -= Math.min(22, n * .8); if (n > 15 && tick % 2 === 0) push("dust1", f.x, f.y - 90, { d: .05, r: 22 }); if (f.t > f.stun) { if (g0) set(f, "idle"); else { f.vx += f.kx * .5; f.vy += f.ky * .5; f.kx = f.ky = 0; set(f, "air"); f.tumb = f.tum; } } break; }
     case "down": f.kx = 0; if (f.t > 11 && (Object.keys(I.p).length || Math.abs(I.x) > .5) || f.t > 60) { if (Math.abs(I.x) > .5) set(f, "roll", { rd: Math.sign(I.x), inv: 17 }); else if (B === "a") { take(); doMove(f, M.ds); f.t = 7; f.inv = 8; f.charge = 1e-9; } else set(f, "up", { inv: 20 }); } break;
     case "up": if (f.t > 12) set(f, "idle"); break;
+    case "slip": fric = .95; if (!g0) set(f, "air"); else if (f.t > 24) set(f, "idle"); break;
     case "dizzy": if (f.t > 150 - Math.min(60, f.pc * .3)) set(f, "idle"); break;
     case "ledge": { fall = 0; f.vx = f.vy = 0; const s = f.lside; if (f.t > 8) { const go = (st, x) => { f.lcd = 26; f.y = 0; f.gr = 0; f.x = s * (EDGE - 34); f.dir = -s; set(f, st, x); };
         if (B === "j") { take(); f.lcd = 26; f.x = s * (EDGE - 4); f.y = -6; set(f, "air"); f.vy = -26; f.vx = -s * 5; f.sq = .16; f.inv = Math.max(f.inv, 6); sfx.jump(); } else if (B === "a" || B === "h") { take(); go("idle", {}); doMove(f, M.lat); f.inv = 14; } else if (B === "s") { take(); go("roll", { rd: -s, inv: 20 }); } else if (I.p.u || I.x * -s > .5 && f.t > 14 || I.y < -.6) go("up", { inv: 18 }); else if (I.p.d || I.x * s > .6 || f.t > 260) { f.lcd = 34; set(f, "air"); f.vy = 3; } } break; }
@@ -446,6 +477,8 @@ function step(f, o, I) {
     case "win": break;
   }
   move(f, fall, fric);
+  if (f.slide > 0) { f.slide--; if (!air(f) && ["idle", "walk", "run", "crouch", "land", "atk", "turn"].includes(f.st)) { f.vx = f.sld * 22; fric = 1; if (tick % 2) spark(f.x, f.y - 4, "#aee2ff", 2, 5); } else f.slide = 0; }
+  if (f.gota > 0) { if (f.st === "hit" || f.st === "held" || --f.gota === 0) { f.gota = Math.max(1, f.gota); dropGota(f); } }
   if (f.id === "jd" && tick % 6 === 0 && f.hands && !f.dead) flame(f.x + f.hands.hF[0] * f.dir, f.y + f.hands.hF[1], 1, 9);
 }
 function move(f, fall, fric) {
@@ -472,11 +505,20 @@ function landOn(f, i, dy) {
 /* ───────── cosas sueltas: agua, fuego, mira ───────── */
 function ents() {
   for (const e of ent) { e.t++; const o = e.own && foe(e.own), hit = (x, y, r, h) => !e.hit && canHit(o) && touch(x, y, r, o) && hurt(o, e.own, { x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), pr: 1, ...h }) && (e.hit = 1);
-    if (e.k === "wat") { e.x += e.dir * 13; if (tick % 2 === 0) spark(e.x - e.dir * 30, e.y, "#aee2ff", 1, 3); if (hit(e.x, e.y, 22, { dmg: 6, ang: 45, b: 28, g: .35, dir: e.dir })) { e.dead = 1; spark(e.x, e.y, "#7fd0ff", 14, 11); } if (e.t > 62) e.dead = 1; }
-    if (e.k === "jet" && e.t > 16) e.dead = 1;
+    if (e.k === "gota") { const y0 = e.y; e.vy += e.dn ? .9 : .62; e.x += e.vx; e.y += e.vy; if (tick % 2 === 0) spark(e.x, e.y, "#aee2ff", 1, 2);
+      if (hit(e.x, e.y, 26, { dmg: 5, ang: e.dn ? 80 : 68, b: 34, g: .26, dir: Math.sign(e.vx) || e.dir })) { e.dead = 1; sfx.water(); spark(e.x, e.y, "#7fd0ff", 16, 11); }
+      else if (e.vy > 0) PL.forEach((p, i) => { if (!e.dead && y0 <= p.y && e.y >= p.y && e.x > p.a && e.x < p.b) { e.dead = 1; sfx.water(); if (e.dn) puddle(e.own, e.x, i); else spark(e.x, p.y, "#7fd0ff", 12, 8); } });
+      if (e.y > OUT.bot || Math.abs(e.x) > OUT.x) e.dead = 1; }
+    if (e.k === "pud") { if (e.t > PUDL) e.dead = 1; const f = e.own, inn = q => !q.dead && q.gr === e.gr && Math.abs(q.x - e.x) < e.w;
+      if (inn(f)) { if (!e.in && ["run", "walk", "land", "idle"].includes(f.st) && Math.abs(f.vx) > 3) { f.slide = 9; f.sld = Math.sign(f.vx); f.dir = f.sld; sfx.swing(); f.sq = -.1; } e.in = 1; } else e.in = 0;
+      if (!e.used && e.t > 6 && inn(o) && ["run", "walk", "turn"].includes(o.st) && canHit(o)) { e.used = 1; const v = Math.sign(o.vx) || o.dir; set(o, "slip"); o.vx = v * 9; sfx.water(); hype(.4); push("txt", o.x, o.y - 225, { s: "¡RESBALÓN!", c: "#fff", d: .03 }); spark(o.x, o.y - 6, "#aee2ff", 12, 8); }
+      if (o.id === "jd" && !e.dead && (ent.some(x => (x.k === "pil" || x.k === "boom" && x.t > 8) && x.own === o && Math.abs(x.x - e.x) < 120 && Math.abs(x.y - e.y) < 130) || o.st === "atk" && o.mv === SP.jd.s && o.t > 13 && inn(o))) { e.dead = 1; for (let i = 0; i < 9; i++) fx.push({ k: "smk", x: e.x + rnd(-70, 70), y: e.y - rnd(0, 30), vx: 0, vy: -2, l: 1, d: .03, r: rnd(12, 24) }); } }
+    if (e.k === "hvy") { if (e.t > 8) { const n = Math.min(1, (e.t - 8) / 22), a = (e.gr < 0 ? e.y1 - 780 - 430 : e.y1 - 780); if (e.gr < 0) e.y += 34; else e.y = a + 780 * n * n;
+        if (e.t > 14 && hit(e.x, e.y - 40, 52, { dmg: 12, ang: 78, b: 42, g: .7, dir: Math.sign(o.x - e.x) || 1, heavy: 1 })) { e.dead = 1; sfx.water(); spark(e.x, e.y - 30, "#aee2ff", 26, 14); }
+        else if (e.gr >= 0 && n >= 1) { e.dead = 1; sfx.water(); if (!calm) shake = Math.max(shake, 7); puddle(e.own, e.x, e.gr); spark(e.x, e.y1 - 20, "#aee2ff", 18, 12); } else if (e.y > OUT.bot) e.dead = 1; } }
+    if (e.k === "nube") { const f = e.own; if (e.on && f.st === "atk" && f.mv === SP.rainn.u && !f.hl) { e.x = f.x; e.y = f.y - 262; } else if (!e.on || f.st !== "atk" || f.mv !== SP.rainn.u) { if (e.on) { e.on = 0; e.t = 0; } e.y -= 1.2; if (e.t > 34) e.dead = 1; } if (tick % 2 === 0) fx.push({ k: "s", x: e.x + rnd(-60, 60), y: e.y + 26, vx: 0, vy: 9, l: 1, d: .07, c: "#aee2ff", r: 4 }); }
     if (e.k === "boom") { if (e.t === 9) { sfx.fire(); if (!calm) shake = Math.max(shake, 5); } if (e.t >= 9 && e.t < 15) { flame(e.x, e.y, 4, 44); hit(e.x, e.y, 62, { dmg: 8, ang: 60, b: 38, g: .55, dir: Math.sign(o.x - e.own.x) || e.dir }); } if (e.t > 26) e.dead = 1; }
     if (e.k === "pil") { if (e.t < 14) hit(e.x, e.y - 70, 56, { dmg: 11, ang: 75, b: 42, g: .7, dir: e.s, heavy: 1 }); flame(e.x, e.y - rnd(0, 120), 2, 22); if (e.hit) ent.forEach(x => { if (x.k === "pil" && x.own === e.own) x.hit = 1; }); if (e.t > 24) e.dead = 1; }
-    if (e.k === "mira") { if (e.t === 44) { sfx.water(); if (!calm) shake = Math.max(shake, 7); spark(e.x, e.y - 60, "#aee2ff", 24, 13); push("ring", e.x, e.y - 6, { c: "#aee2ff", r: 110, flat: 1 }); } if (e.t >= 42 && e.t < 49) hit(e.x, e.y - 90, 64, { dmg: 12, ang: 80, b: 40, g: .75, dir: Math.sign(o.x - e.x) || 1, heavy: 1 }); if (e.t > 52) e.dead = 1; }
   } ent = ent.filter(e => !e.dead);
 }
 
@@ -496,7 +538,9 @@ function think(f, o) {
   if (f.st === "ledge") { if (f.t > [40, 26, 14][lv] + (tick % 17)) { const r = R1(); r < .4 ? pr("u") : r < .6 ? pr("j") : r < .8 ? pr("a") : pr("s"); } return I; }
   if (f.st === "hit") { I.x = c * sk; I.y = o.dead ? 0 : -.3; if (f.tum && f.y > -90 && f.vy + f.ky > 0 && R1() < sk * .16) pr("s"); return I; }
   if (f.st === "down") { if (R1() < .1) { if (R1() < .5) I.x = c; else pr("u"); } return I; }
-  if (f.st === "dizzy") return I;
+  if (f.st === "dizzy" || f.st === "slip") return I;
+  if (f.st === "atk" && f.mv === SP.rainn.u) { I.x = Math.abs(f.x) > EDGE - 60 ? c : 0; if (Math.abs(f.x) < EDGE - 40 && f.y < -60) pr("s"); return I; }
+  if (f.st === "atk" && f.mv.cj && f.conn) { I.x = to; if (R1() < sk * .4) pr("j"); return I; }
   // volver al escenario
   if (air(f) && (Math.abs(f.x) > EDGE - 20 || f.y > 30)) { I.x = c; const under = f.y > 20; if (f.st === "help") return I;
     if (f.vy > 0 && (under || Math.abs(f.x) > EDGE + 260)) { if (f.jumps > 0 && f.vy > 3) pr("j"); else if (Math.abs(f.x) > EDGE + 330 && !f.used.side && f.y < 60) { I.x = c; pr("b"); } else if (f.y > 110 + (1 - sk) * 200 * R1() || Math.abs(f.x) > EDGE + 200 && f.y > -60) { I.y = -1; pr("b"); } } if (under && I.p.b && Math.abs(f.x) < EDGE + 30) I.x = 0; return I; }
@@ -505,8 +549,8 @@ function think(f, o) {
   if (f.st === "atk" && f.mv.ch) { I.h.h = A.ch-- > 0 ? 1 : 0; return I; }
   if (f.st === "atk") { if (air(f)) I.x = to * .6; return I; }
   // defensa
-  const danger = o.st === "atk" && d < 190 && Math.abs(dy) < 200 && o.t < 12 || ent.some(e => e.own === o && (e.k === "wat" && Math.abs(e.x - f.x) < 170 && Math.sign(f.x - e.x) === e.dir || e.k === "mira" && e.t > 26 && Math.abs(e.x - f.x) < 100));
-  if (danger && !A.seen) { A.seen = 1; if (R1() < sk * .75) { if (air(f)) { if (!f.used.dodge && R1() < .4) pr("s"); } else { A.sh = 16 + R1() * 12 | 0; I.h.s = 1; if (ent.some(e => e.k === "mira" && e.own === o)) { A.sh = 0; I.h.s = 0; A.x = -to; A.t = 16; } } return I; } } if (!danger) A.seen = 0;
+  const danger = o.st === "atk" && d < 190 && Math.abs(dy) < 200 && o.t < 12 || ent.some(e => e.own === o && (e.k === "gota" && !e.dn && Math.abs(e.x - f.x) < 170 && Math.sign(f.x - e.x) === Math.sign(e.vx) || e.k === "hvy" && e.t > 8 && Math.abs(e.x - f.x) < 100));
+  if (danger && !A.seen) { A.seen = 1; if (R1() < sk * .75) { if (air(f)) { if (!f.used.dodge && R1() < .4) pr("s"); } else { A.sh = 16 + R1() * 12 | 0; I.h.s = 1; if (ent.some(e => e.k === "hvy" && e.own === o)) { A.sh = 0; I.h.s = 0; A.x = -to; A.t = 16; } } return I; } } if (!danger) A.seen = 0;
   if (f.st === "air" && air(o) && !f.used.ag && !o.agl && d < 115 && Math.abs(dy) < 90 && R1() < (o.st === "adodge" ? .3 : o.st === "hit" ? .09 : .04) * sk) { I.x = to; pr("g"); return I; }
   if (--A.t > 0) { I.x = A.x; I.y = A.y; return I; }
   A.t = rnd([18, 9, 4][lv], [34, 18, 9][lv]) | 0; A.x = A.y = 0; const r = R1(), kill = o.pc > 75, off = Math.abs(o.x) > EDGE + 10 || o.y > 20;
@@ -515,7 +559,7 @@ function think(f, o) {
   if (air(f)) { I.x = A.x = to; A.t = 3; if (d < 130 && Math.abs(dy) < 190) { if (dy < -90) I.y = -1; else if (dy > 90) I.y = 1; else if (r < .35) I.x = 0; if (r < .3 + sk * .6) pr("a"); } else if (dy < -190 && f.vy > 2 && f.jumps > 0 && r < .4) pr("j"); return I; }
   if (dy < -120 && d < 260) { if (dy > -290 && d < 70 && r < .6) { I.y = -1; pr(kill && r < .3 ? "h" : "a"); A.ch = 0; } else { A.x = I.x = to; pr("j"); A.t = 6; } return I; }
   if (dy > 120 && f.gr > 0) { I.y = 1; I.p.d = 1; A.y = 1; A.x = to; return I; }
-  if (d > 420) { if (r < .22) { if (f.id === "rainn") { if (R1() < .5) I.y = 1; pr("b"); } else A.x = I.x = to; } else A.x = I.x = to; if (r > .86) pr("j"); return I; }
+  if (d > 420) { if (r < .22) { if (f.id === "rainn") { if (f.gota) { if (R1() < .45) I.y = 1; else I.x = to; } pr("b"); } else A.x = I.x = to; } else A.x = I.x = to; if (r > .86) pr("j"); return I; }
   if (d > 135) { if (r < .5) { A.x = I.x = to; A.t = Math.min(A.t, 8); if (d < 230 && f.st === "run" && r < .22) pr("a"); } else if (r < .72) { A.x = I.x = to; pr("j"); I.h.j = R1() < .5 ? 1 : 0; } else if (r < .84) { I.x = to; if (f.id === "jd" && d < 300 && R1() < .6) I.x = 0, f.dir = to; pr("b"); } else if (r < .92) A.x = I.x = -to * .6; return I; }
   if (f.dir !== to) { I.x = to * .5; if (r < .5) { pr("a"); I.x = to; } return I; }
   if (o.st === "shield" && r < sk) { pr("g"); return I; }
@@ -549,7 +593,7 @@ function update() {
   if (!a.dead && !b.dead && !air(a) && a.gr === b.gr && Math.abs(a.x - b.x) < 50 && ![a.st, b.st].some(s => ["held", "hold", "ahold", "roll", "down", "atk"].includes(s))) { const p = (50 - Math.abs(a.x - b.x)) * .15 * (b.x >= a.x ? 1 : -1); a.x -= p; b.x += p; }
   if (phase === "fight") F.forEach(f => { if (!f.dead && f.st !== "spawn" && (Math.abs(f.x) > OUT.x || f.y > OUT.bot || f.y < OUT.top && f.st === "hit")) { if (level === 3 && versus === "cpu" && f.lives === 1) f.lives = 2; die(f); } });
 }
-const POSE = { shield: "block", squat: "squat", crouch: "crouch", help: "help", land: "squat", ledge: "ledge", hold: "hold", ahold: "ahold", held: "gut", roll: "roll", spot: "spot", adodge: "roll", down: "down", up: "crouch", dizzy: "dizzy", win: "win", spawn: "idle", taunt: "idle" };
+const POSE = { shield: "block", squat: "squat", crouch: "crouch", help: "help", land: "squat", ledge: "ledge", hold: "hold", ahold: "ahold", held: "gut", roll: "roll", spot: "spot", adodge: "roll", down: "down", up: "crouch", dizzy: "dizzy", slip: "slip", win: "win", spawn: "idle", taunt: "idle" };
 function animate() {
   for (const f of F) { const rest = f.id === "jd" ? "jd" : "idle"; let n = POSE[f.st] || rest, k = .34;
     if (f.hl > 0) continue; let T = null; f.ph += Math.abs(f.vx) * .026;
@@ -558,10 +602,10 @@ function animate() {
     else if (f.mv) { n = f.mv.k.filter(a => a[0] <= f.t).pop()[1]; k = .66; if (n === "idle") n = rest; } else if (f.st === "hit") { n = air(f) && f.tum ? "hit" : f.gut ? "gut" : "hit"; k = .5; } if (mode === "home") n = rest; if (f.st === "held" && f.gr === null) n = "agd";
     if (f.st === "win" && f.id === "rainn") n = "pray"; if (f.st === "taunt") { n = f.id === "rainn" ? (f.t < 40 ? "pray" : "up") : f.t < 13 ? "sn0" : f.t < 34 ? "sn1" : "up"; k = .4; }
     if (n === rest && (mode === "home" || f.st === "idle")) { const c = (tick + (f.id === "jd" ? 170 : 0)) % 340; if ((mode === "home" || f.t > 150) && c > 260) { n = f.id === "jd" ? "toss" : "fix"; k = .14; if (f.id === "jd" && c % 5 === 0) flame(f.x + f.dir * 60, f.y - 150 - Math.sin((c - 260) / 80 * Math.PI) * 46, 1, 13); } } // gestos cuando está quieto
-    T = T || P[n]; for (let i = 0; i < 11; i++) f.q[i] += (T[i] - f.q[i]) * k; f.hk += ((air(f) || f.st === "ledge" ? 1 : 0) - f.hk) * .4; if (!["roll", "hit"].includes(f.st)) f.spin *= .6;
+    T = T || P[n]; for (let i = 0; i < 11; i++) f.q[i] += (T[i] - f.q[i]) * k; f.hk += ((air(f) || f.st === "ledge" ? 1 : 0) - f.hk) * .4; if (!["roll", "hit"].includes(f.st) && !(f.mv && f.mv.roll)) f.spin *= .6;
     if (f.mv && f.charge > 0 && f.t <= f.mv.ch) f.q[0] += Math.sin(tick * 1.9) * 1.6;
     if (n === rest || n === "win") { const s = Math.sin(tick * .09 + (f.id === "jd" ? 2 : 0)); f.q[0] += s * .35; f.q[2] += s * .6; f.q[4] -= s * .5; f.q[6] += s * .3; f.q[8] -= s * .3; }
-    f.sway += (((f.vx + f.kx) * f.dir * 1.3 + (air(f) ? f.vy * .5 : 0) + Math.sin(tick * .07) * 2) - f.sway) * .15; f.sway = clamp(f.sway, -18, 18); f.sqv = (f.sqv - f.sq * .34) * .62; f.sq += f.sqv; f.fd += (f.dir - f.fd) * .55; }
+    f.sway += (((f.vx + f.kx) * f.dir * 1.3 + (air(f) ? f.vy * .5 : 0) + Math.sin(tick * .07) * 2) - f.sway) * .15; f.sway = clamp(f.sway, -18, 18); f.sqv = (f.sqv - f.sq * .34) * .62; f.sq += f.sqv; f.fd += ((f.mv && f.mv.rev && f.t >= f.mv.rev[0] && f.t < f.mv.rev[1] ? -f.dir : f.dir) - f.fd) * .55; }
 }
 
 /* ───────── pintar ───────── */
@@ -573,7 +617,8 @@ function fighter(f, man) {
   g.save(); const vb = f.hl > 0 && f.st === "hit" ? (tick % 4 < 2 ? 1 : -1) * Math.min(9, 2 + f.hl * .5) : 0, fd = Math.abs(f.fd) < .4 ? .4 * f.dir : f.fd; g.translate(f.x + vb, f.y + dip); g.scale(fd * (1 - f.sq * .8), 1 + f.sq);
   const wh = (f.flash > 2 || f.charge > 0 && f.mv && f.t <= f.mv.ch && tick % 8 < 2) && !man, pal = wh ? { ...C.pal, skin: W3, top: W3, leg: W3, shoe: W3, wrap: W3, hair: W3 } : man ? C.man : C.pal;
   if (f.inv > 0 && !man && tick % 6 < 3) g.globalAlpha = .55; if (f.st === "help") g.globalAlpha = .75;
-  f.hands = body(g, f.id, f.q, pal, { spin: f.spin, hk: f.hk, sway: f.sway, hurt: ["hit", "down", "dizzy", "held"].includes(f.st), mad: f.st === "atk" && !f.mv.grab || f.st === "ahold" || f.st === "taunt" && f.id === "jd" && f.t > 12, blink: (tick + 40) % 190 < 6 }); g.restore();
+  f.hands = body(g, f.id, f.q, pal, { ball: f.st === "roll" && f.t < 16 || f.mv && f.mv.roll && f.t < 20, spin: f.spin, hk: f.hk, sway: f.sway, hurt: ["hit", "down", "dizzy", "held"].includes(f.st), mad: f.st === "atk" && !f.mv.grab || f.st === "ahold" || f.st === "taunt" && f.id === "jd" && f.t > 12, blink: (tick + 40) % 190 < 6 }); g.restore();
+  if (f.gota > 0 && f.hands) { if (f.gota > 60 || tick % 8 < 5) gotaAt(f.x + f.hands.hF[0] * fd, f.y + dip + f.hands.hF[1] - 12, 21 + Math.sin(tick * .2) * 1.5); }
   if (f.st === "shield" && !man) { const r = 60 + f.sh * 1.1; g.fillStyle = f.id === "jd" ? "rgba(255,80,50,.32)" : "rgba(80,180,255,.34)"; g.beginPath(); g.arc(f.x, f.y - 100, r, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); }
   if (f.st === "spawn") { g.fillStyle = INK; g.fillRect(f.x - 66, f.y - 2, 132, 20); g.fillStyle = C.color; g.fillRect(f.x - 61, f.y + 3, 122, 10); }
   if (f.st === "dizzy") for (let i = 0; i < 3; i++) { const a = tick * .12 + i * 2.1; star(f.x + Math.cos(a) * 36, f.y - 212 + Math.sin(a) * 8, 12, "#fff", 0, 4); }
@@ -600,13 +645,16 @@ function drawFx(p) { const l = p.l;
   else if (p.k === "txt") big(p.s, p.x, p.y - (1 - l) * 30, 38, p.c); }
 function drop(x, y, L, r) { for (const [s, c] of [[1.2, INK], [1, "#2f8dff"], [.62, "#a8e4ff"], [.28, "#fff"]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x, y - L * s); g.quadraticCurveTo(x + r * 1.25 * s, y - r * 2, x + r * s, y - r * .7); g.arc(x, y - r * .7, r * s, 0, Math.PI); g.quadraticCurveTo(x - r * 1.25 * s, y - r * 2, x, y - L * s); g.fill(); } }
 function drawEnt(e) {
-  if (e.k === "wat") { g.save(); g.translate(e.x, e.y); g.scale(e.dir, 1); const w = Math.sin(tick * .8) * 4; for (const [s, c] of [[1.16, INK], [1, "#2f8dff"], [.68, "#8fdcff"], [.34, "#fff"]]) { g.fillStyle = c; g.beginPath(); g.moveTo(44 * s, 0); g.quadraticCurveTo(26 * s, -25 * s, -8 * s, -17 * s + w); g.quadraticCurveTo(-46 * s, -10 * s, -78 * s, w); g.quadraticCurveTo(-46 * s, 8 * s, -8 * s, 17 * s + w); g.quadraticCurveTo(26 * s, 25 * s, 44 * s, 0); g.fill(); } g.restore(); }
-  if (e.k === "jet") { const r = 34 * (1 - e.t / 17); g.fillStyle = "#2f8dff"; g.beginPath(); g.arc(e.x, e.y, r + 5, 0, 7); g.fill(); g.fillStyle = "#c9efff"; g.beginPath(); g.arc(e.x, e.y, r * .6, 0, 7); g.fill(); }
+  if (e.k === "gota") gotaAt(e.x, e.y, 27, Math.atan2(e.vy, e.vx) - Math.PI / 2);
+  if (e.k === "pud") { const l = Math.min(1, e.t / 8, Math.max(0, (PUDL - e.t) / 25)), w = e.w * l, y = e.y + 5 + (LIFE.dip[e.gr] || 0); if (e.t > PUDL - 50 && tick % 8 < 3) g.globalAlpha = .5; for (const [q, c, dy] of [[1.06, INK, 0], [1, "#2f8dff", 0], [.8, "#7fd0ff", -1]]) { g.fillStyle = c; g.beginPath(); g.ellipse(e.x, y + dy, w * q, (q > 1 ? 13 : 10) * q * l, 0, 0, 7); g.fill(); } g.fillStyle = "#fff"; g.beginPath(); g.ellipse(e.x - w * .3, y - 3, w * .22, 2.4, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+  if (e.k === "hvy") { if (e.gr >= 0) { const k = Math.min(1, e.t / 30); g.strokeStyle = "#fff"; g.fillStyle = `rgba(16,9,38,${.25 + .4 * k})`; g.lineWidth = 4; g.beginPath(); g.ellipse(e.x, e.y1 + 4, 26 + 34 * k, 6 + 5 * k, 0, 0, 7); g.fill(); g.stroke(); } if (e.t > 8) drop(e.x, e.y, 170, 46); }
+  if (e.k === "nube") { const a = e.on ? 1 : 1 - e.t / 35, x = e.x, y = e.y + Math.sin(tick * .2) * 3; g.globalAlpha = Math.max(0, a); for (const [p, c] of [[6, INK], [0, "#dfeaff"]]) { g.fillStyle = c; g.beginPath(); for (const [dx, dy, r] of [[-52, 6, 24], [-22, -12, 34], [20, -16, 36], [54, 4, 26], [0, 10, 28]]) { g.moveTo(x + dx + r + p, y + dy); g.arc(x + dx, y + dy, r + p, 0, 7); } g.fill(); } g.fillStyle = "#9fb8e6"; g.beginPath(); g.ellipse(x, y + 22, 62, 11, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
   if (e.k === "boom") { if (e.t < 9) star(e.x, e.y, 14 + e.t * 2, "#ffcf4a", 0, 4); else { const r = 74 * Math.min(1, (e.t - 6) / 6) * (1 - Math.max(0, e.t - 17) / 10); star(e.x, e.y, r * 1.35, "#ff2f2b", 0, 10); star(e.x, e.y, r * .8, "#ffb03a", .3, 9); } }
   if (e.k === "pil") { const u = e.t / 24, h = 190 * Math.min(1, u * 5), W1 = 50 * (1 - Math.max(0, u - .5) * 2); for (const [s, c] of [[1.12, INK], [1, "#ff2f2b"], [.7, "#ff962e"], [.36, "#fff3b0"]]) { g.fillStyle = c; g.beginPath(); g.moveTo(e.x - W1 * s, e.y + 4); g.quadraticCurveTo(e.x - W1 * s * 1.3, e.y - h * s * .5, e.x + Math.sin(tick) * 14, e.y - h * s); g.quadraticCurveTo(e.x + W1 * s * 1.3, e.y - h * s * .5, e.x + W1 * s, e.y + 4); g.fill(); } }
-  if (e.k === "mira") { if (e.t < 45) mira(e.x, e.y - 90, 56, 6); if (e.t > 30) drop(e.x, e.y - Math.max(0, 44 - e.t) * 80, 250, 34 * (e.t > 44 ? 1 - (e.t - 44) / 9 : 1)); } }
+}
 function big(s, x, y, size, col = "#fff", c = g, lw = .2) { c.font = `italic 900 ${size}px "Exo 2", Impact, sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.strokeStyle = INK; c.lineWidth = size * lw; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
 function rays(x, y, col, n, in0, W, seed) { g.fillStyle = col; g.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.sin(i * 7.3 + seed) * .05, w = .008 + Math.abs(Math.sin(i * 3.1 + seed)) * .022, r = in0 * (1 + Math.abs(Math.sin(i * 5.7 + seed * 2)) * .9); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a - w) * W, y + Math.sin(a - w) * W); g.lineTo(x + Math.cos(a + w) * W, y + Math.sin(a + w) * W); } g.fill(); }
+function gotaAt(x, y, r, a = 0) { g.save(); g.translate(x, y); g.rotate(a); drop(0, r * .7, r * 2.9, r); g.restore(); }
 function drops(n, col) { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < n; i++) { const x = (i * 137.5 + tick * 2) % (CW + 60) - 30, y = (i * 91.7 + tick * (15 + i % 5)) % (CHh + 60) - 40; g.moveTo(x, y); g.lineTo(x - 3, y + 22); } g.stroke(); }
 let tone; function dots() { if (!tone) { const c = layer(8, 8, k => { k.fillStyle = "#000"; k.beginPath(); k.arc(2, 2, 1.5, 0, 7); k.arc(6, 6, 1.5, 0, 7); k.fill(); }); tone = g.createPattern(c, "repeat"); } return tone; }
 function draw() {
@@ -617,8 +665,8 @@ function draw() {
   flat(); if (manga > 0) { g.fillStyle = "#fff"; g.fillRect(0, 0, CW, CHh); const mx = CW / 2 + (mangaAt[0] - cam.x) * s, my = mid + (mangaAt[1] - cam.y) * s; g.fillStyle = dots(); g.fillRect(0, CHh * .72, CW, CHh); rays(mx, my, "#000", 96, Math.min(CW, CHh) * .26, Math.hypot(CW, CHh) * 1.2, manga >> 2); world(); F.forEach(f => fighter(f, true)); mira(mangaAt[0], mangaAt[1], 78, 8); return; }
   { const z = Math.max(CW / 1500, CHh / 900) * 1.12, W2 = 1500 * z, H2 = 1100 * z; g.drawImage(SKY, (CW - W2) / 2 - cam.x * .05 * s, CHh - H2 + CHh * .04 - cam.y * .04 * s, W2, H2); city(z, (CW - W2) / 2 - cam.x * .05 * s, CHh - H2 + CHh * .04 - cam.y * .04 * s); }
   world(.35, .8); g.drawImage(FAR, -1700, -420, 3400, 1890); flat(); drops(46, "rgba(255,225,240,.4)");
-  world(); crowd(); platforms(); g.drawImage(STAGE, -700, -20); flag(); ent.filter(e => e.k === "jet" || e.k === "pil").forEach(drawEnt);
-  const [a, b] = F; (b.st === "atk" ? [a, b] : [b, a]).forEach(f => fighter(f)); ent.filter(e => e.k !== "jet" && e.k !== "pil").forEach(drawEnt); fx.forEach(drawFx); escCue(a, b); escCue(b, a); flat(); drops(24, "rgba(255,255,255,.35)"); if (H) return;
+  world(); crowd(); platforms(); g.drawImage(STAGE, -700, -20); flag(); ent.filter(e => e.k === "pud" || e.k === "pil").forEach(drawEnt);
+  const [a, b] = F; (b.st === "atk" ? [a, b] : [b, a]).forEach(f => fighter(f)); ent.filter(e => e.k !== "pud" && e.k !== "pil").forEach(drawEnt); fx.forEach(drawFx); escCue(a, b); escCue(b, a); flat(); drops(24, "rgba(255,255,255,.35)"); if (H) return;
   F.forEach(f => { // burbuja cuando sale de la pantalla, y nombre arriba
     if (f.dead) return; const px = CW / 2 + (f.x - cam.x) * s, py = mid + (f.y - 100 - cam.y) * s; if (px < -10 || px > CW + 10 || py < -10 || py > CHh + 10) { const bx = clamp(px, 56, CW - 56), by = clamp(py, 60, CHh - 60); g.fillStyle = "#fff"; g.strokeStyle = CH[f.id].color; g.lineWidth = 7; g.beginPath(); g.arc(bx, by, 40, 0, 7); g.fill(); g.stroke(); g.save(); g.translate(bx, by + 4); g.scale(f.dir, 1); head(g, f.id, CH[f.id].pal, { hurt: 1 }); g.restore(); }
     else if (!cued(f, foe(f))) { g.fillStyle = CH[f.id].color; g.strokeStyle = INK; g.lineWidth = 4; const ty = py - 158 * s; g.beginPath(); g.moveTo(px - 9, ty - 12); g.lineTo(px + 9, ty - 12); g.lineTo(px, ty); g.closePath(); g.stroke(); g.fill(); } });
@@ -653,9 +701,9 @@ function poll() { const L = pads(), solo = versus !== "2p"; for (let i = 0; i < 
     G.x = b(14) ? -1 : b(15) ? 1 : Math.abs(X) > .22 ? X : 0; G.y = b(12) ? -1 : b(13) ? 1 : Math.abs(Y) > .22 ? Y : 0; if (N.h) { G.cx = p.axes[2]; G.cy = p.axes[3]; }
     N.l = G.x < -.6; N.r = G.x > .6; N.u = G.y < -.6; N.d = G.y > .6; const o = G.st || {}; for (const k in N) if (N[k] && !o[k]) { hit[i][k] = 1; if ("lrud".includes(k)) G.fl = tick; } if (b(9) && !G.st9) pause(!paused); G.st9 = b(9); G.st = N; G.on = 1; } }
 function latch() { poll(); }
-function read(i) { poll(); const K = down[i], G = gp[i], I = { x: (K.r ? 1 : 0) - (K.l ? 1 : 0), y: (K.d ? 1 : 0) - (K.u ? 1 : 0), p: { ...hit[i] }, h: { ...K } }; if (!I.x) I.x = (I.p.r ? 1 : 0) - (I.p.l ? 1 : 0); if (!I.y) I.y = (I.p.d ? 1 : 0) - (I.p.u ? 1 : 0); // toque más corto que un cuadro
+function read(i) { poll(); const K = down[i], G = gp[i], I = { x: (K.r ? 1 : 0) - (K.l ? 1 : 0), y: (K.d ? 1 : 0) - (K.u ? 1 : 0), p: { ...hit[i] }, h: { ...K } }; if (!I.x) I.x = (I.p.r ? 1 : 0) - (I.p.l ? 1 : 0); if (!I.y) I.y = (I.p.d ? 1 : 0) - (I.p.u ? 1 : 0); if (!I.x) I.x = I.p.ax || 0; if (!I.y) I.y = I.p.ay || 0; // toque más corto que un cuadro
   if (G.on) { if (!I.x) I.x = G.x; if (!I.y) I.y = G.y; for (const k in G.st) if (G.st[k]) I.h[k] = 1; I.flick = tick - G.fl < 5; if (I.p.h && G.st.h) { I.x = Math.abs(G.cx) > Math.abs(G.cy) ? Math.sign(G.cx) : 0; I.y = I.x ? 0 : Math.sign(G.cy); } } for (const k in hit[i]) delete hit[i][k]; return I; }
-addEventListener("keydown", e => { if (mode !== "fight") return; if (e.code === "Escape" || e.code === "KeyP") { if (!e.repeat) pause(!paused); return; } if (paused || phase === "end") return; KEYS.forEach((m, i) => { const k = m[e.code], n = versus === "2p" ? i : 0; if (k && (i === 0 || versus === "2p" || "lrud".includes(k))) { e.preventDefault(); if (!e.repeat) { down[n][k] = 1; hit[n][k] = 1; } } }); });
+addEventListener("keydown", e => { if (mode !== "fight") return; if (e.code === "Escape" || e.code === "KeyP") { if (!e.repeat) pause(!paused); return; } if (paused || phase === "end") return; KEYS.forEach((m, i) => { const k = m[e.code], n = versus === "2p" ? i : 0; if (k && (i === 0 || versus === "2p" || "lrud".includes(k))) { e.preventDefault(); if (!e.repeat) { const K = down[n]; K[k] = 1; hit[n][k] = 1; if (!"lrud".includes(k)) { hit[n].ax = (K.r ? 1 : 0) - (K.l ? 1 : 0); hit[n].ay = (K.d ? 1 : 0) - (K.u ? 1 : 0); } } } }); });
 addEventListener("keyup", e => KEYS.forEach((m, i) => { const k = m[e.code]; if (k) delete down[versus === "2p" ? i : 0][k]; }));
 addEventListener("blur", () => pause(true)); document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); });
 
@@ -667,5 +715,5 @@ $("#o2").onclick = home; $("#pau").onclick = e => { e.currentTarget.blur(); paus
 const paintS = () => $("#snd").textContent = muted ? "Silencio" : "Sonido"; $("#snd").onclick = e => { muted = !muted; store.set("pelea-mute", muted ? 1 : 0); if (master) master.gain.value = muted ? 0 : .5; paintS(); e.currentTarget.blur(); }; paintS();
 new ResizeObserver(resize).observe($("#stage")); $("#okeys").innerHTML = $("#home .keys").innerHTML;
 home(); requestAnimationFrame(frame);
-if (location.search.includes("debug")) window.__p = { M, SP, get F() { return F; }, get s() { return { mode, phase, manga, ent, stop, paused, pt0, LIFE }; }, escWin, sim(n) { for (let i = 0; i < n; i++) { const h = stop > 0; keep(); update(); if (!h) animate(); } }, drawAt, RT, cam() { for (let i = 0; i < 60; i++) draw(); hud(); }, freeze() { paused = true; }, setLevel(n) { level = n; }, setDummy(n) { dummy = n; }, press(f, k, x = 0, y = 0) { f.buf = { k, t: 8, x, y }; }, down, hit, set };
+if (location.search.includes("debug")) window.__p = { M, MV, SP, get F() { return F; }, get s() { return { mode, phase, manga, ent, stop, paused, pt0, LIFE }; }, escWin, sim(n) { for (let i = 0; i < n; i++) { const h = stop > 0; keep(); update(); if (!h) animate(); } }, drawAt, RT, cam() { for (let i = 0; i < 60; i++) draw(); hud(); }, freeze() { paused = true; }, setLevel(n) { level = n; }, setDummy(n) { dummy = n; }, press(f, k, x = 0, y = 0) { f.buf = { k, t: 8, x, y }; }, down, hit, set };
 }
