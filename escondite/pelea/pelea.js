@@ -43,7 +43,7 @@ const P = {
   hit: [-28, -26, 30, 70, -10, 40, 34, 4, -8, -36, 0], gut: [38, 24, 40, 80, 10, 50, 20, -14, -24, -40, 0], fly: [-20, -30, 70, 110, 60, 90, 60, 20, 30, -10, -64], down: [-4, -6, 40, 20, -30, -10, 14, 2, 26, -14, -90],
   agr: [34, -12, 92, 84, 78, 88, 74, -20, -10, -76, 0], ahold: [10, 6, 82, 96, 68, 90, 70, -26, 6, -60, 0], slam: [30, 16, 40, 24, 24, 10, 80, -10, 20, -60, 0],
   agd: [-20, -22, 34, 60, -14, 26, 58, -14, 26, -44, 0],
-  slip: [-46, -18, 128, 150, -104, -80, 84, 62, 40, 30, -8], back: [-26, 12, 24, 70, 36, 66, 44, -14, -26, -44, 0], cloud: [6, -16, 168, 176, 160, 172, 34, -22, 10, -40, 0], tuck: [64, 40, 60, 130, 50, 130, 112, -24, 100, -30, 0],
+  slip: [-46, -18, 128, 150, -104, -80, 84, 62, 40, 30, -8], back: [-24, 14, 82, 94, 74, 90, 44, -14, -26, -44, 0], cloud: [6, -16, 168, 176, 160, 172, 34, -22, 10, -40, 0], tuck: [64, 40, 60, 130, 50, 130, 112, -24, 100, -30, 0],
   sp0: [-26, -14, 172, 206, -50, 0, 60, -20, 14, -50, 0], sp1: [46, 14, 30, 16, -70, -20, 34, -40, -14, -70, 0], uk: [-40, 10, -30, 20, -70, -20, 140, 146, 30, -30, 0], hook: [18, -10, 78, 150, -30, 70, 40, 4, -28, -46, 0],
   dizzy: [20, 30, 10, 20, -4, 6, 24, -8, -14, -34, 0], fix: [-6, -6, 118, 196, -20, 60, 26, 0, -18, -36, 0], toss: [-4, 8, 40, 112, -34, 10, 22, 2, -20, -32, 0], win: [-6, -10, 164, 178, -30, 60, 14, 2, -14, -18, 0], help: [-10, -20, 150, 120, -150, -120, 24, -20, -10, -50, 0]
 };
@@ -105,8 +105,15 @@ const lift = (f, v) => { f.vy = v; ungr(f); };
 const SP = {
   rainn: {
     n: { name: "Gota", d: 17, k: [[0, "pray"], [9, "hold"]], on(f, t) { if (t === 8) { f.gota = GOTA; sfx.water(); spark(f.x + f.dir * 50, f.y - 120, "#aee2ff", 8, 5); } } },
-    s: { name: "Empujón de lluvia", d: 46, cj: 1, rev: [6, 34], h: [[9, 21, 42, -98, 50, 8, 76, 54, .34]], k: [[0, "crouch"], [6, "back"], [34, "idle"]], once: "side", on(f, t) { if (t < 9) { f.vx *= .7; f.vy = Math.min(f.vy, 1.5); } else if (f.conn) f.vx *= .6; else if (t < 23) { f.vx = f.dir * 19; f.vy = 0; } else f.vx *= .84; if (t === 8) sfx.water();
-      if (t > 4 && t < 23 && !f.conn) for (let i = 0; i < 3; i++) fx.push({ k: "s", x: f.x - f.dir * rnd(50, 190), y: f.y - rnd(10, 190), vx: f.dir * rnd(14, 24), vy: rnd(-1, 1), l: 1, d: .09, c: i ? "#aee2ff" : "#fff", r: rnd(4, 8) }); } },
+    // dispara el chorro hacia atrás y sale de espalda contra el rival. Mantén K para cargar: más lejos y más duro. El agua solo empuja
+    s: { name: "Empujón de lluvia", d: 52, cj: 1, ch: 8, chk: "b", chf: 40, rev: [4, 40], h: [[9, 33, 44, -98, 52, 9, 74, 52, .42]], k: [[0, "crouch"], [4, "back"], [38, "idle"]], once: "side", on(f, t, o) {
+      const c = f.charge, end = 22 + Math.round(c * 10), hx = f.x - f.dir * 58, hy = f.y - 118;
+      if (t < 9) { f.vx *= .7; f.vy = Math.min(f.vy, c ? 4 : 1.5); if (c && tick % 3 === 0) fx.push({ k: "s", x: hx, y: hy, vx: -f.dir * rnd(1, 5), vy: rnd(-3, 1), l: 1, d: .07, c: "#aee2ff", r: 3 + c * 6 }); return; }
+      if (t === 9) { sfx.water(); if (c > .5) sfx.swing(); push("ring", hx, hy, { c: "#aee2ff", r: 50 + c * 60 }); }
+      if (f.conn) { f.vx *= .6; return; } if (t >= end) { if (t < 34) f.t = 34; f.vx *= .84; return; }
+      f.vx = f.dir * (21 + c * 9); f.vy = 0; const L = 190 + c * 90;
+      for (let i = 0; i < 5; i++) fx.push({ k: "s", x: hx + rnd(-6, 6), y: hy + rnd(-10, 10), vx: -f.dir * rnd(.5, 1) * L / 9, vy: rnd(-2.4, 1.4), l: 1, d: .085, c: i % 3 ? "#7fd0ff" : "#fff", r: rnd(5, 10) });
+      const dx = (o.x - f.x) * -f.dir; if (dx > 10 && dx < L + 40 && Math.abs(o.y - f.y) < 120 && canHit(o) && o.st !== "ledge") { o.vx = -f.dir * 15; if (air(o)) o.vy = Math.min(o.vy, 2); if (tick % 2) spark(o.x, o.y - 100, "#aee2ff", 3, 6); } } },
     u: { name: "La nube", d: 62, once: "nube", free: 1, k: [[0, "crouch"], [5, "cloud"]], on(f, t, o, I) { if (t < 7) { f.vx *= .7; f.vy = Math.min(f.vy, 1); if (t === 6) { sfx.jump(); sfx.water(); ent.push({ k: "nube", own: f, x: f.x, y: f.y - 262, t: 0, on: 1 }); } return; }
       lift(f, t < 50 ? -11.5 : -11.5 + (t - 50)); f.vx = clamp(f.vx + I.x * .7, -7, 7) * (Math.abs(I.x) > .2 ? 1 : .94);
       if (t > 13 && (I.p.d || f.buf && f.buf.k !== "b")) { set(f, "air", { vy: Math.max(f.vy, -5) }); f.ff = f.fft = 0; } } }, // se suelta con golpe, esquive, salto o abajo
@@ -319,7 +326,7 @@ let level = +(store.get("pelea-nivel") ?? 1), mine = "rainn", versus = "cpu";
 const cam = { x: 0, y: -150, w: 1500 };
 // ritmo: todo en cuadros (60/s) y píxeles del mundo
 const RT = { grav: 1.2, fall: 15.5, fast: 25, jump: -25, hop: -16.5, dbl: -23.5, squat: 3, buf: 9, accel: 1.05 };
-const DMG = { rainn: .97, jd: 1.03 };
+const DMG = { rainn: .94, jd: 1.05 };
 const PH = { rainn: { dash: 15.5, run: 12.8, air: 8.8, w: 98 }, jd: { dash: 16, run: 13.1, air: 8.8, w: 96 } };
 const none = () => ({ x: 0, y: 0, p: {}, h: {} });
 
@@ -441,7 +448,7 @@ function step(f, o, I) {
     case "taunt": if (!g0) { set(f, "air"); break; } if (f.t === 14) { hype(.55); if (f.id === "jd") { sfx.snap(); sfx.fire(); flame(f.x + f.dir * 74, f.y - 150, 16, 34); } else { sfx.water(); spark(f.x, f.y - 215, "#aee2ff", 22, 7); push("ring", f.x, f.y - 100, { c: "#aee2ff", r: 90, d: .05 }); } } if (f.t > 52 || f.t > 20 && f.buf) set(f, "idle"); break;
     case "land": if (f.t > f.lag) set(f, "idle"); break;
     case "atk": { const m = f.mv;
-      if (m.ch && f.t === m.ch && I.h.h | I.h.a && f.charge < 1) { f.t--; f.charge = Math.min(1, f.charge + 1 / 60); if (tick % 4 === 0) spark(f.x + rnd(-40, 40), f.y - rnd(0, 180), CH[f.id].color, 1, 3); }
+      if (m.ch && f.t === m.ch && (m.chk ? I.h[m.chk] : I.h.h | I.h.a) && f.charge < 1) { f.t--; f.charge = Math.min(1, f.charge + 1 / (m.chf || 60)); if (tick % 4 === 0) spark(f.x + rnd(-40, 40), f.y - rnd(0, 180), CH[f.id].color, 1, 3); }
       if (m.on) m.on(f, f.t, o, I); if (f.mv !== m) break;
       if (m.step && f.t === m.h[0][0] - 2) f.vx = f.dir * m.step; if (m.slide) fric = f.t < 16 ? .97 : .85;
       if (m.tr) for (const h of m.h) if (f.t === h[0]) { push("arc", 0, 0, { tr: m.tr, dir: f.dir, f, c: CH[f.id].color, d: m.heavy ? .09 : .13 }); break; }
@@ -516,7 +523,8 @@ function ents() {
     if (e.k === "hvy") { if (e.t > 8) { const n = Math.min(1, (e.t - 8) / 22), a = (e.gr < 0 ? e.y1 - 780 - 430 : e.y1 - 780); if (e.gr < 0) e.y += 34; else e.y = a + 780 * n * n;
         if (e.t > 14 && hit(e.x, e.y - 40, 52, { dmg: 12, ang: 78, b: 42, g: .7, dir: Math.sign(o.x - e.x) || 1, heavy: 1 })) { e.dead = 1; sfx.water(); spark(e.x, e.y - 30, "#aee2ff", 26, 14); }
         else if (e.gr >= 0 && n >= 1) { e.dead = 1; sfx.water(); if (!calm) shake = Math.max(shake, 7); puddle(e.own, e.x, e.gr); spark(e.x, e.y1 - 20, "#aee2ff", 18, 12); } else if (e.y > OUT.bot) e.dead = 1; } }
-    if (e.k === "nube") { const f = e.own; if (e.on && f.st === "atk" && f.mv === SP.rainn.u && !f.hl) { e.x = f.x; e.y = f.y - 262; } else if (!e.on || f.st !== "atk" || f.mv !== SP.rainn.u) { if (e.on) { e.on = 0; e.t = 0; } e.y -= 1.2; if (e.t > 34) e.dead = 1; } if (tick % 2 === 0) fx.push({ k: "s", x: e.x + rnd(-60, 60), y: e.y + 26, vx: 0, vy: 9, l: 1, d: .07, c: "#aee2ff", r: 4 }); }
+    if (e.k === "nube") { const f = e.own; if (e.on && f.st === "atk" && f.mv === SP.rainn.u && !f.hl) { e.x = f.x; e.y = f.y - 262; } else if (!e.on || f.st !== "atk" || f.mv !== SP.rainn.u) { if (e.on) { e.on = 0; e.t = 0; } e.y -= 11.5; if (e.t > 52) e.dead = 1; }
+      if (hit(e.x, e.y + 6, 58, { dmg: 2, ang: 82, b: 40, g: .06, dir: Math.sign(o.x - e.x) || 1 })) spark(e.x, e.y, "#fff", 10, 7); if (tick % 2 === 0) fx.push({ k: "s", x: e.x + rnd(-60, 60), y: e.y + 26, vx: 0, vy: 9, l: 1, d: .07, c: "#aee2ff", r: 4 }); }
     if (e.k === "boom") { if (e.t === 9) { sfx.fire(); if (!calm) shake = Math.max(shake, 5); } if (e.t >= 9 && e.t < 15) { flame(e.x, e.y, 4, 44); hit(e.x, e.y, 62, { dmg: 8, ang: 60, b: 38, g: .55, dir: Math.sign(o.x - e.own.x) || e.dir }); } if (e.t > 26) e.dead = 1; }
     if (e.k === "pil") { if (e.t < 14) hit(e.x, e.y - 70, 56, { dmg: 11, ang: 75, b: 42, g: .7, dir: e.s, heavy: 1 }); flame(e.x, e.y - rnd(0, 120), 2, 22); if (e.hit) ent.forEach(x => { if (x.k === "pil" && x.own === e.own) x.hit = 1; }); if (e.t > 24) e.dead = 1; }
   } ent = ent.filter(e => !e.dead);
@@ -546,7 +554,7 @@ function think(f, o) {
     if (f.vy > 0 && (under || Math.abs(f.x) > EDGE + 260)) { if (f.jumps > 0 && f.vy > 3) pr("j"); else if (Math.abs(f.x) > EDGE + 330 && !f.used.side && f.y < 60) { I.x = c; pr("b"); } else if (f.y > 110 + (1 - sk) * 200 * R1() || Math.abs(f.x) > EDGE + 200 && f.y > -60) { I.y = -1; pr("b"); } } if (under && I.p.b && Math.abs(f.x) < EDGE + 30) I.x = 0; return I; }
   if (f.st === "shield") { I.h.s = A.sh-- > 0 ? 1 : 0; if (d < 110 && !o.mv && R1() < sk * .2) pr("g"); else if (R1() < .015) I.p[to > 0 ? "l" : "r"] = 1; return I; }
   if (f.st === "atk" && f.mv.next && f.done.any) { if (R1() < sk * .4) pr("a"); return I; }
-  if (f.st === "atk" && f.mv.ch) { I.h.h = A.ch-- > 0 ? 1 : 0; return I; }
+  if (f.st === "atk" && f.mv.ch) { I.h[f.mv.chk || "h"] = A.ch-- > 0 ? 1 : 0; return I; }
   if (f.st === "atk") { if (air(f)) I.x = to * .6; return I; }
   // defensa
   const danger = o.st === "atk" && d < 190 && Math.abs(dy) < 200 && o.t < 12 || ent.some(e => e.own === o && (e.k === "gota" && !e.dn && Math.abs(e.x - f.x) < 170 && Math.sign(f.x - e.x) === Math.sign(e.vx) || e.k === "hvy" && e.t > 8 && Math.abs(e.x - f.x) < 100));
@@ -560,7 +568,7 @@ function think(f, o) {
   if (dy < -120 && d < 260) { if (dy > -290 && d < 70 && r < .6) { I.y = -1; pr(kill && r < .3 ? "h" : "a"); A.ch = 0; } else { A.x = I.x = to; pr("j"); A.t = 6; } return I; }
   if (dy > 120 && f.gr > 0) { I.y = 1; I.p.d = 1; A.y = 1; A.x = to; return I; }
   if (d > 420) { if (r < .22) { if (f.id === "rainn") { if (f.gota) { if (R1() < .45) I.y = 1; else I.x = to; } pr("b"); } else A.x = I.x = to; } else A.x = I.x = to; if (r > .86) pr("j"); return I; }
-  if (d > 135) { if (r < .5) { A.x = I.x = to; A.t = Math.min(A.t, 8); if (d < 230 && f.st === "run" && r < .22) pr("a"); } else if (r < .72) { A.x = I.x = to; pr("j"); I.h.j = R1() < .5 ? 1 : 0; } else if (r < .84) { I.x = to; if (f.id === "jd" && d < 300 && R1() < .6) I.x = 0, f.dir = to; pr("b"); } else if (r < .92) A.x = I.x = -to * .6; return I; }
+  if (d > 135) { if (r < .5) { A.x = I.x = to; A.t = Math.min(A.t, 8); if (d < 230 && f.st === "run" && r < .22) pr("a"); } else if (r < .72) { A.x = I.x = to; pr("j"); I.h.j = R1() < .5 ? 1 : 0; } else if (r < .84) { I.x = to; if (f.id === "jd" && d < 300 && R1() < .6) I.x = 0, f.dir = to; pr("b"); A.ch = d > 300 ? 14 + R1() * 26 | 0 : 0; } else if (r < .92) A.x = I.x = -to * .6; return I; }
   if (f.dir !== to) { I.x = to * .5; if (r < .5) { pr("a"); I.x = to; } return I; }
   if (o.st === "shield" && r < sk) { pr("g"); return I; }
   if (kill && r < .25 + sk * .3) { I.x = to; pr("h"); A.ch = o.st === "dizzy" ? 55 : R1() * 14 | 0; return I; }
@@ -618,6 +626,8 @@ function fighter(f, man) {
   const wh = (f.flash > 2 || f.charge > 0 && f.mv && f.t <= f.mv.ch && tick % 8 < 2) && !man, pal = wh ? { ...C.pal, skin: W3, top: W3, leg: W3, shoe: W3, wrap: W3, hair: W3 } : man ? C.man : C.pal;
   if (f.inv > 0 && !man && tick % 6 < 3) g.globalAlpha = .55; if (f.st === "help") g.globalAlpha = .75;
   f.hands = body(g, f.id, f.q, pal, { ball: f.st === "roll" && f.t < 16 || f.mv && f.mv.roll && f.t < 20, spin: f.spin, hk: f.hk, sway: f.sway, hurt: ["hit", "down", "dizzy", "held"].includes(f.st), mad: f.st === "atk" && !f.mv.grab || f.st === "ahold" || f.st === "taunt" && f.id === "jd" && f.t > 12, blink: (tick + 40) % 190 < 6 }); g.restore();
+  if (f.mv === SP.rainn.s && f.t > 8 && f.t < 34 && !f.conn && !man) { const L = (190 + f.charge * 90) * Math.min(1, (f.t - 7) / 5); g.save(); g.translate(f.x - f.dir * 56, f.y - 118); g.scale(-f.dir, 1); // el chorro
+    for (const [q, c, l] of [[1.35, INK, 1.03], [1, "#2f8dff", 1], [.62, "#8fdcff", .94], [.26, "#fff", .8]]) { const w = (13 + f.charge * 7) * q, y = i => Math.sin(tick * .9 - i * 1.5) * 5 * i / 4 + i * i * 1.6; g.fillStyle = c; g.beginPath(); g.moveTo(0, -w * .6); for (let i = 1; i <= 4; i++) g.lineTo(L * l * i / 4, y(i) - w * (.6 + i * .16)); g.arc(L * l, y(4), w * 1.24, -Math.PI / 2, Math.PI / 2); for (let i = 3; i > 0; i--) g.lineTo(L * l * i / 4, y(i) + w * (.6 + i * .16)); g.lineTo(0, w * .6); g.fill(); } g.restore(); }
   if (f.gota > 0 && f.hands) { if (f.gota > 60 || tick % 8 < 5) gotaAt(f.x + f.hands.hF[0] * fd, f.y + dip + f.hands.hF[1] - 12, 21 + Math.sin(tick * .2) * 1.5); }
   if (f.st === "shield" && !man) { const r = 60 + f.sh * 1.1; g.fillStyle = f.id === "jd" ? "rgba(255,80,50,.32)" : "rgba(80,180,255,.34)"; g.beginPath(); g.arc(f.x, f.y - 100, r, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); }
   if (f.st === "spawn") { g.fillStyle = INK; g.fillRect(f.x - 66, f.y - 2, 132, 20); g.fillStyle = C.color; g.fillRect(f.x - 61, f.y + 3, 122, 10); }
@@ -648,7 +658,7 @@ function drawEnt(e) {
   if (e.k === "gota") gotaAt(e.x, e.y, 27, Math.atan2(e.vy, e.vx) - Math.PI / 2);
   if (e.k === "pud") { const l = Math.min(1, e.t / 8, Math.max(0, (PUDL - e.t) / 25)), w = e.w * l, y = e.y + 5 + (LIFE.dip[e.gr] || 0); if (e.t > PUDL - 50 && tick % 8 < 3) g.globalAlpha = .5; for (const [q, c, dy] of [[1.06, INK, 0], [1, "#2f8dff", 0], [.8, "#7fd0ff", -1]]) { g.fillStyle = c; g.beginPath(); g.ellipse(e.x, y + dy, w * q, (q > 1 ? 13 : 10) * q * l, 0, 0, 7); g.fill(); } g.fillStyle = "#fff"; g.beginPath(); g.ellipse(e.x - w * .3, y - 3, w * .22, 2.4, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
   if (e.k === "hvy") { if (e.gr >= 0) { const k = Math.min(1, e.t / 30); g.strokeStyle = "#fff"; g.fillStyle = `rgba(16,9,38,${.25 + .4 * k})`; g.lineWidth = 4; g.beginPath(); g.ellipse(e.x, e.y1 + 4, 26 + 34 * k, 6 + 5 * k, 0, 0, 7); g.fill(); g.stroke(); } if (e.t > 8) drop(e.x, e.y, 170, 46); }
-  if (e.k === "nube") { const a = e.on ? 1 : 1 - e.t / 35, x = e.x, y = e.y + Math.sin(tick * .2) * 3; g.globalAlpha = Math.max(0, a); for (const [p, c] of [[6, INK], [0, "#dfeaff"]]) { g.fillStyle = c; g.beginPath(); for (const [dx, dy, r] of [[-52, 6, 24], [-22, -12, 34], [20, -16, 36], [54, 4, 26], [0, 10, 28]]) { g.moveTo(x + dx + r + p, y + dy); g.arc(x + dx, y + dy, r + p, 0, 7); } g.fill(); } g.fillStyle = "#9fb8e6"; g.beginPath(); g.ellipse(x, y + 22, 62, 11, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+  if (e.k === "nube") { const a = e.on ? 1 : Math.min(1, (53 - e.t) / 18), x = e.x, y = e.y + Math.sin(tick * .2) * 3; g.globalAlpha = Math.max(0, a); for (const [p, c] of [[6, INK], [0, "#dfeaff"]]) { g.fillStyle = c; g.beginPath(); for (const [dx, dy, r] of [[-52, 6, 24], [-22, -12, 34], [20, -16, 36], [54, 4, 26], [0, 10, 28]]) { g.moveTo(x + dx + r + p, y + dy); g.arc(x + dx, y + dy, r + p, 0, 7); } g.fill(); } g.fillStyle = "#9fb8e6"; g.beginPath(); g.ellipse(x, y + 22, 62, 11, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
   if (e.k === "boom") { if (e.t < 9) star(e.x, e.y, 14 + e.t * 2, "#ffcf4a", 0, 4); else { const r = 74 * Math.min(1, (e.t - 6) / 6) * (1 - Math.max(0, e.t - 17) / 10); star(e.x, e.y, r * 1.35, "#ff2f2b", 0, 10); star(e.x, e.y, r * .8, "#ffb03a", .3, 9); } }
   if (e.k === "pil") { const u = e.t / 24, h = 190 * Math.min(1, u * 5), W1 = 50 * (1 - Math.max(0, u - .5) * 2); for (const [s, c] of [[1.12, INK], [1, "#ff2f2b"], [.7, "#ff962e"], [.36, "#fff3b0"]]) { g.fillStyle = c; g.beginPath(); g.moveTo(e.x - W1 * s, e.y + 4); g.quadraticCurveTo(e.x - W1 * s * 1.3, e.y - h * s * .5, e.x + Math.sin(tick) * 14, e.y - h * s); g.quadraticCurveTo(e.x + W1 * s * 1.3, e.y - h * s * .5, e.x + W1 * s, e.y + 4); g.fill(); } }
 }
