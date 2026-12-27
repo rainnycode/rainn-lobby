@@ -41,6 +41,8 @@ const P = {
   pray: [4, 30, 26, 138, 30, 136, 7, 2, -7, -10, 0], push: [24, -8, 88, 90, 84, 92, 50, 4, -36, -52, 0], surf: [26, -10, 88, 80, -70, -40, 56, 0, -30, -60, 0],
   sn0: [-4, 6, 60, 140, -30, 10, 26, 2, -22, -32, 0], sn1: [8, -4, 104, 112, -44, -10, 34, 2, -26, -38, 0], up: [-8, -10, 160, 172, -40, 0, 24, 2, -24, -32, 0],
   hit: [-28, -26, 30, 70, -10, 40, 34, 4, -8, -36, 0], gut: [38, 24, 40, 80, 10, 50, 20, -14, -24, -40, 0], fly: [-20, -30, 70, 110, 60, 90, 60, 20, 30, -10, -64], down: [-4, -6, 40, 20, -30, -10, 14, 2, 26, -14, -90],
+  agr: [34, -12, 92, 84, 78, 88, 74, -20, -10, -76, 0], ahold: [10, 6, 82, 96, 68, 90, 70, -26, 6, -60, 0], slam: [30, 16, 40, 24, 24, 10, 80, -10, 20, -60, 0],
+  agd: [-20, -22, 34, 60, -14, 26, 58, -14, 26, -44, 0],
   dizzy: [20, 30, 10, 20, -4, 6, 24, -8, -14, -34, 0], fix: [-6, -6, 118, 196, -20, 60, 26, 0, -18, -36, 0], toss: [-4, 8, 40, 112, -34, 10, 22, 2, -20, -32, 0], win: [-6, -10, 164, 178, -30, 60, 14, 2, -14, -18, 0], help: [-10, -20, 150, 120, -150, -120, 24, -20, -10, -50, 0]
 };
 /* golpes. h = zonas de daño: [desde, hasta, x, y, radio, daño, ángulo, empuje base, crecimiento]
@@ -63,6 +65,12 @@ const M = {
   dr: { air: 1, d: 40, land: 12, h: [[13, 18, 6, -4, 46, 13, 270, 20, .8]], k: [[0, "jump"], [12, "dr"], [30, "fall"]], tr: ["c", 0, -40, 66, .3, 2.8] },
   lat: { d: 34, h: [[14, 19, 80, -60, 50, 8, 40, 50, .5]], k: [[0, "crouch"], [13, "dt"], [24, "idle"]], tr: ["l", -40, 100], low: 1 },
   gr: { d: 32, grab: 1, h: [[7, 9, 66, -115, 40]], k: [[0, "hold"], [5, "reach"], [22, "idle"]] },
+  // agarre en el aire: atrapa al que esquiva y al que ya viene golpeado. at = cuadro en que suelta, v = daño, ángulo, empuje, crecimiento
+  ag: { air: 1, agrab: 1, d: 36, land: 13, h: [[6, 10, 54, -100, 46]], k: [[0, "jump"], [5, "agr"], [20, "fall"]] },
+  af: { air: 1, thr: 1, d: 26, at: 7, v: [8, 32, 52, .8], k: [[0, "ahold"], [6, "push"], [18, "fall"]] },
+  ab: { air: 1, thr: 1, d: 26, at: 9, v: [8, 148, 52, .8], k: [[0, "ahold"], [7, "ba"], [19, "fall"]] },
+  au: { air: 1, thr: 1, d: 17, at: 7, v: [5, 88, 62, .22], k: [[0, "ahold"], [6, "us1"], [14, "fall"]] },
+  ad: { air: 1, thr: 1, d: 17, at: 8, v: [6, 270, 78, .2], bnc: 1, k: [[0, "fa0"], [7, "slam"], [15, "fall"]] },
   tf: { thr: 1, d: 34, at: 11, v: [9, 40, 50, .7], k: [[0, "hold"], [9, "push"], [24, "idle"]] },
   tb: { thr: 1, d: 38, at: 15, v: [10, 140, 55, .72], k: [[0, "hold"], [6, "crouch"], [13, "ba"], [26, "idle"]] },
   tu: { thr: 1, d: 36, at: 12, v: [7, 90, 60, .7], k: [[0, "crouch"], [10, "us1"], [26, "idle"]] },
@@ -279,6 +287,7 @@ function platforms() { PL.forEach((p, i) => { if (!i) return; const y = p.y + LI
 
 /* ───────── estado ───────── */
 let mode = "home", paused = false, F = [], fx = [], ent = [], tick = 0, stop = 0, shake = 0, manga = 0, mangaAt = [0, 0], slow = 0, phase = "intro", pt0 = 0, msg = "";
+let dummy = 0; const DUM = ["Rival: quieto", "Rival: salta", "Rival: salta y esquiva"];
 let level = +(store.get("pelea-nivel") ?? 1), mine = "rainn", versus = "cpu";
 const cam = { x: 0, y: -150, w: 1500 };
 // ritmo: todo en cuadros (60/s) y píxeles del mundo
@@ -329,11 +338,17 @@ function brk(o) { set(o, "dizzy"); o.sh = 30; sfx.brk(); push("txt", o.x, o.y - 
 function strikes(f, o) { // golpes activos de f en este cuadro
   if (f.st !== "atk" || !f.mv.h || o.dead) return null;
   const m = f.mv, ch = f.charge, done = f.done, dir = f.dir; // se guardan: si los dos se pegan a la vez, f cambia de estado antes
-  for (let i = 0; i < m.h.length; i++) { const h = m.h[i]; if (f.t < h[0] || f.t > h[1] || f.done[i]) continue; const x = f.x + h[2] * f.dir, y = f.y + h[3]; if (!canHit(o) || !touch(x, y, h[4], o)) continue;
+  for (let i = 0; i < m.h.length; i++) { const h = m.h[i]; if (f.t < h[0] || f.t > h[1] || f.done[i]) continue; const x = f.x + h[2] * f.dir, y = f.y + h[3]; if (!(canHit(o) || f.mv.agrab && o.st === "adodge" && o.inv <= 20) || !touch(x, y, h[4], o)) continue;
+    if (f.mv.agrab) { if (!air(o) || o.st === "ledge" || o.agl > 0) continue; const rd = o.st === "adodge", cb = o.st === "hit" ? f.combo : 0; return () => { if (f.st !== "atk" || ["held", "hold", "ahold"].includes(o.st)) return; done[i] = 1; airCatch(f, o, rd, cb); }; }
     if (f.mv.grab) { if (air(o) || ["down", "ledge"].includes(o.st)) continue; return () => { if (f.st !== "atk" || o.st === "held" || o.st === "hold") return; done[i] = 1; set(o, "held"); set(f, "hold", { grab: o, lim: 70 + o.pc * .5 }); f.vx = o.vx = 0; o.dir = -f.dir; sfx.block(); }; }
     return () => { done[i] = 1; done.any = 1; if (m === M.ds) done[0] = done[1] = 1; hurt(o, f, { dmg: h[5] * (1 + ch * .4) * (f.id === "jd" && !m.sp ? .97 : 1), ang: h[6], b: h[7], g: h[8], dir, x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), heavy: m.heavy }); }; }
   return null;
 }
+function airCatch(f, o, rd, cb) { // rd = lo atrapó esquivando: no se puede soltar
+  if (o.grab) release(o); set(o, "held", { kx: 0, ky: 0, vx: 0, vy: 0, spin: 0, tum: 0, inv: 0, bnc: 0 }); ungr(o); set(f, "ahold", { grab: o, rd, cb, vx: 0, vy: -3, jumps: 1, buf: null }); f.used.dodge = 0; f.ff = 0; o.dir = -f.dir; carry(f, o, f.dir * 90, -8); f.hl = o.hl = rd ? 11 : 6;
+  if (rd) { sfx.parry(); hype(.7); push("txt", f.x, f.y - 235, { s: "¡TE LEÍ!", c: "#fff", d: .026 }); } else { sfx.block(); hype(.35); } push("ring", (f.x + o.x) / 2, f.y - 100, { c: CH[f.id].color, r: rd ? 110 : 70, d: .07 }); spark((f.x + o.x) / 2, f.y - 100, "#fff", rd ? 16 : 8, 8);
+}
+function carry(f, v, dx, dy) { v.x = f.x + dx; v.y = f.y + dy; v.gr = null; if (Math.abs(v.x) < EDGE + 16 && f.y <= 0) v.y = Math.min(v.y, -3); } // que nunca lo meta dentro de la losa
 function release(f) { const o = f.grab; f.grab = null; if (o && o.st === "held") { set(o, "idle"); o.vx = f.dir * 8; } set(f, "idle"); f.vx = -f.dir * 6; }
 function die(f) {
   const o = foe(f), side = f.x < -OUT.x ? 0 : f.x > OUT.x ? Math.PI : f.y > 0 ? -Math.PI / 2 : Math.PI / 2; f.dead = 58; f.lives--; o.stats.ko++; if (o.grab) release(o); if (f.grab) release(f); f.x = clamp(f.x, -OUT.x, OUT.x); f.y = clamp(f.y, OUT.top, OUT.bot);
@@ -361,7 +376,7 @@ function step(f, o, I) {
   f.I = I; for (const k of ["g", "b", "h", "a", "j", "s"]) if (I.p[k]) { if (k === "a" && f.buf && f.buf.k === "j" || f.st === "squat" && (k === "a" || k === "b")) f.sha = { k, x: I.x, y: I.y }; else f.buf = { k, t: RT.buf, x: I.x, y: I.y }; } if (I.p.d) f.fft = 9; else if (f.fft > 0) f.fft--;
   if (f.flash > 0) f.flash--;
   if (f.hl > 0) { if (--f.hl > 0) return; if (f.di && f.st === "hit") { f.di = 0; const n = Math.hypot(f.kx, f.ky) || 1, a = (I.x * -f.ky + I.y * f.kx) / n * .32, c = Math.cos(a), q = Math.sin(a);[f.kx, f.ky] = [f.kx * c - f.ky * q, f.kx * q + f.ky * c]; } } // influencia: al terminar la pausa del golpe puedes torcer tu vuelo
-  f.t++; f.ct++; if (f.inv > 0) f.inv--; if (f.lcd > 0) f.lcd--; if (f.st !== "shield") f.sh = Math.min(50, f.sh + .09); f.was = f.st === "hit" || f.st === "held"; if (f.ct > 45 && !o.was) f.combo = 0;
+  f.t++; f.ct++; if (f.agl && !["hit", "held", "down"].includes(f.st)) f.agl = f.agl > 24 ? 0 : f.agl + 1; if (f.st !== "hit") f.bnc = 0; if (f.inv > 0) f.inv--; if (f.lcd > 0) f.lcd--; if (f.st !== "shield") f.sh = Math.min(50, f.sh + .09); f.was = f.st === "hit" || f.st === "held"; if (f.ct > 45 && !o.was) f.combo = 0;
   if (f.dead) { if (f.lives <= 0) f.dead = Math.max(1, f.dead - 1); else if (--f.dead <= 0) { f.dead = 0; Object.assign(f, { x: home0(f) * 120, y: -520, pc: 0, gr: null, inv: 150, sh: 50, spin: 0, jumps: 1, used: {}, help: 0 }); set(f, "spawn"); f.dir = -home0(f); } return; }
   if (f.buf && --f.buf.t < 0) f.buf = null;
   const B = f.buf && f.buf.k, take = () => { const b = f.buf; f.buf = null; return { ...I, x: Math.abs(I.x) > .4 ? I.x : b.x, y: Math.abs(I.y) > .4 ? I.y : b.y }; }, R0 = PH[f.id], g0 = !air(f); let fall = 1, fric = .74;
@@ -372,6 +387,7 @@ function step(f, o, I) {
   };
   const airAct = () => {
     if (B === "j" && f.jumps > 0) { take(); f.jumps--; jump(f, I, RT.dbl); push("ring", f.x, f.y, { c: "#fff", r: 60, flat: 1 }); return true; }
+    if (B === "g" && !f.used.ag) { const J = take(); if (Math.abs(J.x) > .4) f.dir = Math.sign(J.x); f.used.ag = 1; doMove(f, M.ag); return true; }
     if (B === "b") { if (special(f, take())) return true; } if (B === "a" || B === "h") { attack(f, take()); return true; }
     if (B === "s" && !f.used.dodge) { take(); f.used.dodge = 1; const l = Math.hypot(I.x, I.y); set(f, "adodge", { inv: 20 }); f.vx = l > .4 ? I.x / l * 13 : f.vx * .4; f.vy = l > .4 ? I.y / l * 13 : 0; return true; } return false;
   };
@@ -395,7 +411,9 @@ function step(f, o, I) {
       if (m.on) m.on(f, f.t, o, I); if (f.mv !== m) break;
       if (m.step && f.t === m.h[0][0] - 2) f.vx = f.dir * m.step; if (m.slide) fric = f.t < 16 ? .97 : .85;
       if (m.tr) for (const h of m.h) if (f.t === h[0]) { push("arc", 0, 0, { tr: m.tr, dir: f.dir, f, c: CH[f.id].color, d: m.heavy ? .09 : .13 }); break; }
-      if (m.thr) { const v = f.grab; if (v && f.t < m.at) { const u = f.t / m.at; v.x = f.x + f.dir * (m === M.tb ? 70 - 140 * u : 70); v.y = f.y - (m === M.tu ? 60 * u : m === M.tb ? 90 * Math.sin(u * 3) : 0); } else if (v) { f.grab = null; set(v, "idle"); v.inv = 0; if (m === M.tb) v.x = f.x - f.dir * 60; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 100, heavy: 1 }); } }
+      if (m.thr && m.air) { const v = f.grab; if (f.t < m.at) { fall = 0; f.vy = -1; f.vx *= .8; } if (v && f.t < m.at) { const u = f.t / m.at; carry(f, v, f.dir * (m === M.ab ? 96 - 190 * u : m === M.af ? 96 : 96 - 60 * u), m === M.au ? -70 * u : m === M.ad ? 50 * u : 0); }
+        else if (v) { f.grab = null; const cb = f.cb; set(v, "idle"); v.inv = 0; f.vy = m === M.au ? -9 : m === M.ad ? -7 : -5; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 90 }); v.agl = 1; if (m.bnc) v.bnc = 1; f.combo = f.show = cb + 1; } }
+      else if (m.thr) { const v = f.grab; if (v && f.t < m.at) { const u = f.t / m.at; v.x = f.x + f.dir * (m === M.tb ? 70 - 140 * u : 70); v.y = f.y - (m === M.tu ? 60 * u : m === M.tb ? 90 * Math.sin(u * 3) : 0); } else if (v) { f.grab = null; set(v, "idle"); v.inv = 0; if (m === M.tb) v.x = f.x - f.dir * 60; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 100, heavy: 1 }); } }
       if (m.next && B === "a" && f.t > m.h[0][1] && Math.abs(I.x) < .4 && Math.abs(I.y) < .45) { take(); doMove(f, M[m.next]); break; }
       if (f.done.any && B === "j" && g0 && f.t > 10 && (m === M.ut || m === M.dt)) { take(); set(f, "squat"); break; }
       if (!g0) { fric = 1; if (!m.sp) drift(.8); else if (!m.once) drift(.4); }
@@ -409,7 +427,10 @@ function step(f, o, I) {
     case "adodge": fall = f.t < 14 ? 0 : 1; if (f.t < 14) { f.vx *= .9; f.vy *= .9; } fric = 1; if (f.t > 30) set(f, "air"); break;
     case "hold": { const v = f.grab; if (!v || v.st !== "held") { f.grab = null; set(f, "idle"); break; } v.x = f.x + f.dir * 70; v.y = f.y; v.gr = f.gr; f.lim -= v.mash || 0; v.mash = 0; if (f.cd > 0) f.cd--; if (f.t > f.lim) { release(f); break; }
       if (f.t > 6) { const X = I.x * f.dir, m = I.p.u || I.p.j || I.y < -.6 ? M.tu : I.p.d || I.y > .6 ? M.td : X > .5 ? M.tf : X < -.5 ? M.tb : null; if (m) { const G = f.grab; doMove(f, m); f.grab = G; f.buf = null; break; } if (B === "a" && !(f.cd > 0)) { take(); f.cd = 16; v.pc += 1.6; v.flash = 4; f.stats.dmg += 1.6; sfx.hit(); spark(v.x, v.y - 110, "#fff", 5, 6); f.q[3] += 50; } } break; }
-    case "held": if (o.grab !== f) { set(f, "idle"); break; } if (Object.keys(I.p).length) f.mash = 7; f.vx = f.vy = 0; fall = 0; break;
+    case "ahold": { const v = f.grab; if (!v || v.st !== "held") { f.grab = null; set(f, "air"); break; } fall = 0; fric = 1; f.vx *= .8; f.vy = Math.min(-.2, f.vy * .8); carry(f, v, f.dir * 96, -8);
+      if (f.t > 3) { const X = I.x * f.dir, m = I.y < -.45 ? M.au : I.y > .45 ? M.ad : X > .4 ? M.af : X < -.4 ? M.ab : f.t > 26 ? M.af : null; if (m && f.t > 8) { doMove(f, m); f.grab = v; f.buf = null; sfx.swing(); } } break; }
+    case "held": if (o.st === "ahold" && !o.rd && o.t <= 8 && I.p.g) { o.grab = null; const e = Math.sign(f.x - o.x) || 1; set(f, "air", { inv: 6, agl: 1 }); set(o, "air"); f.vx = e * 13; o.vx = -e * 13; f.vy = o.vy = -8; f.buf = null; sfx.parry(); push("ring", (f.x + o.x) / 2, f.y - 100, { c: "#fff", r: 80 }); push("txt", f.x, f.y - 225, { s: "¡SE SOLTÓ!", c: "#fff", d: .03 }); break; }
+      if (o.grab !== f) { set(f, "idle"); break; } if (Object.keys(I.p).length) f.mash = 7; f.vx = f.vy = 0; fall = 0; break;
     case "hit": { const n = Math.hypot(f.kx, f.ky), k = Math.max(0, n - .62) / (n || 1); f.kx *= k; f.ky *= k; fall = .3; fric = 1; if (g0) { f.kx *= .9; } else if (f.tum) f.spin -= Math.min(22, n * .8); if (n > 15 && tick % 2 === 0) push("dust1", f.x, f.y - 90, { d: .05, r: 22 }); if (f.t > f.stun) { if (g0) set(f, "idle"); else { f.vx += f.kx * .5; f.vy += f.ky * .5; f.kx = f.ky = 0; set(f, "air"); f.tumb = f.tum; } } break; }
     case "down": f.kx = 0; if (f.t > 11 && (Object.keys(I.p).length || Math.abs(I.x) > .5) || f.t > 60) { if (Math.abs(I.x) > .5) set(f, "roll", { rd: Math.sign(I.x), inv: 17 }); else if (B === "a") { take(); doMove(f, M.ds); f.t = 7; f.inv = 8; f.charge = 1e-9; } else set(f, "up", { inv: 20 }); } break;
     case "up": if (f.t > 12) set(f, "idle"); break;
@@ -435,10 +456,11 @@ function move(f, fall, fric) {
 }
 function landOn(f, i, dy) {
   f.gr = i; f.y = PL[i].y; f.sq = -.17; const hard = Math.hypot(f.kx, f.ky); f.vy = 0; f.ff = 0; f.jumps = 1; f.used = {}; push("dust", f.x, f.y, { d: .07 }); LIFE.dv[i] += Math.min(7, dy * .32);
+  if (f.st === "hit" && f.bnc) { f.bnc = 0; ungr(f); f.y -= 2; f.kx = f.vx * .4; f.ky = -11; f.stun = f.t + 27; f.tum = 1; sfx.heavy(); if (!calm) shake = Math.max(shake, 9); push("ring", f.x, f.y - 4, { c: "#fff", r: 100, flat: 1 }); push("dust", f.x, f.y, { d: .05 }); return; } // rebota en el piso y se puede seguir
   if (f.st === "hit") { if (f.tum && f.t < f.stun) { if (f.buf && f.buf.k === "s") { f.buf = null; f.kx = f.ky = 0; f.spin = 0; push("txt", f.x, f.y - 220, { s: "¡TÉCNICA!", c: "#fff", d: .03 }); set(f, "up", { inv: 18 }); return; } if (hard > 21) { ungr(f); f.y -= 2; f.ky = -Math.abs(f.ky) * .7 - 3; f.kx *= .8; shake = calm ? 0 : 8; return; } f.vx = f.kx * .5; f.kx = f.ky = 0; f.spin = 0; set(f, "down"); return; } f.ky = 0; return; }
   f.spin = 0; f.kx = f.ky = 0; if (f.dive) return;
   if (f.tumb && f.st === "air") { f.tumb = 0; }
-  if (f.st === "atk") { if (f.mv.air) { const early = f.t < f.mv.h[0][0] - 3 || f.t > f.mv.d - 10; set(f, "land", { lag: early ? 2 : f.mv.land }); } else if (f.mv.help) set(f, "land", { lag: 13 }); return; }
+  if (f.st === "atk") { if (f.mv.air) { const early = f.mv.h && f.t < f.mv.h[0][0] - 3 || f.t > f.mv.d - 10 && !f.mv.agrab; set(f, "land", { lag: early ? 2 : f.mv.land || 4 }); } else if (f.mv.help) set(f, "land", { lag: 13 }); return; }
   set(f, "land", { lag: f.st === "help" ? 14 : f.st === "adodge" ? 9 : 1 });
 }
 
@@ -456,9 +478,12 @@ function ents() {
 /* ───────── máquina ───────── */
 function think(f, o) {
   const A = f.ai, lv = level, I = { x: 0, y: 0, p: {}, h: {} }, c = Math.sign(-f.x) || 1, dx = o.x - f.x, d = Math.abs(dx), to = Math.sign(dx) || 1, dy = o.y - f.y, R1 = Math.random, sk = [.25, .55, .85][lv];
-  const pr = k => { I.p[k] = 1; I.h[k] = 1; }; if (lv === 3) return I; // práctica: quieto
+  const pr = k => { I.p[k] = 1; I.h[k] = 1; }; if (lv === 3) { // práctica: el rival hace lo que elijas
+    if (["hit", "held", "down", "dizzy"].includes(f.st) || !dummy || f.dead) return I; if (Math.abs(f.x) > 420) { I.x = c; return I; }
+    if (!air(f)) { if (f.t > 34) { pr("j"); I.h.j = 1; } } else { I.h.j = 1; if (dummy === 2 && !f.used.dodge && f.vy > -9) pr("s"); } return I; }
   if (f.dead || o.dead && !air(f) && f.gr === 0) { if (!f.dead && Math.abs(f.x) > 90) I.x = c * .6; return I; }
-  if (f.st === "held") { if (R1() < sk * .25) pr("a"); return I; }
+  if (f.st === "held") { if (o.st === "ahold") { if (o.t === 5 && R1() < sk * .3) pr("g"); return I; } if (R1() < sk * .25) pr("a"); return I; }
+  if (f.st === "ahold") { if (f.t === 9 + (R1() * 5 | 0) || f.t > 14) { const out = Math.abs(f.x) > EDGE - 60; if (out) { if (R1() < .5) I.y = 1; else I.x = Math.sign(f.x); } else if (o.pc > 95) I.x = Math.sign(f.x) || f.dir; else I.y = R1() < .5 ? -1 : 1; } return I; }
   if (f.st === "hold") { if (f.t > 10) { if (R1() < .12) pr("a"); else if (f.t > 24) { const e = Math.sign(f.x) || f.dir; if (o.pc < 60 && R1() < .4) I.p.d = 1; else I.x = Math.abs(f.x) > 200 ? e : f.dir; } } return I; }
   if (f.st === "ledge") { if (f.t > [40, 26, 14][lv] + (tick % 17)) { const r = R1(); r < .4 ? pr("u") : r < .6 ? pr("j") : r < .8 ? pr("a") : pr("s"); } return I; }
   if (f.st === "hit") { I.x = c * sk; I.y = o.dead ? 0 : -.3; if (f.tum && f.y > -90 && f.vy + f.ky > 0 && R1() < sk * .16) pr("s"); return I; }
@@ -474,6 +499,7 @@ function think(f, o) {
   // defensa
   const danger = o.st === "atk" && d < 190 && Math.abs(dy) < 200 && o.t < 12 || ent.some(e => e.own === o && (e.k === "wat" && Math.abs(e.x - f.x) < 170 && Math.sign(f.x - e.x) === e.dir || e.k === "mira" && e.t > 26 && Math.abs(e.x - f.x) < 100));
   if (danger && !A.seen) { A.seen = 1; if (R1() < sk * .75) { if (air(f)) { if (!f.used.dodge && R1() < .4) pr("s"); } else { A.sh = 16 + R1() * 12 | 0; I.h.s = 1; if (ent.some(e => e.k === "mira" && e.own === o)) { A.sh = 0; I.h.s = 0; A.x = -to; A.t = 16; } } return I; } } if (!danger) A.seen = 0;
+  if (f.st === "air" && air(o) && !f.used.ag && !o.agl && d < 115 && Math.abs(dy) < 90 && R1() < (o.st === "adodge" ? .3 : o.st === "hit" ? .09 : .04) * sk) { I.x = to; pr("g"); return I; }
   if (--A.t > 0) { I.x = A.x; I.y = A.y; return I; }
   A.t = rnd([18, 9, 4][lv], [34, 18, 9][lv]) | 0; A.x = A.y = 0; const r = R1(), kill = o.pc > 75, off = Math.abs(o.x) > EDGE + 10 || o.y > 20;
   if (off && !air(f)) { const e = Math.sign(o.x); if (Math.abs(f.x) < EDGE - 130) { A.x = I.x = e; A.t = 5; } else if (f.dir !== e) I.x = e * .5; else if (o.st === "ledge" && r < .25) { I.y = 1; pr("h"); A.ch = 8; } else if (r < .2) pr("b"); return I; }
@@ -495,6 +521,7 @@ function think(f, o) {
 function startMatch(id) {
   audio(); mine = id; const other = id === "rainn" ? "jd" : "rainn"; F = [mk(id, -300, 1, "p1"), mk(other, 300, -1, versus === "2p" ? "p2" : "cpu")]; F.forEach(f => f.used = {}); mode = "fight"; paused = false; seq = 0; fx = []; ent = []; stop = slow = manga = 0; phase = "intro"; pt0 = 0; msg = ""; keysOff();
   $("#home").hidden = $("#over").hidden = true; $("#hud").hidden = $("#tools").hidden = false; cam.w = 1900;
+  $("#dum").hidden = level !== 3 || versus !== "cpu";
   F.forEach((f, i) => { const s = els[i].el; s.style.setProperty("--c", CH[f.id].color); s.querySelector(".nm").textContent = CH[f.id].name; s.querySelector(".who").textContent = i ? (versus === "2p" ? "Jugador 2" : level === 3 ? "Práctica" : "Máquina") : "Jugador 1"; const c = s.querySelector("canvas").getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = CH[f.id].color; c.fillRect(0, 0, 144, 144); c.translate(72, 80); c.scale(i ? -2.3 : 2.3, 2.3); head(c, f.id, CH[f.id].pal); }); resize();
 }
 function home() { mode = "home"; paused = false; F = [mk("rainn", -120, 1), mk("jd", 120, -1)]; F.forEach(f => f.used = {}); ent = []; fx = []; manga = 0; $("#home").hidden = false; $("#over").hidden = $("#hud").hidden = $("#tools").hidden = true; }
@@ -511,16 +538,16 @@ function update() {
   else if (phase === "ko" && pt0 === 150) { const w = F.find(f => f.lives > 0), y = w === a; phase = "end"; msg = ""; const s = f => `${CH[f.id].name}: ${Math.round(f.stats.dmg)}% de daño hecho`; $("#okeys").hidden = true; overlay(versus === "2p" ? `Gana ${CH[w.id].name}` : y ? "¡Ganaste!" : "Perdiste", `${s(a)}. ${s(b)}.`, "Revancha", () => startMatch(mine)); return; }
   const go = phase === "fight" || phase === "ko" && pt0 < 26, Ia = go ? a.ctl === "cpu" ? think(a, b) : read(0) : none(), Ib = go ? b.ctl === "cpu" ? think(b, a) : read(1) : none();
   step(a, b, Ia); step(b, a, Ib); const ha = !a.hl && strikes(a, b), hb = !b.hl && strikes(b, a); if (ha) ha(); if (hb) hb(); ents();
-  if (!a.dead && !b.dead && !air(a) && a.gr === b.gr && Math.abs(a.x - b.x) < 50 && ![a.st, b.st].some(s => ["held", "hold", "roll", "down", "atk"].includes(s))) { const p = (50 - Math.abs(a.x - b.x)) * .15 * (b.x >= a.x ? 1 : -1); a.x -= p; b.x += p; }
+  if (!a.dead && !b.dead && !air(a) && a.gr === b.gr && Math.abs(a.x - b.x) < 50 && ![a.st, b.st].some(s => ["held", "hold", "ahold", "roll", "down", "atk"].includes(s))) { const p = (50 - Math.abs(a.x - b.x)) * .15 * (b.x >= a.x ? 1 : -1); a.x -= p; b.x += p; }
   if (phase === "fight") F.forEach(f => { if (!f.dead && f.st !== "spawn" && (Math.abs(f.x) > OUT.x || f.y > OUT.bot || f.y < OUT.top && f.st === "hit")) { if (level === 3 && versus === "cpu" && f.lives === 1) f.lives = 2; die(f); } });
 }
-const POSE = { shield: "block", squat: "squat", crouch: "crouch", help: "help", land: "squat", ledge: "ledge", hold: "hold", held: "gut", roll: "roll", spot: "spot", adodge: "roll", down: "down", up: "crouch", dizzy: "dizzy", win: "win", spawn: "idle", taunt: "idle" };
+const POSE = { shield: "block", squat: "squat", crouch: "crouch", help: "help", land: "squat", ledge: "ledge", hold: "hold", ahold: "ahold", held: "gut", roll: "roll", spot: "spot", adodge: "roll", down: "down", up: "crouch", dizzy: "dizzy", win: "win", spawn: "idle", taunt: "idle" };
 function animate() {
   for (const f of F) { const rest = f.id === "jd" ? "jd" : "idle"; let n = POSE[f.st] || rest, k = .34;
     if (f.hl > 0) continue; let T = null; f.ph += Math.abs(f.vx) * .026;
     const cyc = (a, b) => { const w = .5 + .5 * Math.sin(f.ph); return P[a].map((v, i) => v + (P[b][i] - v) * w); }; // el paso avanza con la distancia: los pies no patinan
     if (f.st === "walk") { T = cyc("w1", "w2"); k = .4; } else if (f.st === "run") { T = f.t < 5 ? P.r1 : cyc("r1", "r2"); k = .5; } else if (f.st === "turn") { n = "k0"; k = .5; } else if (f.st === "air") { n = f.vy < 2 ? "jump" : "fall"; k = .28; }
-    else if (f.mv) { n = f.mv.k.filter(a => a[0] <= f.t).pop()[1]; k = .66; if (n === "idle") n = rest; } else if (f.st === "hit") { n = air(f) && f.tum ? "hit" : f.gut ? "gut" : "hit"; k = .5; } if (mode === "home") n = rest;
+    else if (f.mv) { n = f.mv.k.filter(a => a[0] <= f.t).pop()[1]; k = .66; if (n === "idle") n = rest; } else if (f.st === "hit") { n = air(f) && f.tum ? "hit" : f.gut ? "gut" : "hit"; k = .5; } if (mode === "home") n = rest; if (f.st === "held" && f.gr === null) n = "agd";
     if (f.st === "win" && f.id === "rainn") n = "pray"; if (f.st === "taunt") { n = f.id === "rainn" ? (f.t < 40 ? "pray" : "up") : f.t < 13 ? "sn0" : f.t < 34 ? "sn1" : "up"; k = .4; }
     if (n === rest && (mode === "home" || f.st === "idle")) { const c = (tick + (f.id === "jd" ? 170 : 0)) % 340; if ((mode === "home" || f.t > 150) && c > 260) { n = f.id === "jd" ? "toss" : "fix"; k = .14; if (f.id === "jd" && c % 5 === 0) flame(f.x + f.dir * 60, f.y - 150 - Math.sin((c - 260) / 80 * Math.PI) * 46, 1, 13); } } // gestos cuando está quieto
     T = T || P[n]; for (let i = 0; i < 11; i++) f.q[i] += (T[i] - f.q[i]) * k; f.hk += ((air(f) || f.st === "ledge" ? 1 : 0) - f.hk) * .4; if (!["roll", "hit"].includes(f.st)) f.spin *= .6;
@@ -538,7 +565,7 @@ function fighter(f, man) {
   g.save(); const vb = f.hl > 0 && f.st === "hit" ? (tick % 4 < 2 ? 1 : -1) * Math.min(9, 2 + f.hl * .5) : 0, fd = Math.abs(f.fd) < .4 ? .4 * f.dir : f.fd; g.translate(f.x + vb, f.y + dip); g.scale(fd * (1 - f.sq * .8), 1 + f.sq);
   const wh = (f.flash > 2 || f.charge > 0 && f.mv && f.t <= f.mv.ch && tick % 8 < 2) && !man, pal = wh ? { ...C.pal, skin: W3, top: W3, leg: W3, shoe: W3, wrap: W3, hair: W3 } : man ? C.man : C.pal;
   if (f.inv > 0 && !man && tick % 6 < 3) g.globalAlpha = .55; if (f.st === "help") g.globalAlpha = .75;
-  f.hands = body(g, f.id, f.q, pal, { spin: f.spin, hk: f.hk, sway: f.sway, hurt: ["hit", "down", "dizzy", "held"].includes(f.st), mad: f.st === "atk" && !f.mv.grab || f.st === "taunt" && f.id === "jd" && f.t > 12, blink: (tick + 40) % 190 < 6 }); g.restore();
+  f.hands = body(g, f.id, f.q, pal, { spin: f.spin, hk: f.hk, sway: f.sway, hurt: ["hit", "down", "dizzy", "held"].includes(f.st), mad: f.st === "atk" && !f.mv.grab || f.st === "ahold" || f.st === "taunt" && f.id === "jd" && f.t > 12, blink: (tick + 40) % 190 < 6 }); g.restore();
   if (f.st === "shield" && !man) { const r = 60 + f.sh * 1.1; g.fillStyle = f.id === "jd" ? "rgba(255,80,50,.32)" : "rgba(80,180,255,.34)"; g.beginPath(); g.arc(f.x, f.y - 100, r, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); }
   if (f.st === "spawn") { g.fillStyle = INK; g.fillRect(f.x - 66, f.y - 2, 132, 20); g.fillStyle = C.color; g.fillRect(f.x - 61, f.y + 3, 122, 10); }
   if (f.st === "dizzy") for (let i = 0; i < 3; i++) { const a = tick * .12 + i * 2.1; star(f.x + Math.cos(a) * 36, f.y - 212 + Math.sin(a) * 8, 12, "#fff", 0, 4); }
@@ -623,9 +650,10 @@ addEventListener("blur", () => pause(true)); document.addEventListener("visibili
 document.querySelectorAll(".pick button").forEach(b => b.onclick = () => { b.blur(); startMatch(b.dataset.c); });
 if (!(level >= 0 && level <= 3)) level = 1; const lv = [...document.querySelectorAll(".lv button")], paintLv = () => { lv.forEach(b => b.setAttribute("aria-pressed", b.dataset.l === "2p" ? versus === "2p" : versus !== "2p" && +b.dataset.l === level)); $("#home").classList.toggle("dos", versus === "2p"); };
 lv.forEach(b => b.onclick = () => { if (b.dataset.l === "2p") versus = "2p"; else { versus = "cpu"; level = +b.dataset.l; store.set("pelea-nivel", level); } paintLv(); }); paintLv();
+$("#dum").onclick = e => { dummy = (dummy + 1) % 3; e.currentTarget.textContent = DUM[dummy]; e.currentTarget.blur(); }; $("#dum").textContent = DUM[0];
 $("#o2").onclick = home; $("#pau").onclick = e => { e.currentTarget.blur(); pause(true); };
 const paintS = () => $("#snd").textContent = muted ? "Silencio" : "Sonido"; $("#snd").onclick = e => { muted = !muted; store.set("pelea-mute", muted ? 1 : 0); if (master) master.gain.value = muted ? 0 : .5; paintS(); e.currentTarget.blur(); }; paintS();
 new ResizeObserver(resize).observe($("#stage")); $("#okeys").innerHTML = $("#home .keys").innerHTML;
 home(); requestAnimationFrame(frame);
-if (location.search.includes("debug")) window.__p = { M, SP, get F() { return F; }, get s() { return { mode, phase, manga, ent, stop, paused, pt0, LIFE }; }, sim(n) { for (let i = 0; i < n; i++) { const h = stop > 0; keep(); update(); if (!h) animate(); } }, drawAt, RT, cam() { for (let i = 0; i < 60; i++) draw(); hud(); }, freeze() { paused = true; }, setLevel(n) { level = n; }, press(f, k, x = 0, y = 0) { f.buf = { k, t: 8, x, y }; }, down, hit, set };
+if (location.search.includes("debug")) window.__p = { M, SP, get F() { return F; }, get s() { return { mode, phase, manga, ent, stop, paused, pt0, LIFE }; }, sim(n) { for (let i = 0; i < n; i++) { const h = stop > 0; keep(); update(); if (!h) animate(); } }, drawAt, RT, cam() { for (let i = 0; i < 60; i++) draw(); hud(); }, freeze() { paused = true; }, setLevel(n) { level = n; }, setDummy(n) { dummy = n; }, press(f, k, x = 0, y = 0) { f.buf = { k, t: 8, x, y }; }, down, hit, set };
 }
