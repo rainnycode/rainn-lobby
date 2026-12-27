@@ -90,8 +90,9 @@ const MV = { jd: {}, rainn: { // cortos, rápidos y con patadas: todo está hech
   ut: { d: 22, h: [[5, 10, 26, -190, 52, 6, 88, 34, .62]], k: [[0, "crouch"], [4, "u1"], [16, "idle"]], tr: ["c", 0, -120, 94, .6, -1.9], jc: 1 },
   dt: { d: 18, h: [[5, 8, 80, -22, 36, 5.5, 80, 32, .5]], k: [[0, "crouch"], [4, "dt"], [13, "crouch"]], tr: ["l", -18, 96], low: 1, jc: 1 },
   da: { d: 33, roll: 1, h: [[6, 17, 34, -62, 50, 7, 80, 54, .34]], k: [[0, "tuck"], [20, "crouch"], [27, "idle"]], slide: 15, low: 1 }, // vuelta hacia adelante
+  // cj + cjh = si conecta la tercera, puedes saltar de una para seguir. go = no pierde la inercia: cada patada lo empuja hacia adelante (mínimo esa velocidad) y se lleva al rival, también fuera del borde. Con la dirección contraria frenas
   // tres patadas: pam, pam… PAM. Las dos primeras (2 al final) arrastran al rival con rainn y la tercera lo lanza
-  na: { air: 1, d: 38, land: 7, h: [[5, 6, 58, -88, 46, 3, 70, 26, 0, 2], [12, 13, 60, -96, 48, 3, 70, 26, 0, 2], [21, 24, 70, -104, 50, 7, 46, 34, .84]], k: [[0, "nk0"], [4, "nk1"], [8, "nk0"], [11, "nk2"], [15, "nk3"], [20, "nk4"], [30, "fall"]],
+  na: { air: 1, d: 33, land: 7, cj: 1, cjh: 2, go: { 4: 6.5, 11: 8, 20: 10 }, h: [[5, 6, 46, -88, 54, 3, 70, 26, 0, 2], [12, 13, 60, -96, 48, 3, 70, 26, 0, 2], [21, 24, 66, -104, 54, 7, 56, 40, .78]], k: [[0, "nk0"], [4, "nk1"], [8, "nk0"], [11, "nk2"], [15, "nk3"], [20, "nk4"], [30, "fall"]],
     on(f, t) { const n = [5, 12, 21].indexOf(t); if (n < 0) return; if (n) sfx.swing(); push("arc", 0, 0, { tr: [["l", -92, 88], ["c", 0, -90, 82, .7, -.6], ["c", 0, -92, 104, 1.3, -.9]][n], dir: f.dir, f, c: CH[f.id].color, d: n > 1 ? .09 : .16 }); } },
   fa: { air: 1, d: 42, land: 12, one: 1, h: [[15, 17, 66, -62, 26, 13, 270, 34, .72, 1], [15, 19, 50, -104, 46, 9, 42, 24, .8]], k: [[0, "sp0"], [14, "sp1"], [32, "fall"]], tr: ["c", 6, -110, 98, -2.1, .9] }, // solo el puño clava: a tiempo y con el rival a tu altura o más abajo
   ba: { air: 1, d: 29, land: 7, h: [[6, 9, -80, -95, 43, 11, 145, 24, .92]], k: [[0, "jump"], [5, "ba"], [18, "fall"]], tr: ["l", -100, -106] },
@@ -459,9 +460,11 @@ function step(f, o, I) {
         else if (v) { f.grab = null; const cb = f.cb; set(v, "idle"); v.inv = 0; f.vy = m === M.au ? -9 : m === M.ad ? -7 : -5; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 90 }); v.agl = 1; if (m.bnc) v.bnc = 1; f.combo = f.show = cb + 1; } }
       else if (m.thr) { const v = f.grab; if (v && f.t < m.at) { const u = f.t / m.at; v.x = f.x + f.dir * (m === M.tb ? 70 - 140 * u : 70); v.y = f.y - (m === M.tu ? 60 * u : m === M.tb ? 90 * Math.sin(u * 3) : 0); } else if (v) { f.grab = null; set(v, "idle"); v.inv = 0; if (m === M.tb) v.x = f.x - f.dir * 60; hurt(v, f, { dmg: m.v[0], ang: m.v[1], b: m.v[2], g: m.v[3], dir: f.dir, x: v.x, y: v.y - 100, heavy: 1 }); } }
       if (m.next && B === "a" && f.t > m.h[0][1] && Math.abs(I.x) < .4 && Math.abs(I.y) < .45) { take(); doMove(f, mo(f, m.next)); break; }
-      if (f.done.any && B === "j" && g0 && f.t > 10 && m.jc || m.cj && f.conn && B === "j" && g0) { take(); set(f, "squat"); break; }
-      if (m.cj && f.conn && B === "j" && f.jumps > 0) { airAct(); break; } if (m.roll) f.spin = f.t < 20 ? f.t / 20 * 360 : 0;
-      if (!g0) { fric = 1; if (!m.sp) drift(.8); else if (!m.once) drift(.4); }
+      if (f.done.any && B === "j" && g0 && f.t > 10 && m.jc || m.cj && !m.cjh && f.conn && B === "j" && g0) { take(); set(f, "squat"); break; }
+      if (m.cj && f.conn && (!m.cjh || f.done[m.cjh]) && B === "j" && f.jumps > 0) { airAct(); break; } if (m.roll) f.spin = f.t < 20 ? f.t / 20 * 360 : 0;
+      if (m.go && !g0) { const v = f.vx, free = I.x * f.dir > -.3; drift(.8); if (free) f.vx = f.dir * Math.max(v * f.dir, m.go[f.t] || -99); if (f.t < 24) fall = .8; fric = 1;
+        if (f.conn && f.t < 21 && o.st === "hit" && !o.hl) { o.kx = o.ky = 0; o.vx = f.vx + clamp((f.x + f.dir * 62 - o.x) * .25, -9, 9); if (air(o)) o.vy = f.vy + clamp((f.y - o.y) * .2, -6, 6); } }
+      else if (!g0) { fric = 1; if (!m.sp) drift(.8); else if (!m.once) drift(.4); }
       if (f.t >= m.d) { if (g0) set(f, "idle"); else { f.help = m.help; set(f, m.help ? "help" : "air"); } } break; }
     case "shield": f.sh -= .16; if (f.sh <= 0) { brk(f); break; } if (f.stun > 0) { f.stun--; break; }
       if (B === "j") { take(); set(f, "squat"); } else if (B === "a" || B === "g") { take(); doMove(f, M.gr); } else if (B === "h" && I.y < -.45) { take(); doMove(f, mo(f, "us")); } else if (B === "b" && I.y < -.45) special(f, take());
@@ -551,7 +554,7 @@ function think(f, o) {
   if (f.st === "down") { if (R1() < .1) { if (R1() < .5) I.x = c; else pr("u"); } return I; }
   if (f.st === "dizzy" || f.st === "slip") return I;
   if (f.st === "atk" && f.mv === SP.rainn.u) { I.x = Math.abs(f.x) > EDGE - 60 ? c : 0; if (Math.abs(f.x) < EDGE - 40 && f.y < -60) pr("s"); return I; }
-  if (f.st === "atk" && f.mv.cj && f.conn) { I.x = to; if (R1() < sk * .4) pr("j"); return I; }
+  if (f.st === "atk" && f.mv.cj && f.conn && (!f.mv.cjh || f.done[2] && Math.abs(f.x) < EDGE + 60)) { I.x = to; if (R1() < sk * .4) pr("j"); return I; }
   // volver al escenario
   if (air(f) && (Math.abs(f.x) > EDGE - 20 || f.y > 30)) { I.x = c; const under = f.y > 20; if (f.st === "help") return I;
     if (f.vy > 0 && (under || Math.abs(f.x) > EDGE + 260)) { if (f.jumps > 0 && f.vy > 3) pr("j"); else if (Math.abs(f.x) > EDGE + 330 && !f.used.side && f.y < 60) { I.x = c; pr("b"); } else if (f.y > 110 + (1 - sk) * 200 * R1() || Math.abs(f.x) > EDGE + 200 && f.y > -60) { I.y = -1; pr("b"); } } if (under && I.p.b && Math.abs(f.x) < EDGE + 30) I.x = 0; return I; }
