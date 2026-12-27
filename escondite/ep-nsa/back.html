@@ -145,6 +145,14 @@ if (CLOSE) { // más de frente: el muro casi derecho, con un poquito de perspect
   document.getElementById("scene").style.transform = "rotate(-.9deg) " + homo(0, 0,
     [[250,470],[1190,425],[1195,1010],[244,1040]], q);
 }
+// video: cámara que camina de la toma abierta a la de cerca
+var FIN = [[250,470],[1190,425],[1195,1010],[244,1040]];
+window.cam = function (k, dx, dy, r, bl) {
+  var t = q.map(function (p, i) { return [p[0] + (FIN[i][0] - p[0]) * k, p[1] + (FIN[i][1] - p[1]) * k]; });
+  var sc = document.getElementById("scene");
+  sc.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + r + "deg) " + homo(0, 0, t, q);
+  sc.style.filter = "blur(" + bl + "px) brightness(1.04)";
+};
 Promise.all([document.fonts.ready, photo.decode()]).then(function () { document.body.dataset.ready = 1; });
 </script>
 </body></html>
