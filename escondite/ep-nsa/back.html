@@ -10,6 +10,13 @@ html, body { background: #000; }
 #photo { position: absolute; top: 0; }
 .sq #photo { left: -563px; height: 1450px; }
 .st #photo { left: 0; width: 1450px; }
+#scene { position: absolute; inset: 0; transform-origin: 0 0; }
+.close #scene { filter: blur(1.1px) brightness(1.04); }
+.close .proj { outline: 4px solid rgba(140,255,150,.9); box-shadow: 0 0 18px rgba(120,255,140,.45), inset 0 0 18px rgba(120,255,140,.25); }
+.proj { position: absolute; } .pmira { display: none; }
+.close .pmira { display: block; position: absolute; right: 70px; top: 330px; width: 230px; filter: drop-shadow(0 0 8px rgba(255,40,40,.95)) drop-shadow(0 0 26px rgba(255,30,30,.55)); }
+.close .mira { display: none; }
+.close .grainall { opacity: .22; }
 .q { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .dbg .q { outline: 4px solid lime; }
 
@@ -60,9 +67,12 @@ html, body { background: #000; }
 .st .shade { background: linear-gradient(180deg, rgba(0,0,0,.82) 0, rgba(0,0,0,.35) 18%, transparent 26%, transparent 80%, rgba(0,0,0,.75) 100%); }
 .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
 .grainall { position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay; pointer-events: none; }
+.close .proj .who { font-size: 34px; } .close .proj h1 { margin-top: 30px; font-size: 92px; } .close .proj .sub { margin-top: 12px; font-size: 34px; }
+.close .proj ol { font-size: 40px; } .close .proj li small { font-size: 26px; } .close .np { font-size: 22px; } .close .cur { width: 34px; }
 </style></head>
 <body>
 <div id="art">
+  <div id="scene">
   <img id="photo">
   <div class="shade"></div>
 
@@ -77,8 +87,12 @@ html, body { background: #000; }
       <li><em>04</em>Quebec</li>
       <li><em>05</em>Saitaka <small>(feat. Yung Ses)</small></li>
     </ol>
+    <svg class="pmira" viewBox="0 0 100 100" fill="none" stroke="#ff2b2b" stroke-width="3.2">
+    <circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="50" r="2.2" fill="#ff2b2b"/>
+    <path d="M50 2v26M50 72v26M2 50h26M72 50h26"/><path d="M22 47v6M78 47v6M47 22h6M47 78h6" stroke-width="2"/></svg>
   </div>
 
+  </div>
   <div class="q signwrap" id="sign"><div class="sign">
     <div class="who"><span>rainn</span><span>EP · 18.12</span></div>
     <h1><i>N</i>os sigu<i>E</i>n a<i>P</i>untand<i>O</i>?</h1>
@@ -106,8 +120,8 @@ html, body { background: #000; }
 var P = new URLSearchParams(location.search), mode = P.get("m") || "sq";
 document.body.className = mode + (P.has("dbg") ? " dbg" : "");
 // homografía: rectángulo w×h → cuadrilátero [TL,TR,BR,BL]
-function homo(w, h, q) {
-  var s = [[0,0],[w,0],[w,h],[0,h]], A = [], b = [];
+function homo(w, h, q, src) {
+  var s = src || [[0,0],[w,0],[w,h],[0,h]], A = [], b = [];
   for (var i = 0; i < 4; i++) { var x = s[i][0], y = s[i][1], X = q[i][0], Y = q[i][1];
     A.push([x,y,1,0,0,0,-x*X,-y*X]); b.push(X); A.push([0,0,0,x,y,1,-x*Y,-y*Y]); b.push(Y); }
   for (var c = 0; c < 8; c++) { var m = c; for (var r = c+1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
@@ -118,13 +132,19 @@ function homo(w, h, q) {
 }
 var photo = document.getElementById("photo");
 photo.src = mode == "sq" ? "azotea.jpg" : "escalera.jpg";
+var CLOSE = P.has("close"); if (CLOSE) document.body.classList.add("close");
 var QS = { // coordenadas en la foto original
   sq: [[790,450],[1430,222],[1432,850],[788,832]],
   st: [[300,676],[1166,650],[1144,1078],[312,1104]] };
+if (CLOSE) QS.sq = [[800,446],[1440,292],[1446,770],[796,790]];
 var el = document.getElementById(mode == "sq" ? "proj" : "sign"), q = QS[mode], ox = mode == "sq" ? -563 : 0;
 q = q.map(function (p) { return [p[0] + ox, p[1]]; });
 var w = mode == "sq" ? 1000 : 1000, h = mode == "sq" ? 760 : 640;
 el.style.transform = homo(w, h, q);
+if (CLOSE) { // más de frente: el muro casi derecho, con un poquito de perspectiva que queda
+  document.getElementById("scene").style.transform = "rotate(-.9deg) " + homo(0, 0,
+    [[250,470],[1190,425],[1195,1010],[244,1040]], q);
+}
 Promise.all([document.fonts.ready, photo.decode()]).then(function () { document.body.dataset.ready = 1; });
 </script>
 </body></html>
