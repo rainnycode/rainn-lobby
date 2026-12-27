@@ -99,7 +99,7 @@ const MV = { jd: {}, rainn: { // cortos, rápidos y con patadas: todo está hech
   ua: { air: 1, d: 25, land: 5, h: [[4, 9, 14, -192, 54, 6.5, 82, 26, .62]], k: [[0, "jump"], [3, "uk"], [16, "fall"]], tr: ["c", 0, -120, 94, .4, -2.4] }
 } };
 const mo = (f, k) => MV[f.id][k] || M[k];
-/* la gota de rainn: K la saca, K otra vez la tira. Hacia abajo deja un charco */
+/* la gota de rainn: K la saca, K otra vez la tira. Donde caiga deja un charco */
 const GOTA = 300, PUDL = 190, PUDW = 82, puds = f => ent.filter(e => e.k === "pud" && e.own === f && !e.dead);
 function puddle(f, x, gr) { const L = puds(f), p = PL[gr]; if (L.length > 1) L[0].t = Math.max(L[0].t, PUDL - 8); ent.push({ k: "pud", own: f, x: clamp(x, p.a + 40, p.b - 40), y: p.y, gr, t: 0, w: PUDW }); push("ring", x, p.y - 4, { c: "#aee2ff", r: 80, flat: 1 }); spark(x, p.y - 8, "#7fd0ff", 14, 9); }
 function dropGota(f) { if (f.gota) { f.gota = 0; spark(f.x + f.dir * 40, f.y - 110, "#7fd0ff", 14, 8); } }
@@ -520,7 +520,7 @@ function ents() {
   for (const e of ent) { e.t++; const o = e.own && foe(e.own), hit = (x, y, r, h) => !e.hit && canHit(o) && touch(x, y, r, o) && hurt(o, e.own, { x: (x + o.x) / 2, y: clamp(y, o.y - 170, o.y - 20), pr: 1, ...h }) && (e.hit = 1);
     if (e.k === "gota") { const y0 = e.y; e.vy += e.dn ? .9 : .62; e.x += e.vx; e.y += e.vy; if (tick % 2 === 0) spark(e.x, e.y, "#aee2ff", 1, 2);
       if (hit(e.x, e.y, 26, { dmg: 5, ang: e.dn ? 80 : 68, b: 34, g: .26, dir: Math.sign(e.vx) || e.dir })) { e.dead = 1; sfx.water(); spark(e.x, e.y, "#7fd0ff", 16, 11); }
-      else if (e.vy > 0) PL.forEach((p, i) => { if (!e.dead && y0 <= p.y && e.y >= p.y && e.x > p.a && e.x < p.b) { e.dead = 1; sfx.water(); if (e.dn) puddle(e.own, e.x, i); else spark(e.x, p.y, "#7fd0ff", 12, 8); } });
+      else if (e.vy > 0) PL.forEach((p, i) => { if (!e.dead && y0 <= p.y && e.y >= p.y && e.x > p.a && e.x < p.b) { e.dead = 1; sfx.water(); puddle(e.own, e.x, i); } });
       if (e.y > OUT.bot || Math.abs(e.x) > OUT.x) e.dead = 1; }
     if (e.k === "pud") { if (e.t > PUDL) e.dead = 1; const f = e.own, inn = q => !q.dead && q.gr === e.gr && Math.abs(q.x - e.x) < e.w;
       if (inn(f)) { if (!e.in && ["run", "walk", "land", "idle"].includes(f.st) && Math.abs(f.vx) > 3) { f.slide = 9; f.sld = Math.sign(f.vx); f.dir = f.sld; sfx.swing(); f.sq = -.1; } e.in = 1; } else e.in = 0;
