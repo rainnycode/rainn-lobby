@@ -118,8 +118,8 @@ const SP = {
       f.vx = f.dir * (21 + c * 9); f.vy = 0; const L = 190 + c * 90;
       for (let i = 0; i < 5; i++) fx.push({ k: "s", x: hx + rnd(-6, 6), y: hy + rnd(-10, 10), vx: -f.dir * rnd(.5, 1) * L / 9, vy: rnd(-2.4, 1.4), l: 1, d: .085, c: i % 3 ? "#7fd0ff" : "#fff", r: rnd(5, 10) });
       const dx = (o.x - f.x) * -f.dir; if (dx > 10 && dx < L + 40 && Math.abs(o.y - f.y) < 120 && canHit(o) && o.st !== "ledge") { o.vx = -f.dir * 15; if (air(o)) o.vy = Math.min(o.vy, 2); if (tick % 2) spark(o.x, o.y - 100, "#aee2ff", 3, 6); } } },
-    u: { name: "La nube", d: 62, once: "nube", free: 1, k: [[0, "crouch"], [5, "cloud"]], on(f, t, o, I) { if (t < 7) { f.vx *= .7; f.vy = Math.min(f.vy, 1); if (t === 6) { sfx.jump(); sfx.water(); ent.push({ k: "nube", own: f, x: f.x, y: f.y - 262, t: 0, on: 1 }); } return; }
-      lift(f, t < 50 ? -11.5 : -11.5 + (t - 50)); f.vx = clamp(f.vx + I.x * .7, -7, 7) * (Math.abs(I.x) > .2 ? 1 : .94);
+    u: { name: "La nube", d: 77, once: "nube", free: 1, k: [[0, "crouch"], [5, "cloud"]], on(f, t, o, I) { if (t < 7) { f.vx *= .7; f.vy = Math.min(f.vy, 1); if (t === 6) { sfx.jump(); sfx.water(); ent.push({ k: "nube", own: f, x: f.x, y: f.y - 262, t: 0, on: 1 }); } return; }
+      lift(f, t < 65 ? -11.5 : -11.5 + (t - 65)); f.vx = clamp(f.vx + I.x * .7, -7, 7) * (Math.abs(I.x) > .2 ? 1 : .94);
       if (t > 13 && (I.p.d || f.buf && f.buf.k !== "b")) { set(f, "air", { vy: Math.max(f.vy, -5) }); f.ff = f.fft = 0; } } }, // se suelta con golpe, esquive, salto o abajo
     d: { name: "Gota pesada", d: 47, k: [[0, "sn0"], [8, "up"], [34, "idle"]], on(f, t, o, I) { if (t < 20) { f.vx *= .8; f.vy = Math.min(f.vy, 2); } if (t === 9 && !ent.some(e => e.k === "hvy" && e.own === f)) { sfx.jump(); const x = f.x + f.dir * (I.x * f.dir > .4 ? 330 : 180); let gr = -1; PL.forEach((p, i) => { if (x > p.a && x < p.b && p.y >= f.y - 8 && (gr < 0 || p.y < PL[gr].y)) gr = i; }); const y1 = gr < 0 ? OUT.bot : PL[gr].y; ent.push({ k: "hvy", own: f, x, y: (gr < 0 ? f.y : y1) - 780, y1, gr, t: 0 }); } } }
   },
