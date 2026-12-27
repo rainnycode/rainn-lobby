@@ -1,188 +1,130 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,700;0,900;1,900&family=Special+Elite&family=Black+Ops+One&family=IBM+Plex+Mono:wght@500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,700;0,900;1,800;1,900&family=IBM+Plex+Mono:wght@500;600;700&display=block" rel="stylesheet">
 <style>
-:root { --red: #e3202a; --ink: #c8141d; --paper: #d9c7a3; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #050506; }
-#art { position: relative; overflow: hidden; background: #060607; color: #f1efe9; font-family: "Inter Tight", sans-serif; }
-.sq #art { width: 1500px; height: 1500px; }
-.st #art { width: 1080px; height: 1920px; }
-/* luz dura de lámpara de trabajo desde arriba + viñeta */
-.light { position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 46% 52% at 50% 66%, rgba(255,236,205,.16), rgba(255,236,205,.05) 55%, transparent 75%),
-              radial-gradient(ellipse 80% 70% at 50% 45%, transparent 50%, rgba(0,0,0,.7) 100%); }
-.grain { position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; pointer-events: none; }
+html, body { background: #000; }
+#art { position: relative; overflow: hidden; background: #000; }
+.sq #art { width: 1450px; height: 1450px; }
+.st #art { width: 1450px; height: 2576px; }
+#photo { position: absolute; top: 0; }
+.sq #photo { left: -563px; height: 1450px; }
+.st #photo { left: 0; width: 1450px; }
+.q { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.dbg .q { outline: 4px solid lime; }
 
-/* encabezado */
-.head { position: absolute; display: flex; align-items: flex-end; gap: 34px; }
-.sq .head { left: 92px; top: 82px; }
-.st .head { left: 70px; top: 190px; flex-direction: column; align-items: flex-start; gap: 18px; }
-.ep { font-weight: 900; line-height: .78; letter-spacing: -.04em; color: #f4f1ea; }
-.sq .ep { font-size: 300px; }
-.st .ep { font-size: 330px; }
-.ttl { padding-bottom: 14px; }
-.ttl b { display: block; font-weight: 900; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
-.sq .ttl b { font-size: 66px; }
-.st .ttl b { font-size: 70px; }
-.ttl b i { font-style: normal; color: var(--red); }
-.ttl span { display: block; margin-top: 12px; font: 500 30px/1.1 "Inter Tight"; color: #8d8a84; letter-spacing: .01em; }
-.st .ttl span { font-size: 34px; }
-.avail { position: absolute; font: 700 30px/1 "IBM Plex Mono"; letter-spacing: .32em; color: #f4f1ea; }
-.sq .avail { display: none; }
-.st .avail { left: 72px; top: 110px; }
-.st .avail em { font-style: normal; color: var(--red); }
+/* proyección sobre el concreto */
+.proj { width: 1000px; height: 760px; padding: 40px 46px; color: #fffbea; font-family: "Inter Tight"; mix-blend-mode: screen;
+  text-shadow: 0 0 6px rgba(255,248,220,.9), 0 0 26px rgba(255,240,200,.55); filter: blur(.6px); opacity: .93; }
+.proj .who { display: flex; justify-content: space-between; font: 700 40px/1 "IBM Plex Mono"; letter-spacing: .3em; border-bottom: 4px solid rgba(255,251,234,.85); padding-bottom: 16px; }
+.proj h1 { margin-top: 34px; font: italic 900 118px/.9 "Inter Tight"; letter-spacing: -.02em; }
+.proj h1 i, .sign h1 i { font-style: inherit; color: #ff2b2b; text-shadow: 0 0 8px rgba(255,40,40,.95), 0 0 30px rgba(255,30,30,.6); }
+.proj .sub { margin-top: 14px; font: italic 800 42px/1 "Inter Tight"; opacity: .85; }
+.proj ol { list-style: none; margin-top: 34px; font: 600 50px/1 "IBM Plex Mono"; }
+.proj li { display: flex; align-items: center; gap: 22px; padding: 10px 0; position: relative; }
+.proj li em { font-style: normal; opacity: .7; width: 52px; }
+.proj li small { font-size: 32px; opacity: .8; }
+.np { font: 700 26px/1 "IBM Plex Mono"; color: #ff2b2b; letter-spacing: .12em; text-shadow: 0 0 8px rgba(255,40,40,.9); }
+.cur { width: 40px; flex: none; filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
 
-/* mira: siempre derecha y quieta */
 .mira { position: absolute; }
-.sq .mira { right: 96px; top: 96px; width: 190px; }
-.st .mira { right: 70px; top: 150px; width: 210px; }
+.sq .mira { left: 1160px; top: 90px; width: 190px; }
+.st .mira { left: 1150px; top: 150px; width: 210px; }
+.mira svg { width: 100%; filter: drop-shadow(0 0 10px rgba(255,30,30,.7)); }
 
-/* la caja */
-.crate { position: absolute; }
-.sq .crate { left: 190px; top: 560px; width: 1120px; height: 800px; }
-.st .crate { left: 60px; top: 700px; width: 960px; height: 880px; }
-.crate svg.wood { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stencil { position: absolute; font-family: "Black Ops One"; color: rgba(20,12,6,.55); letter-spacing: .12em; filter: url(#rough); mix-blend-mode: multiply; }
-.sq .stencil { right: 70px; bottom: 58px; font-size: 64px; }
-.st .stencil { right: 64px; bottom: 60px; font-size: 64px; }
-.stencil.up { left: 62px; right: auto; font-size: 38px; }
-.sq .stencil.up { bottom: 70px; }
-.st .stencil.up { bottom: 72px; }
+.foot { position: absolute; font: 600 24px/1 "IBM Plex Mono"; letter-spacing: .3em; color: rgba(240,235,225,.7); }
+.sq .foot { right: 60px; bottom: 54px; }
+.st .foot { left: 0; right: 0; bottom: 90px; text-align: center; }
 
-/* etiqueta de envío */
-.label { position: absolute; background: var(--paper); color: #1b1510; transform: rotate(-1.6deg); padding: 34px 40px 30px;
-  box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 18px 30px rgba(0,0,0,.45); font-family: "Special Elite", monospace; }
-.sq .label { left: 150px; top: 86px; width: 620px; }
-.st .label { left: 96px; top: 96px; width: 640px; }
-.label::before { content: ""; position: absolute; inset: 0; background:
-  radial-gradient(circle at 15% 20%, rgba(120,80,30,.18), transparent 40%),
-  radial-gradient(circle at 85% 90%, rgba(90,60,20,.22), transparent 45%),
-  linear-gradient(180deg, rgba(255,255,255,.12), transparent 30%); pointer-events: none; }
-.label .tape { position: absolute; top: -18px; width: 120px; height: 40px; background: rgba(230,225,205,.55); }
-.label .tape.l { left: -26px; transform: rotate(-38deg); } .label .tape.r { right: -26px; transform: rotate(36deg); }
-.lb-top { display: flex; justify-content: space-between; font-size: 21px; letter-spacing: .12em; border-bottom: 3px solid #1b1510; padding-bottom: 12px; }
-.lb-top b { font-weight: 400; }
-.lb-kind { margin: 14px 0 6px; font-size: 17px; letter-spacing: .2em; color: #5a4a38; }
-ol { list-style: none; }
-ol li { display: flex; align-items: baseline; gap: 22px; padding: 11px 0; border-bottom: 1.5px dashed rgba(27,21,16,.45); font-size: 37px; line-height: 1.05; position: relative; }
-ol li:last-child { border-bottom: 0; }
-ol li em { font-style: normal; font-size: 22px; color: #5a4a38; width: 34px; }
-ol li small { font-size: 20px; color: #5a4a38; margin-left: 4px; }
-.lb-foot { margin-top: 10px; border-top: 3px solid #1b1510; padding-top: 12px; display: flex; justify-content: space-between; font-size: 20px; letter-spacing: .14em; }
-
-/* sellos de tinta */
-.stamp { position: absolute; color: var(--ink); border: 5px solid var(--ink); font-family: "Black Ops One"; letter-spacing: .08em; text-align: center; line-height: 1.05;
-  filter: url(#ink); mix-blend-mode: multiply; opacity: .9; padding: 10px 18px; }
-.s1 { font-size: 34px; transform: rotate(-7deg); }
-.sq .s1 { left: 640px; top: 600px; }
-.st .s1 { left: 470px; top: 600px; }
-.s2 { font-size: 46px; transform: rotate(5deg); border-radius: 8px; }
-.sq .s2 { left: 840px; top: 140px; }
-.st .s2 { left: 620px; top: 380px; }
-.s2 small { display: block; font-size: 18px; letter-spacing: .3em; }
-.s3 { font-size: 40px; transform: rotate(-3deg); border-width: 4px; color: rgba(200,20,29,.8); }
-.sq .s3 { left: 830px; top: 340px; }
-.st .s3 { left: 100px; top: 610px; }
-
-/* cursor del frente, encima de gypsum */
-.cursor { position: absolute; width: 40px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)); }
-
-/* pie */
-.foot { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; font: 600 22px/1 "IBM Plex Mono"; letter-spacing: .28em; color: #7d7a74; }
-.sq .foot { bottom: 64px; padding: 0 92px; }
-.st .foot { bottom: 96px; padding: 0 72px; flex-direction: column; gap: 22px; align-items: center; }
-.foot b { color: #f1efe9; font-weight: 600; }
-.st .big { position: absolute; left: 0; right: 0; bottom: 210px; text-align: center; font: 900 64px/1 "Inter Tight"; letter-spacing: -.01em; }
-.sq .big { display: none; }
+/* story: letrero de señalización como el "48" */
+.sign { position: relative; width: 1000px; height: 640px; background: #1f8a4c; color: #f4fff6; border-radius: 18px; padding: 40px 54px; font-family: "Inter Tight";
+  box-shadow: inset 0 0 0 10px #f4fff6, inset 0 0 0 16px #1f8a4c, inset 0 0 90px rgba(0,0,0,.25); }
+.sign::after { content: ""; position: absolute; inset: 0; border-radius: 18px; background: radial-gradient(ellipse 70% 90% at 70% 110%, rgba(255,150,140,.18), transparent 60%), linear-gradient(120deg, rgba(0,0,0,.45), rgba(0,0,0,.05) 60%, rgba(0,0,0,.3)); }
+.sign .who { display: flex; justify-content: space-between; font: 700 30px/1 "IBM Plex Mono"; letter-spacing: .26em; }
+.sign h1 { margin-top: 26px; font: italic 900 88px/.92 "Inter Tight"; letter-spacing: -.02em; }
+.sign h1 i { color: #ffd2d2; text-shadow: none; background: #d81f26; padding: 0 6px; margin: 0 2px; border-radius: 6px; color: #fff; }
+.sign .sub { margin-top: 8px; font: italic 800 28px/1 "Inter Tight"; opacity: .9; }
+.sign ol { list-style: none; margin-top: 22px; font: 700 40px/1 "IBM Plex Mono"; }
+.sign li { display: flex; align-items: center; gap: 18px; padding: 7px 0; border-top: 3px solid rgba(244,255,246,.35); }
+.sign li em { font-style: normal; width: 46px; opacity: .8; }
+.sign li small { font-size: 22px; opacity: .85; }
+.sign .np { color: #fff; background: #d81f26; padding: 5px 8px; border-radius: 4px; text-shadow: none; font-size: 18px; }
+.signwrap { filter: blur(.8px) brightness(.58) contrast(.92) saturate(.75) sepia(.12); }
+.signwrap .grain { position: absolute; inset: 0; opacity: .25; mix-blend-mode: overlay; }
+.top { position: absolute; left: 70px; right: 70px; top: 120px; color: #f2f0ea; }
+.top b { display: block; font: 700 34px/1 "IBM Plex Mono"; letter-spacing: .34em; color: #7dffb0; text-shadow: 0 0 14px rgba(80,255,150,.7); }
+.top span { display: block; margin-top: 18px; font: 900 150px/.85 "Inter Tight"; letter-spacing: -.04em; }
+.sq .top, .sq .sign, .sq .signwrap { display: none; }
+.st .proj { display: none; }
+.shade { position: absolute; inset: 0; pointer-events: none; }
+.st .shade { background: linear-gradient(180deg, rgba(0,0,0,.82) 0, rgba(0,0,0,.35) 18%, transparent 26%, transparent 80%, rgba(0,0,0,.75) 100%); }
+.vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+.grainall { position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay; pointer-events: none; }
 </style></head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
-    <feComponentTransfer result="d"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
-    <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="9" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.1" result="mm"/>
-    <feComposite in="d" in2="mm" operator="in"/></filter>
-  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
-</svg>
 <div id="art">
-  <svg class="grain" width="100%" height="100%"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+  <img id="photo">
+  <div class="shade"></div>
 
-  <div class="avail">EP · <em>YA DISPONIBLE</em></div>
-  <div class="head">
-    <div class="ep">EP</div>
-    <div class="ttl"><b><i>N</i>os sigu<i>E</i>n a<i>P</i>untand<i>O</i>?</b><span>(calentamiento pre álbum) · rainn</span></div>
+  <div class="q proj" id="proj">
+    <div class="who"><span>rainn</span><span>EP · 18.12</span></div>
+    <h1><i>N</i>os sigu<i>E</i>n<br>a<i>P</i>untand<i>O</i>?</h1>
+    <div class="sub">(calentamiento pre álbum)</div>
+    <ol>
+      <li><em>01</em><svg class="cur" viewBox="0 0 24 34"><path d="M2 2 L2 27 L8.5 21 L13 31.5 L17 29.6 L12.6 19.4 L21 19.4 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>gypsum <span class="np">NOW PLAYING</span></li>
+      <li><em>02</em>Tiradera para Bisneras</li>
+      <li><em>03</em>kUdokushi</li>
+      <li><em>04</em>Quebec</li>
+      <li><em>05</em>Saitaka <small>(feat. Yung Ses)</small></li>
+    </ol>
   </div>
 
-  <svg class="mira" viewBox="0 0 100 100" fill="none" stroke="#e3202a" stroke-width="3.2">
-    <circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="50" r="2.2" fill="#e3202a"/>
-    <path d="M50 2v26M50 72v26M2 50h26M72 50h26"/><path d="M22 47v6M78 47v6M47 22h6M47 78h6" stroke-width="2"/>
-  </svg>
+  <div class="q signwrap" id="sign"><div class="sign">
+    <div class="who"><span>rainn</span><span>EP · 18.12</span></div>
+    <h1><i>N</i>os sigu<i>E</i>n a<i>P</i>untand<i>O</i>?</h1>
+    <div class="sub">(calentamiento pre álbum)</div>
+    <ol>
+      <li><em>01</em><svg class="cur" viewBox="0 0 24 34" style="width:28px"><path d="M2 2 L2 27 L8.5 21 L13 31.5 L17 29.6 L12.6 19.4 L21 19.4 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>gypsum <span class="np">NOW PLAYING</span></li>
+      <li><em>02</em>Tiradera para Bisneras</li>
+      <li><em>03</em>kUdokushi</li>
+      <li><em>04</em>Quebec</li>
+      <li><em>05</em>Saitaka <small>(feat. Yung Ses)</small></li>
+    </ol>
+  </div></div>
 
-  <div class="crate">
-    <svg class="wood" viewBox="0 0 1000 800" preserveAspectRatio="none">
-      <defs>
-        <filter id="grainW" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.09" numOctaves="4" seed="7" result="t"/>
-          <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.37  0 0 0 0 0.2  0 0 0 -1.1 1.15" result="c"/>
-          <feComposite in="c" in2="SourceGraphic" operator="in"/>
-        </filter>
-        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
-        <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
-      </defs>
-      <rect width="1000" height="800" fill="#2a1a0e"/>
-      <!-- tablas horizontales -->
-      <g>
-        <rect x="0" y="0" width="1000" height="262" fill="#a0703f"/><rect x="0" y="0" width="1000" height="262" fill="#000" filter="url(#grainW)"/>
-        <rect x="0" y="268" width="1000" height="262" fill="#9a6a3a"/><rect x="0" y="268" width="1000" height="262" fill="#000" filter="url(#grainW)" transform="translate(0,0)"/>
-        <rect x="0" y="536" width="1000" height="264" fill="#a3733f"/><rect x="0" y="536" width="1000" height="264" fill="#000" filter="url(#grainW)"/>
-      </g>
-      <!-- marco -->
-      <g fill="#8f6033" stroke="#2a1a0e" stroke-width="5">
-        <rect x="0" y="0" width="1000" height="70"/><rect x="0" y="730" width="1000" height="70"/>
-        <rect x="0" y="0" width="80" height="800"/><rect x="920" y="0" width="80" height="800"/>
-      </g>
-      <g opacity=".85"><rect x="0" y="0" width="1000" height="70" filter="url(#grainW)"/><rect x="0" y="730" width="1000" height="70" filter="url(#grainW)"/><rect x="0" y="0" width="80" height="800" filter="url(#grainW)"/><rect x="920" y="0" width="80" height="800" filter="url(#grainW)"/></g>
-      <!-- clavos -->
-      <g fill="#2b2b2b"><circle cx="40" cy="35" r="6"/><circle cx="960" cy="35" r="6"/><circle cx="40" cy="765" r="6"/><circle cx="960" cy="765" r="6"/><circle cx="40" cy="400" r="6"/><circle cx="960" cy="400" r="6"/></g>
-      <rect width="1000" height="800" fill="url(#shade)"/><rect width="1000" height="800" fill="url(#side)"/>
-    </svg>
-    <div class="stencil up">▲ ESTE LADO ARRIBA</div>
-    <div class="stencil">FRÁGIL</div>
+  <div class="top"><b>EP · YA DISPONIBLE</b><span>EP</span></div>
 
-    <div class="label">
-      <span class="tape l"></span><span class="tape r"></span>
-      <div class="lb-top"><b>ENVÍO Nº 01</b><b>PTY → TODOS</b></div>
-      <div class="lb-kind">CONTENIDO · 5 CANCIONES · 9 MIN</div>
-      <ol>
-        <li><em>01</em>gypsum</li>
-        <li><em>02</em>Tiradera para Bisneras</li>
-        <li><em>03</em>kUdokushi</li>
-        <li><em>04</em>Quebec</li>
-        <li><em>05</em>Saitaka <small>feat. Yung Ses</small></li>
-      </ol>
-      <div class="lb-foot"><span>REMITE: rainn</span><span>1080colorado</span></div>
-    </div>
+  <div class="mira"><svg viewBox="0 0 100 100" fill="none" stroke="#ff2424" stroke-width="3.2">
+    <circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="15"/><circle cx="50" cy="50" r="2.2" fill="#ff2424"/>
+    <path d="M50 2v26M50 72v26M2 50h26M72 50h26"/><path d="M22 47v6M78 47v6M47 22h6M47 78h6" stroke-width="2"/></svg></div>
 
-    <div class="stamp s2">18 · 12<small>SALIDA</small></div>
-    <div class="stamp s3">PRE ÁLBUM</div>
-    <div class="stamp s1">CALENTAMIENTO</div>
-  </div>
-
-
-  <svg class="cursor" viewBox="0 0 24 34"><path d="M2 2 L2 27 L8.5 21 L13 31.5 L17 29.6 L12.6 19.4 L21 19.4 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
-
-  <div class="big">ya en todas las plataformas</div>
-  <div class="foot"><span><b>rainn</b> · 1080colorado</span><span>EP · 5 CANCIONES · 18.12</span></div>
-  <div class="light"></div>
+  <div class="foot">1080colorado</div>
+  <div class="vig"></div>
+  <svg class="grainall" width="100%" height="100%"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
 </div>
 <script>
-document.body.className = location.hash === "#st" ? "st" : "sq";
-// el cursor va encima de "gypsum", como si le fueran a dar play
-document.fonts.ready.then(function () {
-  var li = document.querySelector("ol li"), rg = document.createRange(); rg.selectNodeContents(li);
-  var r = rg.getBoundingClientRect(), a = document.getElementById("art").getBoundingClientRect();
-  var c = document.querySelector(".cursor"); c.style.left = (r.right - a.left + 18) + "px"; c.style.top = (r.top - a.top - 6) + "px";
-  document.body.dataset.ready = 1;
-});
+var P = new URLSearchParams(location.search), mode = P.get("m") || "sq";
+document.body.className = mode + (P.has("dbg") ? " dbg" : "");
+// homografía: rectángulo w×h → cuadrilátero [TL,TR,BR,BL]
+function homo(w, h, q) {
+  var s = [[0,0],[w,0],[w,h],[0,h]], A = [], b = [];
+  for (var i = 0; i < 4; i++) { var x = s[i][0], y = s[i][1], X = q[i][0], Y = q[i][1];
+    A.push([x,y,1,0,0,0,-x*X,-y*X]); b.push(X); A.push([0,0,0,x,y,1,-x*Y,-y*Y]); b.push(Y); }
+  for (var c = 0; c < 8; c++) { var m = c; for (var r = c+1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    var t = A[c]; A[c] = A[m]; A[m] = t; t = b[c]; b[c] = b[m]; b[m] = t;
+    for (r = 0; r < 8; r++) if (r != c) { var f = A[r][c] / A[c][c]; for (var k = c; k < 8; k++) A[r][k] -= f*A[c][k]; b[r] -= f*b[c]; } }
+  var H = b.map(function (v, i) { return v / A[i][i]; });
+  return "matrix3d(" + [H[0],H[3],0,H[6], H[1],H[4],0,H[7], 0,0,1,0, H[2],H[5],0,1].join(",") + ")";
+}
+var photo = document.getElementById("photo");
+photo.src = mode == "sq" ? "azotea.jpg" : "escalera.jpg";
+var QS = { // coordenadas en la foto original
+  sq: [[790,450],[1430,222],[1432,850],[788,832]],
+  st: [[300,676],[1166,650],[1144,1078],[312,1104]] };
+var el = document.getElementById(mode == "sq" ? "proj" : "sign"), q = QS[mode], ox = mode == "sq" ? -563 : 0;
+q = q.map(function (p) { return [p[0] + ox, p[1]]; });
+var w = mode == "sq" ? 1000 : 1000, h = mode == "sq" ? 760 : 640;
+el.style.transform = homo(w, h, q);
+Promise.all([document.fonts.ready, photo.decode()]).then(function () { document.body.dataset.ready = 1; });
 </script>
 </body></html>
