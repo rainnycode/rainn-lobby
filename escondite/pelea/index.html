@@ -56,6 +56,9 @@ kbd{display:inline-block;padding:1px 7px;background:#fff;color:var(--ink);font:7
 .solo{display:none}
 @media(pointer:coarse) and (hover:none){#home .pick,#home .lv,#home .keys{display:none}.solo{display:block;font-size:18px}}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.plain #home{background:linear-gradient(transparent 50%,#eef0f4 72%);color:var(--ink)}
+.plain #home .lv button{color:#fff}.plain #home .lv button[aria-pressed=true]{background:var(--red)}
+.plain #home kbd{background:var(--ink);color:#fff}.plain #home h1{color:#fff}
 @media(max-height:460px){.menu{gap:8px;padding-top:8px}#home h1{font-size:44px;top:6px}.pick button{min-height:50px;font-size:19px}}
 </style>
 </head>
