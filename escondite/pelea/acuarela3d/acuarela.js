@@ -1,4 +1,4 @@
-// Modelo 3D real pintado en acuarela en vivo. Prueba con JustDiego (el unico modelo de pie que ya existe).
+// Modelo 3D real pintado en acuarela en vivo (rainn). Lo blanco suelta el azul de su agua: en papel blanco no se veria.
 (function(){
 var $=function(i){return document.getElementById(i)},cv=$("c"),msg=$("msg");
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:/shot/.test(location.search)});
@@ -35,8 +35,8 @@ var FS=["precision highp float;varying vec2 v;uniform sampler2D tC,tN,tD,tR;unif
 " vec2 w=(vec2(n2.g,n2.a)-.5)*.007+(vec2(f.g,f.a)-.5)*.0014;w.x/=asp;vec2 p=v+w;",
 // lo que se le salio al personaje, ya en el papel
 " vec2 wp=v+w*1.5;vec4 K=texture2D(tD,wp),K1=dy(wp,3.),K2=dy(wp,14.);vec3 o=paper;",
-" float wet=smoothstep(.045,.10,K.a);if(K2.a>.004){vec3 kc=pow(clamp(K1.rgb/max(K1.a,.001),0.,1.),vec3(.4545));kc=mix(vec3(dot(kc,vec3(.33))),kc,1.45);kc=pow(clamp(kc,.02,1.),vec3(.78));",
-"  float kd=wet*(sqrt(K.a)*(.40+1.0*(n.r-.25)+.35*(g-.5))+clamp((K.a-K1.a)*2.5,0.,.6)+clamp((K.a-K2.a)*1.6,0.,.7)+.13*(1.-smoothstep(.1,.35,K.a)))+K2.a*.12*n.a*(1.-wet);",
+" float wet=smoothstep(.045,.10,K.a);if(K2.a>.004){vec3 kc=pow(clamp(K1.rgb/max(K1.a,.001),0.,1.),vec3(.4545));kc=mix(vec3(dot(kc,vec3(.33))),kc,1.45);float kk=1.-smoothstep(.12,.45,dot(kc,vec3(.33)));kc=mix(kc,vec3(.26,.17,.50),kk*.8);kc=pow(clamp(kc,.02,1.),vec3(.78));",
+"  float kd=wet*(sqrt(K.a)*(.40+1.0*(n.r-.25)+(.35-.22*kk)*(g-.5))+clamp((K.a-K1.a)*2.5,0.,.6)+clamp((K.a-K2.a)*1.6,0.,.7)+.13*(1.-smoothstep(.1,.35,K.a)))+K2.a*.12*n.a*(1.-wet);",
 "  o*=pow(kc,vec3(max(kd,0.)));}",
 // piso: un brochazo
 " float fy=1.-abs((v.y-.192-.004*sin(q.x*7.))/.030);float fl=smoothstep(.0,.12,fy*.85+(n2.a-.5)*.55-smoothstep(.30,.42,abs(v.x-.5)*asp*.75)*1.2);",
@@ -46,12 +46,12 @@ var FS=["precision highp float;varying vec2 v;uniform sampler2D tC,tN,tD,tR;unif
 " vec2 rq=(v-hc)*vec2(asp,1.);float al=dot(rq,hd),pe=dot(rq,vec2(-hd.y,hd.x));float st=nz(vec2(al*.10+seed,pe*.85+seed)).g;st=pow(clamp(st*1.3,0.,1.),2.4);",
 " float zone=exp(-pe*pe*30.)*smoothstep(-.16,.12,al);p-=hd*vec2(1./asp,1.)*smear*zone*(.10+st*1.35);p+=vec2(-hd.y/asp,hd.x)*smear*zone*(n2.r-.5)*.35;",
 " float m=texture2D(tC,p).a;float m1=msk(p,3.),m3=msk(p,13.);float a=smoothstep(.35,.65,mix(m,m1,.5));",
-" if(a>.001){vec3 c=kuwa(p,px*1.35);c=pow(max(c,0.),vec3(.4545));",
+" if(a>.001){vec3 c0=clamp(texture2D(tC,p).rgb/max(m,.3),0.,1.);vec3 c=mix(kuwa(p,px*1.15),c0,.38*m);float rj=smoothstep(.05,.16,c0.r-max(c0.g,c0.b)*2.2)*m;c=mix(c,vec3(.80,.012,.012),rj*smoothstep(.25,.05,c0.g+c0.b));c=pow(max(c,0.),vec3(.4545));",
 "  float L=dot(c,vec3(.299,.587,.114));float l=L+.09*(n.r-.5)+.05*(n2.g-.5);float s=0.;for(int k=1;k<6;k++){float t=float(k)/6.;s+=smoothstep(t-.028,t+.028,l)/6.;}",
-"  c*=clamp((s+.10)/(L+.06),.62,1.5);c=mix(vec3(dot(c,vec3(.33))),c,1.28);c=clamp(c,0.02,1.);c=pow(c,vec3(.74));",
+"  c*=clamp((s+.10)/(L+.06),.62,1.5);c=mix(vec3(dot(c,vec3(.33))),c,1.28);c=clamp(c,0.02,1.);c=pow(c,vec3(.80));float dk=1.-smoothstep(.16,.52,dot(c,vec3(.33)));c=mix(c,vec3(.17,.12,.34)+(dot(c,vec3(.33))-.2)*vec3(1.15,.95,1.25),dk*.72);c=clamp(c,.02,1.);",
 "  float en=clamp(ed(tN,p,px*1.2)*.55-.10,0.,1.),ec=clamp(ed(tC,p,px*1.2)*1.1-.04,0.,1.);",
 "  float inn=clamp(1.-m3,0.,1.)*a;",
-"  float d=.92+.75*en+.75*ec+1.15*inn+1.0*(n.r-.5)+.45*(g-.5);",
+"  float d=.92+.75*en+.75*ec+1.15*inn+(1.-.45*dk)*(n.r-.5)+(.45-.33*dk)*(g-.5);",
 "  vec3 T=pow(c,vec3(max(d,.2)));T+=(1.-T)*smoothstep(.66,.80,n.a)*.22;",
 "  float hole=exp(-dot((v-hc)*vec2(asp,1.),(v-hc)*vec2(asp,1.))*42.)*flash;T=mix(T,vec3(1.),clamp(hole*(.55+n2.g*.8),0.,.85));",
 "  o=mix(o,mix(o,paper,.90)*T,a);}",
@@ -65,7 +65,7 @@ var ZO="vec2 rq=(v-hc)*vec2(asp,1.);float al=dot(rq,hd),pe=dot(rq,vec2(-hd.y,hd.
 function pass(fs,u){var m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:SV+fs,uniforms:u,depthTest:false,depthWrite:false}),sc=new THREE.Scene();sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),m));return sc}
 var S={tV:{value:null},tD:{value:null},tC:{value:null},tR:U.tR,dt:{value:0},asp:U.asp,imp:{value:0},inj:{value:0},seed:U.seed,F:{value:1},hc:U.hc,hd:U.hd};
 var pV=pass("void main(){"+ZO+"vec2 a=texture2D(tV,v).xy;vec2 V=texture2D(tV,v-a*dt*vec2(1./asp,1.)).xy*exp(-dt*3.6);float z=exp(-pe*pe*26.)*smoothstep(-.2,.05,al)*exp(-max(al,0.)*2.2);vec2 pp=vec2(-hd.y,hd.x);V+=imp*z*(hd*(.12+2.1*pow(st,2.))+pp*(pe*2.2+(texture2D(tR,v*1.7+seed).r-.5)*.9));V.y-=dt*.10*length(V);gl_FragColor=vec4(V,0.,1.);"+"}",S);
-var pD=pass("void main(){"+ZO+"vec2 V=texture2D(tV,v).xy;vec4 n=texture2D(tR,v*vec2(asp,1.)*1.3);vec2 dr=vec2((n.g-.5)*.012,-.020*pow(n.a,3.));vec4 D=texture2D(tD,v-(V+dr*step(.02,texture2D(tD,v).a))*dt*vec2(1./asp,1.))*exp(-dt*.75);D=max(D-dt*.012*vec4(D.rgb/max(D.a,.01),1.),0.);vec4 c=texture2D(tC,v);float z=exp(-(pe*pe*34.+al*al*18.)/(F*F*.75));float k=clamp(inj*z*(.10+1.2*st*st),0.,1.)*c.a;D=mix(D,vec4(c.rgb,1.),k);gl_FragColor=D;}",S);
+var pD=pass("void main(){"+ZO+"vec2 V=texture2D(tV,v).xy;vec4 n=texture2D(tR,v*vec2(asp,1.)*1.3);vec2 dr=vec2((n.g-.5)*.012,-.020*pow(n.a,3.));vec4 D=texture2D(tD,v-(V+dr*step(.02,texture2D(tD,v).a))*dt*vec2(1./asp,1.))*exp(-dt*.75);D=max(D-dt*.012*vec4(D.rgb/max(D.a,.01),1.),0.);vec4 c=texture2D(tC,v);float z=exp(-(pe*pe*34.+al*al*18.)/(F*F*.75));float k=clamp(inj*z*(.10+1.2*st*st),0.,1.)*c.a;float bl=smoothstep(.35,.7,min(c.r,min(c.g,c.b)));vec3 cc=mix(c.rgb,vec3(.012,.26,.95),bl*.92);D=mix(D,vec4(cc,1.),k);gl_FragColor=D;}",S);
 var Va,Vb,Da,Db;
 function run(sc,to){R.setRenderTarget(to);R.render(sc,qc)}
 function flow(dt){S.dt.value=dt;S.tC.value=RTc.texture;S.tV.value=Va.texture;S.tD.value=Da.texture;run(pV,Vb);var t=Va;Va=Vb;Vb=t;S.imp.value=0;S.tV.value=Va.texture;run(pD,Db);t=Da;Da=Db;Db=t;U.tD.value=Da.texture}
