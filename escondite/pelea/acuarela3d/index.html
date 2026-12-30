@@ -6,12 +6,14 @@ html,body{margin:0;height:100%;background:#fbf8f2;overflow:hidden;font-family:"I
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 #ui{position:fixed;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px}
-button{font:700 16px/1 inherit;font-family:inherit;padding:14px 20px;border:2px solid #1d2233;border-radius:12px;background:#fffdf8;color:#1d2233;cursor:pointer}
+button{font:700 16px/1 inherit;font-family:inherit;padding:12px 16px;border:2px solid #1d2233;border-radius:12px;background:#fffdf8;color:#1d2233;cursor:pointer}
 button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #1878e2;outline-offset:2px}
 #f{background:#1d2233;color:#fff}
 #msg{position:fixed;top:20px;left:0;right:0;text-align:center;font-weight:600;font-size:16px;pointer-events:none;padding:0 16px}
+#mira{position:fixed;width:min(150px,20vh);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+#mira svg{width:100%;height:100%;overflow:visible;fill:none;stroke:#e01414;stroke-width:3.5}#mira .p{fill:#e01414;stroke:none}
 </style></head><body>
-<canvas id="c"></canvas><div id="msg">Cargando el modelo…</div>
-<div id="ui"><button id="r">Correr</button><button id="j">Puño</button><button id="k">Patada</button><button id="f">Recibir golpe</button><button id="t">Ver el 3D sin pintar</button></div>
+<canvas id="c"></canvas><div id="mira"><svg viewBox="-60 -60 120 120"><circle r="22"/><path d="M-40 0H-12M12 0H40M0 -40V-12M0 12V40"/><circle r="2.5" class="p"/></svg></div><div id="msg">Cargando el modelo…</div>
+<div id="ui"><button id="r">Correr</button><button id="j">Golpe</button><button id="k">Patada</button><button id="m">La mira</button><button id="o">Orar</button><button id="f">Recibir golpe</button><button id="t">Ver el 3D sin pintar</button><button id="z">Ver la cara</button></div>
 <script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="meshopt_decoder.js"></script><script src="pose.js"></script><script src="acuarela.js"></script>
 </body></html>
