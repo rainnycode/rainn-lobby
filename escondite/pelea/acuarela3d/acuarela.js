@@ -8,7 +8,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0xb9a8d8,.95));
 var key=new THREE.DirectionalLight(0xfff4e2,1.05);key.position.set(3,4,4);scene.add(key);
 var rim=new THREE.DirectionalLight(0x9fb8ff,.6);rim.position.set(-4,2,-3);scene.add(rim);
 var body=new THREE.Group();scene.add(body);
-var nmat=new THREE.MeshNormalMaterial();
+var nmat=new THREE.MeshNormalMaterial({skinning:true});
 
 // --- texturas de ruido (papel, aguadas)
 function noiseTex(){var N=512,d=new Uint8Array(N*N*4);
@@ -75,32 +75,39 @@ function size(){var w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,1.
   cam.aspect=w/h;cam.position.set(0,-.02,6.1*Math.max(1,.95/(w/h)));cam.lookAt(0,-.19,0);cam.updateProjectionMatrix()}
 addEventListener("resize",size);size();
 
+// --- movimientos
+var rig=null,cur=null,mov=null,mt=0,corre=false,rt=0,cola=[];
+function hacer(n){mov=n;mt=0}
+function anima(dt){if(!rig)return;mt+=dt;rt+=dt;var a=mov&&Pose.act(mov,mt);if(mov&&!a)mov=null;var t=a||(corre?Pose.run(rt):Pose.idle(rt));cur=cur?Pose.mix(cur,t,1-Math.exp(-dt*(a?55:13))):t;rig.apply(cur)}
 // --- golpes
-var hit=0,hd=1,yaw=.5,vy=0,auto=true,last=0,spin=0;
+var hit=0,hd=1,yaw=Math.PI/2-.42,vy=0,auto=true,last=0,spin=0;
 var F=1,ht=9,ph=0;
-function golpe(f){hd=-hd;F=f;hit=1;ht=0;var a=U.asp.value,up=.12+Math.random()*.35,L=Math.hypot(1,up);U.hc.value.set(.5+(ph-hd*.05)/a,.50+Math.random()*.2);U.hd.value.set(hd/L,up/L);U.seed.value=Math.random();S.imp.value=1.15*f;spin+=hd*.9*f}
-$("a").onclick=function(){auto=false;golpe(.65)};$("f").onclick=function(){auto=false;golpe(1.5)};
+function golpe(f){hacer('golpeado');hd=Math.sin(yaw)>=0?-1:1;F=f;hit=1;ht=0;var a=U.asp.value,up=.12+Math.random()*.35,L=Math.hypot(1,up);U.hc.value.set(.5+(ph-hd*.05)/a,.50+Math.random()*.2);U.hd.value.set(hd/L,up/L);U.seed.value=Math.random();S.imp.value=1.15*f;spin+=hd*.25*f}
+function boton(i,f){$(i).onclick=function(){auto=false;f()}}
+function correr(v){corre=v;$("r").textContent=v?"Parar":"Correr"}
+boton("r",function(){correr(!corre)});boton("j",function(){hacer("puno")});boton("k",function(){hacer("patada")});boton("f",function(){golpe(1.2)});
 $("t").onclick=function(){U.on.value=1-U.on.value;this.textContent=U.on.value?"Ver el 3D sin pintar":"Ver en acuarela"};
 var drag=null;cv.onpointerdown=function(e){drag=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=function(e){if(drag!=null){yaw+=(e.clientX-drag)*.01;drag=e.clientX;msg.textContent=""}};cv.onpointerup=cv.onpointercancel=function(){drag=null};
 
 var ready=false,l=new THREE.GLTFLoader();l.setMeshoptDecoder(window.MeshoptDecoder);
-l.load("modelo.json",function(g){var m=g.scene;m.rotation.y=-Math.PI/2;m.updateMatrixWorld(true);var b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=2.1/s.y,h=new THREE.Group();h.add(m);m.position.sub(c);h.scale.setScalar(k);
-  m.traverse(function(o){if(o.isMesh){var t=o.material.map;if(t)t.encoding=THREE.sRGBEncoding;o.material=new THREE.MeshLambertMaterial({map:t})}});
-  body.add(h);ready=true;msg.textContent="Es un modelo 3D: arrástralo para girarlo";},undefined,function(e){msg.textContent="No se pudo cargar el modelo.";console.error(e)});
+l.load("modelo.json",function(g){var m=g.scene;m.updateMatrixWorld(true);var b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=2.1/s.y,h=new THREE.Group();h.add(m);m.position.sub(c);h.scale.setScalar(k);
+  m.traverse(function(o){if(o.isMesh){var t=o.material.map;if(t)t.encoding=THREE.sRGBEncoding;o.material=new THREE.MeshLambertMaterial({map:t,skinning:true});o.frustumCulled=false}});
+  body.add(h);rig=new Pose.Rig(m);ready=true;msg.textContent="Arrástralo para girarlo";},undefined,function(e){msg.textContent="No se pudo cargar el modelo.";console.error(e)});
 
 function draw3d(){R.setClearColor(0,0);R.setRenderTarget(RTc);R.clear();R.render(scene,cam);
   scene.overrideMaterial=nmat;R.setRenderTarget(RTn);R.clear();R.render(scene,cam);scene.overrideMaterial=null}
 function render(){R.setRenderTarget(null);R.clear();R.render(qs,qc)}
 var T0=0,clk=0;
-function step(dt){clk+=dt;if(drag==null)yaw+=dt*.35;ht+=dt;
+function step(dt){clk+=dt;anima(dt);ht+=dt;
   // el cuerpo sale empujado y vuelve; la pintura se estira y rebota
   var e=Math.exp(-ht*5)*Math.min(1,ht/.05),b=Math.exp(-ht*6.5)*Math.cos(ht*15);spin*=Math.exp(-dt*4);
-  body.rotation.y=yaw+spin;body.rotation.z=-hd*e*.30*F;body.position.x=hd*e*.30*F;body.position.y=e*.10*F;body.scale.set(1+e*.07,1-e*.08,1+e*.07);
+  body.rotation.y=yaw+spin;body.rotation.z=-hd*e*.12*F;body.position.x=hd*e*.30*F;body.position.y=e*.10*F;body.scale.set(1+e*.07,1-e*.08,1+e*.07);
   U.smear.value=Math.max(-.02,b)*.24*Math.min(1.35,F)*Math.min(1,ht/.03);U.flash.value=Math.exp(-ht*1.6)*Math.min(1,F);
   S.inj.value=ht<.13?.55*Math.min(1.5,F):0;S.F.value=F;
-  if(auto&&ready&&clk-last>2.4){last=clk;golpe(Math.random()<.5?.65:1.5)}
+  if(auto&&ready&&clk-last>1.5){last=clk;var g=cola.shift();if(!g){cola=["puno","patada","golpe","corre","corre","para"];g=cola.shift()}
+    if(g=="corre")correr(true);else if(g=="para")correr(false);else if(g=="golpe")golpe(1.2);else hacer(g)}
   draw3d();flow(dt)}
 function loop(t){requestAnimationFrame(loop);var dt=Math.min(.05,(t-T0)/1000||0);T0=t;step(dt);render()}
 if(!/shot/.test(location.search))requestAnimationFrame(loop);
-window.__a={step:step,render:render,golpe:golpe,U:U,set:function(y){yaw=y},manual:function(){auto=false},ready:function(){return ready}};
+window.__a={step:step,render:render,golpe:golpe,hacer:hacer,correr:correr,U:U,set:function(y){yaw=y},manual:function(){auto=false},ready:function(){return ready}};
 })();
